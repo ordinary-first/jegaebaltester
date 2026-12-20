@@ -1,0 +1,113 @@
+# 원격(REMOTE) → 로컬(LOCAL) 에이전트 인수인계서 (`HANDOFF_REMOTE_TO_LOCAL`)
+
+> **작성 일시:** 2026-12-20  
+> **작성 환경:** 원격 클라우드 에이전트 (REMOTE)  
+> **대상:** 사용자 로컬 PC에서 실행되는 Antigravity 에이전트 (사용자 브라우저 로그인 세션 활용 가능)  
+> **저장소:** `https://github.com/ordinary-first/jegaebaltester` (`main` 브랜치)  
+> **라이브 서비스 URL:** `https://jegaebaltester.vercel.app`
+
+---
+
+## 1. 로컬 에이전트 즉시 시작용 킥오프 프롬프트 (복사·붙여넣기용)
+
+로컬 Antigravity를 열고 아래 문장을 그대로 붙여넣으면 맥락 유실 없이 즉시 이어서 작업합니다.
+
+```markdown
+GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase origin main`)한 뒤,
+먼저 `AGENTS.md`, `docs/HANDOFF_REMOTE_TO_LOCAL.md`, `docs/WORKLOG_AND_DECISIONS.md`, `docs/00_ANTIGRAVITY_MASTER_GUIDE.md`, `docs/10_PRICING_STRATEGY_AND_UNIT_ECONOMICS_v1.1.md`를 모두 정독하라.
+
+원격 에이전트가 Phase 1~2 코드 구현, Supabase DB 구축, Gemini·브이월드·건축HUB 연동 및 Vercel 라이브 배포(`https://jegaebaltester.vercel.app`)까지 모두 완료했다.
+이제 로컬 브라우저(이미 로그인된 세션)를 활용해 `docs/HANDOFF_REMOTE_TO_LOCAL.md`의 남은 작업(Task A: 래피드 상품 썸네일·상세 이미지 제작 및 상품 3종 등록 → Vercel 연동, Task B: 국가법령정보센터 OC 등록, Task C: 선택 텔레그램 봇, Task D: 라이브 실전 E2E 검증, Task E: `docs/WORKLOG_AND_DECISIONS.md` 갱신 후 `git push`)을 사용자 번거로움 최소화 원칙으로 순서대로 완수하라.
+모든 응답은 무조건 한국어로만 작성하라.
+```
+
+---
+
+## 2. 현재 상태 요약 (어디까지 끝났는가?)
+
+### 완료된 항목 (다시 할 필요 없음)
+- [x] 전체 스펙 문서 11종 GitHub `docs/` 폴더에 보관 (`00`~`09` + `10_PRICING_STRATEGY_AND_UNIT_ECONOMICS_v1.1.md`)
+- [x] **Phase 1 MVP(Task 1~7) + Phase 2(Task 8~12)** 전체 구현 및 가격 전략 v1.1 반영 완료
+- [x] 단위·통합 테스트 **33/33 PASS**, TypeScript `strict` 에러 0건, Next.js 15 프로덕션 빌드 통과
+- [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 적용 완료, `seoul_zones` 12개 서울 핵심 정비구역 `VERIFIED` 시드 적재 완료
+- [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 공개 접속 허용 `ssoProtection: null`, GitHub `main` 자동 배포 연결)
+- [x] **Vercel 환경변수 12종 등록 완료**: Supabase 4종, `GEMINI_API_KEY`, `VWORLD_API_KEY`, `VWORLD_DOMAIN`, `BUILDING_HUB_API_KEY`, `PAYMENT_PROVIDER=latpeed`, `GUEST_SESSION_SECRET`, `CRON_SECRET`, `ADMIN_EMAIL_ALLOWLIST`
+- [x] **GitHub Actions 시크릿 5종 등록 완료**: `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`
+
+### 정확히 멈춘 지점 (바로 여기부터 이어서 실행!)
+- 사용자 브라우저에 래피드 상품 등록 에디터가 열려 있는 상태:
+  - URL: `https://latpeed.com/spaces/0/products/editor?type=link` (`링크형 디지털 상품` 선택 완료 → **1단계: 상품 기본 정보** 입력 직전)
+- 사용자가 상품 썸네일/상세 이미지 제작과 웹 UI 클릭 작업을 직접 하기 번거로워 로컬 에이전트에게 넘기기로 결정함.
+
+---
+
+## 3. 로컬 환경 빠른 세팅 명령어 (최초 1회)
+
+```bash
+git clone https://github.com/ordinary-first/jegaebaltester.git
+cd jegaebaltester
+npm install
+
+# Vercel에 이미 등록된 12종 환경변수를 로컬 .env.local로 1초 만에 동기화
+npx vercel link --project jegaebaltester
+npx vercel env pull .env.local
+
+# 정상 동작 확인
+npm run typecheck && npm run test
+```
+
+---
+
+## 4. 로컬 에이전트가 수행할 남은 작업 (Task A ~ E)
+
+### Task A. 래피드(Latpeed) 상품 썸네일·상세 이미지 제작 & 상품 3종 등록 (최우선)
+- **목표:** 사용자 대신 고신뢰 Legal-FinTech X-ray 스타일의 상품 썸네일(정사각형 1:1) 및 상세 안내 이미지를 생성하고, 로그인된 브라우저로 래피드(`https://latpeed.com/spaces/0/products/editor?type=link`)에서 **`링크형 디지털 상품`** 3종을 등록한다.
+- **반드시 준수할 법적 가드레일 (`docs/01_PRD_BUSINESS_AND_LEGAL_GUARDRAILS.md`):**
+  - 상품 이미지·설명에 `"100% 입주권"`, `"법적 보장"`, `"안전하게 계약"` 등 단정 표현 절대 금지.
+  - `'공개 법령·서울시보 고시·공부 자동 대조 소프트웨어'` 포지셔닝 유지.
+- **등록할 v1.1 상품 3종 스펙 (`docs/10_PRICING_STRATEGY_AND_UNIT_ECONOMICS_v1.1.md`):**
+  1. **입문 단건 (`SINGLE_29K`)**
+     - 상품명: `물딱지검사기 단건 정밀 X-ray 리포트 (오픈 특가)`
+     - 정가(취소선): `49,000원` → 판매가: **`29,000원`**
+     - 발송 링크: `https://jegaebaltester.vercel.app`
+     - 고객 수집 정보(필수 질문 1개): `검사하신 리포트 ID 또는 서울 지번 주소 (예: 영등포구 신길동 113-5)`
+  2. **★ 주력 3건 60일 패스 (`PACK3_59K`)**
+     - 상품명: `물딱지검사기 임장 후보 3건 60일 패스 (건당 19,667원)`
+     - 정가(취소선): `99,000원` → 판매가: **`59,000원`**
+     - 발송 링크: `https://jegaebaltester.vercel.app/compare`
+     - 고객 수집 정보: 위와 동일
+  3. **7일 내 차액 업그레이드 (`UPGRADE_30K`)**
+     - 상품명: `물딱지검사기 3건 패스 차액 업그레이드 (2건 추가)`
+     - 판매가: **`30,000원`**
+     - 발송 링크: `https://jegaebaltester.vercel.app/compare`
+- **완료 후 Vercel 환경변수 등록:**
+  - 생성된 상품 결제 페이지 URL 3개를 Vercel 프로젝트(`jegaebaltester`)에 등록:
+    - `LATPEED_PRODUCT_SINGLE_URL`
+    - `LATPEED_PRODUCT_PACK3_URL`
+    - `LATPEED_PRODUCT_UPGRADE_URL`
+  - *(래피드 Pro 플랜 사용 시)* 웹훅 URL `https://jegaebaltester.vercel.app/api/webhooks/latpeed` 등록 후 시크릿을 `LATPEED_WEBHOOK_SECRET`에 등록. *(주의: `LATPEED_WEBHOOK_SECRET`을 등록하면 테스트용 `DEMO-UNLOCK` 코드는 보안상 자동 비활성화됨.)*
+
+### Task B. 국가법령정보센터(`open.law.go.kr`) OC 연결 (Phase 2 일일 법령 Diff 배치)
+- `https://open.law.go.kr`에서 무료 API 신청(가입 이메일 ID가 `OC` 파라미터) → Vercel 환경변수 `NATIONAL_LAW_OC`에 등록.
+- 등록 후 `GET https://jegaebaltester.vercel.app/api/cron/law-diff` (`Authorization: Bearer <CRON_SECRET>`) 호출해 10개 법령·서울시 조례 초기 스냅샷이 Supabase `legal_provisions`에 정상 적재되는지 확인.
+
+### Task C. 텔레그램 운영자 경보 봇 연결 (선택)
+- 텔레그램 `@BotFather`에서 봇 생성 후 토큰과 채팅 ID 확보.
+- Vercel 환경변수 **및** GitHub Actions 시크릿(`gh secret set`) 양쪽에 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` 등록.
+
+### Task D. 프로덕션 라이브 실전 E2E 검증 (`https://jegaebaltester.vercel.app`)
+1. Vercel 재배포(`READY` 확인) 후 라이브 사이트 접속.
+2. **실제 서울 주소 조회 검증**:
+   - 영등포구 신길동 113-5 (401호) → 브이월드 실제 PNU·지목 + 건축HUB 실제 표제부/전유부 + Supabase `seoul_zones` 조회 확인.
+   - 경기도 분당구 주소 → `400 SEOUL_ONLY_SUPPORTED` 차단 배너 확인.
+3. **실제 등기부등본 PDF 로컬 마스킹 & Gemini Vision 검증**:
+   - `/inspect/new`에서 테스트 PDF 업로드 → 브라우저 Canvas 검정 마스킹 미리보기 확인 → Gemini Vision 취소선 파싱 → 14대 판정 → 결제 게이트(`/report/[id]`) → 래피드 결제 링크 정상 이동 확인.
+4. **`/compare` 및 `/admin/sync` 동작 확인**:
+   - `/admin/sync`에 운영자 이메일(`ordinaryindividuality@gmail.com`) + `CRON_SECRET` 로그인 → 검증 구역 12곳 정상 표시 확인.
+
+### Task E. 원격 환경과 맥락 동기화 마무리 (필수!)
+- 위 작업이 끝나면 반드시:
+  1. `docs/WORKLOG_AND_DECISIONS.md` 최상단에 `[YYYY-MM-DD | LOCAL]` 섹션으로 **변경사항, 진행사항, 결정 사유, 주의사항**을 상세 기입.
+  2. 이 문서(`docs/HANDOFF_REMOTE_TO_LOCAL.md`)의 체크박스를 최신화.
+  3. 비밀키·`.env.local`이 포함되지 않았는지 확인 후 `git commit && git push origin main`.
+  4. 이후 사용자가 원격 환경으로 돌아오더라도 원격 에이전트가 `git pull` + `docs/WORKLOG_AND_DECISIONS.md`만 읽고 100% 맥락을 이어받을 수 있게 유지.
