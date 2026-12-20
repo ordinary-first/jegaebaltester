@@ -57,7 +57,7 @@ export class PortOneV2Provider implements PaymentProvider {
       return {
         valid: false,
         externalTxId: '',
-        planType: 'SINGLE_49K',
+        planType: 'SINGLE_29K',
         amountKrw: 0,
         reason: 'PORTONE_API_SECRET이 설정되어 있지 않습니다.',
       };
@@ -70,13 +70,12 @@ export class PortOneV2Provider implements PaymentProvider {
         return {
           valid: false,
           externalTxId: '',
-          planType: 'SINGLE_49K',
+          planType: 'SINGLE_29K',
           amountKrw: 0,
           reason: 'paymentId가 누락되었습니다.',
         };
       }
 
-      // 포트원 V2 REST API 서버 이중 검증
       const res = await fetch(
         `https://api.portone.io/payments/${encodeURIComponent(paymentId)}`,
         {
@@ -87,7 +86,7 @@ export class PortOneV2Provider implements PaymentProvider {
         return {
           valid: false,
           externalTxId: paymentId,
-          planType: 'SINGLE_49K',
+          planType: 'SINGLE_29K',
           amountKrw: 0,
           reason: `포트원 결제 조회 실패 (HTTP ${res.status})`,
         };
@@ -108,7 +107,14 @@ export class PortOneV2Provider implements PaymentProvider {
           })
         : {};
       const planType: PlanType =
-        custom.planType ?? (amountKrw >= 99000 ? 'PACK3_99K' : 'SINGLE_49K');
+        custom.planType ??
+        (amountKrw >= 99000
+          ? 'CARE_99K'
+          : amountKrw >= 59000
+            ? 'PACK3_59K'
+            : amountKrw >= 30000
+              ? 'UPGRADE_30K'
+              : 'SINGLE_29K');
 
       if (payment.status !== 'PAID' || amountKrw < PLAN_CATALOG[planType].amountKrw) {
         return {
@@ -133,7 +139,7 @@ export class PortOneV2Provider implements PaymentProvider {
       return {
         valid: false,
         externalTxId: '',
-        planType: 'SINGLE_49K',
+        planType: 'SINGLE_29K',
         amountKrw: 0,
         reason: '포트원 웹훅 검증 처리 중 오류가 발생했습니다.',
       };

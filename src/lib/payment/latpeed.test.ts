@@ -68,8 +68,8 @@ describe('Task 7: 래피드 웹훅 멱등성 및 자동 리포트 잠금 해제 
     const payload = JSON.stringify({
       externalTxId: `latpeed_tx_${saved.report_id}`,
       reportId: saved.report_id,
-      planType: 'SINGLE_49K',
-      amountKrw: 49000,
+      planType: 'SINGLE_29K',
+      amountKrw: 29000,
       buyerEmail: 'buyer@example.com',
     });
 

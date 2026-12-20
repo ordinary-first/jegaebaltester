@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import type { StoredAuditReport } from '@/lib/reports/paywallDto';
+import { PLAN_CATALOG, type PlanType } from '@/lib/payment/adapter';
 
 export interface StoredOrder {
   order_id: string;
@@ -10,7 +11,7 @@ export interface StoredOrder {
   provider: 'LATPEED' | 'PORTONE_V2' | 'COUPON';
   external_tx_id: string | null;
   redeem_code: string | null;
-  plan_type: 'SINGLE_49K' | 'PACK3_99K';
+  plan_type: PlanType;
   amount_krw: number;
   status: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
   total_credits: number;
@@ -272,7 +273,7 @@ export async function markOrderPaidAndUnlockReport(params: {
   externalTxId: string;
   orderId?: string;
   reportId?: string;
-  planType: 'SINGLE_49K' | 'PACK3_99K';
+  planType: PlanType;
   amountKrw: number;
   provider: 'LATPEED' | 'PORTONE_V2' | 'COUPON';
   buyerEmail?: string;
@@ -287,8 +288,8 @@ export async function markOrderPaidAndUnlockReport(params: {
   }
 
   const nowIso = new Date().toISOString();
-  const totalCredits = params.planType === 'PACK3_99K' ? 3 : 1;
-  const remainingCredits = params.planType === 'PACK3_99K' ? 2 : 0;
+  const totalCredits = PLAN_CATALOG[params.planType].totalCredits;
+  const remainingCredits = Math.max(0, totalCredits - (params.planType === 'UPGRADE_30K' ? 0 : 1));
   const admin = getSupabaseAdminClient();
 
   let targetOrder: StoredOrder | null = params.orderId

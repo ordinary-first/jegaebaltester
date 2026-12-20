@@ -2,7 +2,15 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, KeyRound, Loader2, Lock } from 'lucide-react';
+import {
+  Check,
+  Gift,
+  KeyRound,
+  Loader2,
+  Lock,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 import type { PlanType } from '@/lib/payment/adapter';
 
 interface PaywallGateCardProps {
@@ -126,7 +134,38 @@ export default function PaywallGateCard({
         ))}
       </ul>
 
-      {/* 필수 면책·청약철회 동의 체크박스 (스펙 01번 4.3절) */}
+      {/* 3대 리스크 리버설 보장 배지 (v1.1 프라이싱 전략) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] leading-snug">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-emerald-900 space-y-1">
+          <p className="font-bold flex items-center gap-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+            오파싱 100% 환불
+          </p>
+          <p className="text-emerald-800">
+            등기부 날짜·취소선·면적이 서류와 다르게 읽혔다면 24시간 내 전액 환불
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-800 space-y-1">
+          <p className="font-bold flex items-center gap-1">
+            <RefreshCw className="h-3.5 w-3.5 text-slate-700 shrink-0" />
+            7일 내 차액 전환
+          </p>
+          <p className="text-slate-600">
+            1건(29,000원) 사용 후 7일 내 차액 3만 원만 내고 2건 추가 가능
+          </p>
+        </div>
+        <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-2.5 text-orange-900 space-y-1">
+          <p className="font-bold flex items-center gap-1">
+            <Gift className="h-3.5 w-3.5 text-orange-700 shrink-0" />
+            RED 적발 50% 쿠폰
+          </p>
+          <p className="text-orange-800">
+            치명적 위험(RED) 적발 시 다음 후보 물건 50% 할인 코드 자동 지급
+          </p>
+        </div>
+      </div>
+
+      {/* 필수 면책·청약철회 동의 체크박스 */}
       <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700 leading-relaxed cursor-pointer hover:border-slate-400">
         <input
           type="checkbox"
@@ -135,7 +174,7 @@ export default function PaywallGateCard({
           className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-900 shrink-0"
         />
         <span>
-          <strong>[필수]</strong> 본 리포트는 사용자가 입력한 정보와 공개된 법령·서울시 고시·공부 자료를 자동 대조하는 참고용 분석 소프트웨어이며, 변호사법상 법률 감정이나 조합원 입주권 배정에 대한 법적 보증이 아님을 이해하고 동의합니다. (전자상거래법 제17조 제2항 제5호에 따라 디지털 리포트 열람 즉시 청약철회가 제한됩니다.)
+          <strong>[필수]</strong> 본 리포트는 사용자가 입력한 정보와 공개된 법령·서울시 고시·공부 자료를 자동 대조하는 참고용 분석 소프트웨어이며, 변호사법상 법률 감정이나 조합원 입주권 배정에 대한 법적 보증이 아님을 이해하고 동의합니다. (전자상거래법 제17조 제2항 제5호에 따라 디지털 리포트 열람 즉시 청약철회가 제한됩니다. 단, 시스템 오파싱 시 100% 환불 보장)
         </span>
       </label>
 
@@ -151,30 +190,45 @@ export default function PaywallGateCard({
         </p>
       )}
 
-      {/* 결제 CTA 2종 */}
+      {/* v1.1 프라이싱 CTA 2종 (주력 3건 패스 59,000원 + 입문 단건 29,000원, 취소선 앵커) */}
       <div className="space-y-2.5">
         <button
           type="button"
           disabled={!agreed || loadingPlan !== null}
-          onClick={() => void startCheckout('SINGLE_49K')}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3.5 text-sm sm:text-base font-bold text-white hover:bg-slate-800 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer tabular-nums"
+          onClick={() => void startCheckout('PACK3_59K')}
+          className="w-full rounded-xl bg-slate-900 px-5 py-3.5 text-white hover:bg-slate-800 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer text-left sm:text-center"
         >
-          {loadingPlan === 'SINGLE_49K' ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : null}
-          단건 리포트 즉시 잠금 해제 · 49,000원
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {loadingPlan === 'PACK3_59K' && <Loader2 className="h-4 w-4 animate-spin" />}
+            <span className="inline-flex rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
+              주력 추천 · 건당 19,667원
+            </span>
+            <span className="text-sm sm:text-base font-extrabold tabular-nums">
+              임장 후보 3건 60일 패스 ·{' '}
+              <span className="line-through text-slate-400 font-normal mr-1">99,000원</span>
+              59,000원
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-300 text-center">
+            60일 내 3개 매물 정밀 X-ray + 3건 나란히 비교표 (VAT 포함)
+          </p>
         </button>
 
         <button
           type="button"
           disabled={!agreed || loadingPlan !== null}
-          onClick={() => void startCheckout('PACK3_99K')}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-900 bg-white px-5 py-3 text-sm font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer tabular-nums"
+          onClick={() => void startCheckout('SINGLE_29K')}
+          className="w-full flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-900 bg-white px-5 py-3.5 text-sm font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer tabular-nums"
         >
-          {loadingPlan === 'PACK3_99K' ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : null}
-          임장 후보 3건 비교 패스 · 99,000원 (33% 할인)
+          {loadingPlan === 'SINGLE_29K' && <Loader2 className="h-4 w-4 animate-spin" />}
+          <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+            오픈 특가
+          </span>
+          <span>
+            단건 리포트 즉시 잠금 해제 ·{' '}
+            <span className="line-through text-slate-400 font-normal mr-1">49,000원</span>
+            29,000원
+          </span>
         </button>
       </div>
 

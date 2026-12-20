@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS orders (
     provider            VARCHAR(20) NOT NULL CHECK (provider IN ('LATPEED', 'PORTONE_V2', 'COUPON')),
     external_tx_id      VARCHAR(120) UNIQUE,        -- 웹훅 멱등성(Idempotency) 보장 키
     redeem_code         VARCHAR(32) UNIQUE,         -- 래피드 수동/이메일 코드 백업용
-    plan_type           VARCHAR(20) NOT NULL CHECK (plan_type IN ('SINGLE_49K', 'PACK3_99K')),
+    plan_type           VARCHAR(20) NOT NULL CHECK (plan_type IN ('SINGLE_29K', 'PACK3_59K', 'UPGRADE_30K', 'CARE_99K')),
     amount_krw          INTEGER NOT NULL,
     status              VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PAID', 'FAILED', 'REFUNDED')),
     total_credits       SMALLINT NOT NULL DEFAULT 1,

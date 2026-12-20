@@ -171,6 +171,7 @@ export async function lookupParcelByAddress(
   }
 
   const apiKey = process.env.VWORLD_API_KEY;
+  const vworldDomain = process.env.VWORLD_DOMAIN ?? 'https://jegaebaltester.vercel.app';
   if (apiKey) {
     try {
       const geoUrl = new URL('https://api.vworld.kr/req/address');
@@ -184,6 +185,7 @@ export async function lookupParcelByAddress(
       geoUrl.searchParams.set('format', 'json');
       geoUrl.searchParams.set('type', address.includes('로') || address.includes('길') ? 'road' : 'parcel');
       geoUrl.searchParams.set('key', apiKey);
+      geoUrl.searchParams.set('domain', vworldDomain);
 
       const geoRes = await fetchWithTimeout(geoUrl.toString(), 5000);
       if (geoRes.ok) {
@@ -247,6 +249,7 @@ export async function lookupParcelByAddress(
               landUrl.searchParams.set('format', 'json');
               landUrl.searchParams.set('numOfRows', '1');
               landUrl.searchParams.set('key', apiKey);
+              landUrl.searchParams.set('domain', vworldDomain);
               const landRes = await fetchWithTimeout(landUrl.toString(), 5000);
               if (landRes.ok) {
                 const landJson = (await landRes.json()) as {

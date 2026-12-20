@@ -101,7 +101,7 @@ export default function ComparePage() {
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <Columns3 className="h-3.5 w-3.5" />
-            임장 후보 3건 비교 패스 (PACK3_99K)
+            임장 후보 3건 60일 패스 (PACK3_59K)
           </div>
           <h1 className="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900">
             임장 후보 최대 3건 나란히 리스크·분담금 비교

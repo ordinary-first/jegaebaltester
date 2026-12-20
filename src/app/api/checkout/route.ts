@@ -6,7 +6,7 @@ import { getOrCreateGuestSession } from '@/lib/security/session';
 
 const CheckoutSchema = z.object({
   reportId: z.string().min(8),
-  planType: z.enum(['SINGLE_49K', 'PACK3_99K']),
+  planType: z.enum(['SINGLE_29K', 'PACK3_59K', 'UPGRADE_30K', 'CARE_99K']),
   agreedToDisclaimer: z.literal(true, {
     errorMap: () => ({
       message: '면책 고지 및 디지털 리포트 청약철회 제한에 동의하셔야 결제를 진행할 수 있습니다.',

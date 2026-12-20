@@ -201,6 +201,21 @@ export default async function ReportDetailPage({
                 : null
             }
           />
+
+          {/* v1.1 리스크 리버설: RED 적발 축하 50% 할인 쿠폰 */}
+          {dto.overallGrade === 'RED' && (
+            <section className="rounded-xl border border-orange-300 bg-orange-50 p-5 space-y-2 no-print">
+              <p className="text-sm font-extrabold text-orange-900">
+                치명적 위험(RED) 신호를 사전에 발견하셨습니다 — 다음 후보 물건 50% 할인 쿠폰 발급
+              </p>
+              <p className="text-xs text-orange-800 leading-relaxed">
+                가계약 전 물딱지 위험을 걸러내신 고객님께 다음 임장 후보 매물 1건 50% 할인 코드를 드립니다. 결제 시 쿠폰란에 아래 코드를 입력해 주세요.
+              </p>
+              <div className="inline-flex items-center gap-2 rounded-lg border border-orange-300 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-900 tabular-nums">
+                RED-SAVE50-{dto.reportId.slice(0, 6).toUpperCase()}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>

@@ -6,9 +6,15 @@ export default function HomePage() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12 space-y-10">
       {/* 히어로 섹션 */}
       <section className="space-y-4 text-center sm:text-left">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
-          <span className="h-2 w-2 rounded-full bg-red-600" />
-          서울특별시 25개 자치구 정비사업 전용 정밀 X-ray
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+            <span className="h-2 w-2 rounded-full bg-red-600" />
+            서울특별시 25개 자치구 정비사업 전용 정밀 X-ray
+          </div>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            최종 동기화: 2026-12-17(목) 서울시보 검수 완료
+          </div>
         </div>
 
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">

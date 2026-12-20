@@ -21,8 +21,29 @@ function verifyHmacSignature(
   return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
 }
 
+function resolveLatpeedProductUrl(planType: PlanType): string | undefined {
+  switch (planType) {
+    case 'PACK3_59K':
+      return process.env.LATPEED_PRODUCT_PACK3_URL;
+    case 'UPGRADE_30K':
+      return process.env.LATPEED_PRODUCT_UPGRADE_URL;
+    case 'CARE_99K':
+      return process.env.LATPEED_PRODUCT_CARE_URL;
+    case 'SINGLE_29K':
+    default:
+      return process.env.LATPEED_PRODUCT_SINGLE_URL;
+  }
+}
+
+function inferPlanTypeFromAmount(amountKrw: number): PlanType {
+  if (amountKrw >= 99000) return 'CARE_99K';
+  if (amountKrw >= 59000) return 'PACK3_59K';
+  if (amountKrw >= 30000) return 'UPGRADE_30K';
+  return 'SINGLE_29K';
+}
+
 /**
- * Phase 1: 초기비용 0원 래피드(Latpeed) 결제 Provider.
+ * Phase 1: 초기비용 0원 래피드(Latpeed) 결제 Provider (v1.1 프라이싱 적용).
  */
 export class LatpeedProvider implements PaymentProvider {
   readonly name = 'LATPEED' as const;
@@ -49,10 +70,7 @@ export class LatpeedProvider implements PaymentProvider {
       paid_at: null,
     });
 
-    const baseUrl =
-      req.planType === 'PACK3_99K'
-        ? process.env.LATPEED_PRODUCT_PACK3_URL
-        : process.env.LATPEED_PRODUCT_SINGLE_URL;
+    const baseUrl = resolveLatpeedProductUrl(req.planType);
 
     if (baseUrl && baseUrl.startsWith('http')) {
       const checkoutUrl = new URL(baseUrl);
@@ -68,7 +86,6 @@ export class LatpeedProvider implements PaymentProvider {
       };
     }
 
-    // 래피드 상품 URL 미설정 상태(초기 개발/테스트 환경)에서는 안내와 함께 샌드박스 상태 반환
     return {
       mode: 'REDIRECT_URL',
       orderId: order.order_id,
@@ -93,7 +110,7 @@ export class LatpeedProvider implements PaymentProvider {
         return {
           valid: false,
           externalTxId: '',
-          planType: 'SINGLE_49K',
+          planType: 'SINGLE_29K',
           amountKrw: 0,
           reason: '웹훅 서명 검증에 실패했습니다.',
         };
@@ -102,7 +119,6 @@ export class LatpeedProvider implements PaymentProvider {
 
     try {
       const payload = JSON.parse(rawBody) as {
-        eventType?: string;
         transactionId?: string;
         externalTxId?: string;
         paymentId?: string;
@@ -123,17 +139,17 @@ export class LatpeedProvider implements PaymentProvider {
         return {
           valid: false,
           externalTxId: '',
-          planType: 'SINGLE_49K',
+          planType: 'SINGLE_29K',
           amountKrw: 0,
           reason: 'externalTxId가 누락되었습니다.',
         };
       }
 
-      const amountKrw = Number(payload.amountKrw ?? payload.amount ?? 49000);
+      const amountKrw = Number(payload.amountKrw ?? payload.amount ?? 29000);
       const inferredPlan: PlanType =
         payload.planType ??
         payload.metadata?.planType ??
-        (amountKrw >= 99000 ? 'PACK3_99K' : 'SINGLE_49K');
+        inferPlanTypeFromAmount(amountKrw);
 
       const expectedAmount = PLAN_CATALOG[inferredPlan].amountKrw;
       if (amountKrw < expectedAmount) {
@@ -142,7 +158,7 @@ export class LatpeedProvider implements PaymentProvider {
           externalTxId,
           planType: inferredPlan,
           amountKrw,
-          reason: `결제 금액(${amountKrw}원)이 상품 정가(${expectedAmount}원)보다 적습니다.`,
+          reason: `결제 금액(${amountKrw}원)이 상품 기준가(${expectedAmount}원)보다 적습니다.`,
         };
       }
 
@@ -159,7 +175,7 @@ export class LatpeedProvider implements PaymentProvider {
       return {
         valid: false,
         externalTxId: '',
-        planType: 'SINGLE_49K',
+        planType: 'SINGLE_29K',
         amountKrw: 0,
         reason: '웹훅 JSON 본문을 파싱할 수 없습니다.',
       };
