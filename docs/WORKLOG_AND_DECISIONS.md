@@ -22,6 +22,44 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-20 | LOCAL] 3단계 전면 UI/UX 리디자인 완수 — X-ray 시각화 컴포넌트, 2컬럼 스플릿 히어로·페이월 개조 및 1280px/390px 실브라우저 QA ALL PASS
+
+#### 1) 변경사항
+- **커밋 `6f5e664` + QA 폴리싱 (18개 파일)**:
+  - **1단계 (디자인 시스템·시각화·버그·푸터)**:
+    - `src/app/globals.css`: 전역 `word-break: keep-all; overflow-wrap: break-word;`, `.font-mono-num` (`tabular-nums`), 디자인 토큰(`#F4F6F9`, `#0B1220`, `#1D4ED8`, `#059669`, `#DC2626`, `#EA580C`), 미체크 결제 클릭용 `.animate-shake` 추가.
+    - 순수 React+Tailwind+SVG 3대 시각화 증거 컴포넌트 신규 제작: `src/components/xray/XrayTimelinePreview.tsx`, `src/components/xray/RegistryStrikethroughMock.tsx`, `src/components/xray/LocalMaskingVisual.tsx`.
+    - `src/app/compare/page.tsx`: 노출되던 내부 코드 `(PACK3_59K)` 제거.
+    - `src/components/FooterLegalLinks.tsx` & `src/app/layout.tsx`: 헤더 56px(`max-w-6xl`) 정렬 통일 및 푸터 4대 필수 법적 모달(`이용약관`, `개인정보처리방침`, `사업자 정보`, `고객 문의`) 추가.
+  - **2단계 (메인 랜딩 `/` + 무료 1차 조회 결과)**:
+    - `src/components/xray/XrayReportMockCard.tsx`, `src/components/home/HeroSplitSection.tsx`, `src/components/home/LandingInteractiveSections.tsx`, `src/app/page.tsx`, `src/components/AddressSearchForm.tsx`:
+      - 데스크톱 2컬럼 스플릿 히어로 + 우측 다크 인스펙션 `XrayReportMockCard`(3개 인터랙티브 탭) 배치.
+      - 장문 배너 및 14개 전체 펼침 텍스트 벽 해체 → 실제 적발 패턴 X-ray 3선, 3자 대립 비교(모바일 2열 탭 카드 전환), 대표 4대 함정 + `14대 전체 보기` 아코디언, 4가지 실전 무기 프리뷰, 투명 요금제(`29,000원`/`59,000원` + 오파싱 100% 환불) + 검수 구역(`/zones`) 바로가기 재편.
+    - `src/components/FreeLookupResultCard.tsx`: **P1 치명 버그 수정** — 표제부 미조회(`UNAVAILABLE` 또는 사용승인일 누락) 시 `위반표기 없음` 문구 완전 제거 후 `표제부 미확인 (등기부·건축물대장 교차 필요)` 중립 경고 표기 + 앰버/레드 전환 경고 박스 및 고대비 에메랄드 풀와이드 CTA로 위계 분리.
+  - **3단계 (정밀 검사 `/inspect/new` + 페이월 잠금 `/report/[id]`)**:
+    - `src/components/LocalPdfMaskUploader.tsx` & `src/app/inspect/new/page.tsx`: 좌측(모바일 상단) `LocalMaskingVisual` 배치, 인터넷등기소 30초 가이드 3단계 넘버링 카드화, 모바일 하단 고정 Sticky Bottom CTA 바 추가.
+    - `src/lib/reports/paywallDto.ts`: 서버 페이월 강제 원칙(상세 `ruleResults`·`defenseKit`·`normalizedInput` 0바이트 누출)을 100% 유지하면서 잠금 DTO에 핵심 1건 제목·등급·법령명만 담는 `teaserHighlight` 안전 필드 추가.
+    - `src/app/report/[id]/page.tsx` & `src/components/PaywallGateCard.tsx`: 데스크톱 60:40 2컬럼(`sticky` 결제 박스), 실제 1건 맛보기 + `backdrop-blur-md` 서식 티저(가짜 회색 박스 제거), 라디오 선택형 2단 가격 카드, 항상 100% 선명한 활성 결제 CTA(`disabled:opacity-45` 완전 폐기), 면책 미체크 클릭 시 `animate-shake` + 빨간 테두리 + `"결제 전 위 면책 항목에 동의해 주세요"` 인라인 안내, 리스크 리버설 3종 중립 톤 3행 리스트, 모바일 Sticky 결제 바 구현.
+- **프로덕션 배포 URL**: `https://jegaebaltester.vercel.app` (`6f5e664`, `Ready`, 40s + QA 폴리싱 추가 푸시).
+
+#### 2) 진행사항 (최종 검수 체크리스트 5/5 + 보안·금지어 ALL PASS)
+- 법적 절대 금지어 전수 감사: **0건 (PASS)**
+- 서버 사이드 페이월 누출 검증 (`/api/reports/3a46c557-b3c1-4617-9ee9-9ced3f9b5283`): `isUnlocked=false`, `teaserHighlight=R06·ORANGE`, `ruleResults`·`defenseKit`·`제1특약` 누출 **0건 (PASS)**
+- 데스크톱(`1280×900`) & 모바일(`390×844`) 실브라우저 QA 5개 항목 **ALL PASS** (전 페이지 가로 오버플로우 0건):
+  1. 메인 첫 화면 2컬럼 스플릿 히어로·`XrayReportMockCard` 3탭·모바일 2열 비교 탭·14대 아코디언·요금제·푸터 4대 모달 동작 확인
+  2. `신길동 113-5` 무료 조회 시 `위반표기 없음` 미노출 및 `표제부 미확인 / 등기부·건축물대장 교차 필요` + 전환 브릿지 확인
+  3. `/inspect/new` `LocalMaskingVisual`·3단계 발급 카드·모바일 Sticky CTA 확인
+  4. `/report/[id]` 2컬럼 페이월·실제 1건 맛보기·`backdrop-blur-md` 티저·100% 활성 파란 결제 버튼·미체크 클릭 시 `animate-shake` 및 `"결제 전 위 면책 항목에 동의해 주세요"` 인라인 안내·모바일 Sticky 결제 바 확인
+  5. `/compare` `(PACK3_59K)` 제거 및 프로덕션 CSS `word-break: keep-all` 전역 적용 확인
+
+#### 3) 결정 사유 (Why)
+- 잠금 페이월 티저는 `docs/00_ANTIGRAVITY_MASTER_GUIDE.md` 4번 원칙(Server-Side Paywall Enforcement)과 `paywallDto.test.ts`를 100% 준수하기 위해 실제 사용자 상세 판정문·방어특약·날짜를 클라이언트에 내려보내지 않고, 오직 검출 1건의 규칙 ID·제목·등급·근거 법령명(`teaserHighlight`)만 안전하게 전달하고 하단 블러 서식은 템플릿 UI로 구현함.
+
+#### 4) 주의사항 (Gotchas)
+- `PaywallGateCard.tsx`의 결제 버튼은 전환율 극대화를 위해 의도적으로 `disabled` 속성을 제거하고 클릭 핸들러 내부에서 `!agreed` 시 shake 경고로 차단함. 추후 수정 시 `disabled:opacity-45`로 되돌리지 말 것.
+
+---
+
 ### [2026-12-20 | LOCAL] 래피드(Latpeed) 라이브 상품 3종 마케팅 OS 카피 동기화 및 공개 페이지 노출 검증 완료
 
 #### 1) 변경사항

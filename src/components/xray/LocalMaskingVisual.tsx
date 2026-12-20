@@ -16,9 +16,9 @@ export default function LocalMaskingVisual() {
       <div className="grid grid-cols-1 sm:grid-cols-11 gap-2.5 items-center">
         {/* Before: 원본 PDF */}
         <div className="sm:col-span-5 rounded-lg border border-slate-700/70 bg-slate-900/90 p-3 space-y-2">
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="font-bold text-slate-300">1. 원본 PDF (내 기기 메모리)</span>
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-400">전송 안 됨</span>
+          <div className="flex items-center justify-between gap-1 text-[10px]">
+            <span className="font-bold text-slate-300 truncate">1. 원본 PDF</span>
+            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-400 whitespace-nowrap shrink-0">전송 안 됨</span>
           </div>
           <div className="rounded border border-slate-700 bg-white p-2.5 text-[11px] text-slate-800 space-y-1.5">
             <p className="font-bold text-[10px] text-slate-500 border-b border-slate-200 pb-1">
@@ -52,10 +52,10 @@ export default function LocalMaskingVisual() {
 
         {/* After: 브라우저 내 검정 박스 마스킹 */}
         <div className="sm:col-span-5 rounded-lg border border-emerald-500/40 bg-emerald-950/20 p-3 space-y-2">
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="font-bold text-emerald-300">2. 자동 마스킹 완료본</span>
-            <span className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.5 text-emerald-300 font-bold">
-              <Lock className="h-2.5 w-2.5" /> 비식별 분석
+          <div className="flex items-center justify-between gap-1 text-[10px]">
+            <span className="font-bold text-emerald-300 truncate">2. 자동 마스킹본</span>
+            <span className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.5 text-emerald-300 font-bold whitespace-nowrap shrink-0">
+              <Lock className="h-2.5 w-2.5 shrink-0" /> 비식별 분석
             </span>
           </div>
           <div className="rounded border border-emerald-500/30 bg-white p-2.5 text-[11px] text-slate-800 space-y-1.5">

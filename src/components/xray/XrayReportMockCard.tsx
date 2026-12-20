@@ -43,7 +43,7 @@ export default function XrayReportMockCard() {
         {[
           { id: 'timeline' as const, label: '타임라인 충돌', icon: CalendarClock },
           { id: 'strikethrough' as const, label: '등기부 취소선', icon: FileText },
-          { id: 'clause' as const, label: '방어 특약 예시', icon: FileCheck2 },
+          { id: 'clause' as const, label: '방어 특약', icon: FileCheck2 },
         ].map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
