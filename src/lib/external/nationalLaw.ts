@@ -105,12 +105,26 @@ export async function fetchNationalLawSnapshot(
   url.searchParams.set('query', item.query);
   if (item.org) url.searchParams.set('org', item.org);
 
+  const referer =
+    process.env.APP_BASE_URL ||
+    process.env.VWORLD_DOMAIN ||
+    'https://jegaebaltester.vercel.app';
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const res = await fetch(url.toString(), { signal: controller.signal });
+    const res = await fetch(url.toString(), {
+      signal: controller.signal,
+      headers: { Referer: referer },
+    });
     if (!res.ok) return null;
     const text = await res.text();
+    if (
+      text.includes('필수입력요소 검증에 실패') ||
+      (!text.includes('LawSearch') && !text.includes('OrdinSearch'))
+    ) {
+      return null;
+    }
     return { text, hash: computeLawContentHash(text) };
   } catch {
     return null;
