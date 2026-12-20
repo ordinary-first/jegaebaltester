@@ -132,7 +132,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. 3자 대립 비교 + 대표 4대 함정 & 14대 전체 보기 아코디언 */}
+      {/* 2. 3자 대립 비교 + 대표 4대 함정 & 17대 전체 보기 아코디언 */}
       <ContrastAndRulesSection />
 
       {/* 3. 결제 시 확보하는 4가지 실전 무기 프리뷰 */}
@@ -164,7 +164,7 @@ export default async function HomePage() {
                 29,000원
               </p>
               <p className="text-[11px] text-slate-600">
-                1개 물건 14대 정밀 판정 + 방어 특약 + 구청 전화 대본 (VAT 포함)
+                1개 물건 17대 정밀 판정 + 방어 특약 + 구청 전화 대본 (VAT 포함)
               </p>
             </div>
 

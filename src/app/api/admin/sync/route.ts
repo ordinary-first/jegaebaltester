@@ -24,7 +24,13 @@ const AdminActionSchema = z.discriminatedUnion('action', [
     action: z.literal('VERIFY_ZONE'),
     zoneId: z.string().uuid(),
     zoneName: z.string().min(2),
-    projectLaw: z.enum(['URBAN_REDEV', 'MOA_TOWN', 'PUBLIC_COMPLEX', 'PRIVATE_COMPLEX']),
+    projectLaw: z.enum([
+      'URBAN_REDEV',
+      'MOA_TOWN',
+      'PUBLIC_COMPLEX',
+      'PRIVATE_COMPLEX',
+      'PROMOTION_DISTRICT',
+    ]),
     currentStage: z.enum([
       'PRE_CANDIDATE',
       'CANDIDATE',

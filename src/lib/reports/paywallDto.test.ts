@@ -91,11 +91,11 @@ describe('서버 사이드 페이월 강제 DTO 검증', () => {
     expect(serialized).not.toContain('2026-04-25');
   });
 
-  it('is_unlocked=true일 때 전체 14대 판정 결과와 방어 키트를 정상 반환한다', () => {
+  it('is_unlocked=true일 때 전체 17대 판정 결과와 방어 키트를 정상 반환한다', () => {
     const dto = buildReportResponseDTO(makeStoredReport(true));
     expect(dto.isUnlocked).toBe(true);
     if (dto.isUnlocked) {
-      expect(dto.ruleResults).toHaveLength(14);
+      expect(dto.ruleResults).toHaveLength(17);
       expect(dto.ruleResults[0]?.severity).toBe('RED'); // 심각도 내림차순 정렬 확인
       expect(dto.defenseKit?.contractClauses.length).toBeGreaterThan(0);
     }

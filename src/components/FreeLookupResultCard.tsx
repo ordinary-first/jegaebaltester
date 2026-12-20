@@ -34,6 +34,7 @@ const LAW_LABELS: Record<string, string> = {
   MOA_TOWN: '소규모주택정비법 (모아타운)',
   PUBLIC_COMPLEX: '공공주택특별법 (도심공공복합)',
   PRIVATE_COMPLEX: '도심복합개발법 (민간복합)',
+  PROMOTION_DISTRICT: '도시재정비촉진법 (재정비촉진지구)',
 };
 
 const STAGE_LABELS: Record<string, string> = {
@@ -250,14 +251,14 @@ export default function FreeLookupResultCard({
           <AlertTriangle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             <strong className="text-[#DC2626]">1차 조회만으로 판단 금지:</strong> 건축물대장만으로는{' '}
-            <strong>소유권 변동·다가구 전환·말소 임차권등기·신탁</strong>을 알 수 없습니다. 등기부등본 PDF 1장을 올려 14대 정밀 X-ray를 완료하세요.
+            <strong>소유권 변동·다가구 전환·말소 임차권등기·신탁·분리취득</strong>을 알 수 없습니다. 등기부등본 PDF 1장을 올려 17대 정밀 X-ray를 완료하세요.
           </p>
         </div>
         <Link
           href={inspectHref}
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-emerald-700 transition-colors shadow-sm"
         >
-          <span>등기부 PDF 1장으로 14대 정밀 X-ray 실행 (결과 요약 무료)</span>
+          <span>등기부 PDF 1장으로 17대 정밀 X-ray 실행 (결과 요약 무료)</span>
           <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       </div>

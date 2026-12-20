@@ -14,6 +14,7 @@ function makeBaseExtract(overrides: Partial<RegistryVisionExtract> = {}): Regist
     ownerCount: 1,
     isSpouseJointOnly: false,
     currentOwnerAcquiredDate: '2020-05-15',
+    preservationRegDate: '2018-12-05',
     acquisitionCause: 'SALE',
     activeEncumbrances: [],
     pastLeaseOrderCount: 1,
@@ -21,6 +22,8 @@ function makeBaseExtract(overrides: Partial<RegistryVisionExtract> = {}): Regist
     conversionEvents: [],
     hasMultiToVillaConversion: false,
     conversionDate: null,
+    landBuildingOwnerMismatch: false,
+    shareTransferEvents: [],
     ...overrides,
   };
 }

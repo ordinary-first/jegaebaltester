@@ -21,7 +21,12 @@ interface DraftZone {
   gu_name: string;
   dong_name: string;
   zone_name: string;
-  project_law: 'URBAN_REDEV' | 'MOA_TOWN' | 'PUBLIC_COMPLEX' | 'PRIVATE_COMPLEX';
+  project_law:
+    | 'URBAN_REDEV'
+    | 'MOA_TOWN'
+    | 'PUBLIC_COMPLEX'
+    | 'PRIVATE_COMPLEX'
+    | 'PROMOTION_DISTRICT';
   current_stage:
     | 'PRE_CANDIDATE'
     | 'CANDIDATE'
@@ -713,6 +718,7 @@ export default function AdminSyncPage() {
                             <option value="MOA_TOWN">MOA_TOWN (모아타운·가로주택)</option>
                             <option value="PUBLIC_COMPLEX">PUBLIC_COMPLEX (도심공공복합)</option>
                             <option value="PRIVATE_COMPLEX">PRIVATE_COMPLEX (민간복합)</option>
+                            <option value="PROMOTION_DISTRICT">PROMOTION_DISTRICT (재정비촉진지구)</option>
                           </select>
                         </div>
                         <div>

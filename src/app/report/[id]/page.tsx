@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { getAuditReportById } from '@/lib/store/reportStore';
 import { buildReportResponseDTO } from '@/lib/reports/paywallDto';
+import { classifyOutcomeRisks } from '@/lib/ai/defenseKit';
 import PaywallGateCard from '@/components/PaywallGateCard';
 import TimelineXrayChart from '@/components/TimelineXrayChart';
 import RuleResultAccordion from '@/components/RuleResultAccordion';
@@ -25,7 +26,7 @@ export const dynamic = 'force-dynamic';
 
 // Agent 02 필수 가드레일: 개인 진단 리포트는 검색엔진 색인 원천 차단
 export const metadata: Metadata = {
-  title: '14대 물딱지 정밀 X-ray 리포트',
+  title: '17대 물딱지 정밀 X-ray 리포트',
   robots: {
     index: false,
     follow: false,
@@ -60,7 +61,7 @@ function buildDynamicGradeHeadline(
   if (grade === 'YELLOW') {
     return `대출·감평·하자 조건 점검 필요 — 주의 신호(YELLOW) ${counts.yellow}건이 감지되었습니다`;
   }
-  return '공부상 14대 결격 신호 미검출 — 단, PDF 사각지대(다물권자 등) 방어 특약과 구청 확인이 필요합니다';
+  return '공부상 17대 결격 신호 미검출 — 단, PDF 사각지대(다물권자·분양신청 등) 방어 특약과 구청 확인이 필요합니다';
 }
 
 export default async function ReportDetailPage({
@@ -79,6 +80,9 @@ export default async function ReportDetailPage({
   const banner = GRADE_BANNER_STYLE[dto.overallGrade];
   const dynamicHeadline = buildDynamicGradeHeadline(dto.overallGrade, dto.counts);
   const flaggedCount = dto.counts.red + dto.counts.orange + dto.counts.yellow;
+  const totalRuleCount =
+    dto.counts.red + dto.counts.orange + dto.counts.yellow + dto.counts.pass;
+  const outcomeBreakdown = dto.isUnlocked ? classifyOutcomeRisks(dto.ruleResults) : null;
 
   return (
     <div
@@ -161,7 +165,7 @@ export default async function ReportDetailPage({
                     핵심 검출 항목 1건 맛보기 공개
                   </span>
                   <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
-                    실제 판정 결과 14건 중 1건
+                    실제 판정 결과 {totalRuleCount}건 중 1건
                   </span>
                 </div>
 
@@ -209,7 +213,7 @@ export default async function ReportDetailPage({
                   잠금 해제 시 즉시 열람되는 실제 리포트 구성
                 </h2>
                 <span className="text-[11px] font-semibold text-slate-500">
-                  총 14대 판정 · 타임라인 · 특약 · 전화 대본
+                  총 {totalRuleCount}대 판정 · 타임라인 · 특약 · 전화 대본
                 </span>
               </div>
 
@@ -255,7 +259,7 @@ export default async function ReportDetailPage({
                     <Lock className="h-5 w-5" />
                   </div>
                   <p className="text-sm font-extrabold text-slate-900">
-                    14대 상세 판정 · 타임라인 · 맞춤 방어 키트 대기 중
+                    {totalRuleCount}대 상세 판정 · 타임라인 · 맞춤 방어 키트 대기 중
                   </p>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     우측(모바일 하단)에서 이용권을 선택하시면 결제 즉시 모든 항목과 복사 가능한 특약 전문이 열립니다.
@@ -312,6 +316,48 @@ export default async function ReportDetailPage({
                 </p>
               </div>
             </div>
+
+            {/* v2.0 결과 유형 3분화 배지 스트립 */}
+            {outcomeBreakdown && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
+                <div
+                  className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between ${
+                    outcomeBreakdown.cashLiquidation.length > 0
+                      ? 'border-red-300 bg-red-100/80 text-red-900'
+                      : 'border-slate-200 bg-white/80 text-slate-500'
+                  }`}
+                >
+                  <span className="font-bold">현금청산 위험 (권리 0)</span>
+                  <span className="font-extrabold font-mono-num">
+                    {outcomeBreakdown.cashLiquidation.length}건
+                  </span>
+                </div>
+                <div
+                  className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between ${
+                    outcomeBreakdown.mergedAllocation.length > 0
+                      ? 'border-purple-300 bg-purple-100/80 text-purple-900'
+                      : 'border-slate-200 bg-white/80 text-slate-500'
+                  }`}
+                >
+                  <span className="font-bold">합산 분양 위험 (N명→1채 공유)</span>
+                  <span className="font-extrabold font-mono-num">
+                    {outcomeBreakdown.mergedAllocation.length}건
+                  </span>
+                </div>
+                <div
+                  className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between ${
+                    outcomeBreakdown.partialLiquidation.length > 0
+                      ? 'border-amber-300 bg-amber-100/80 text-amber-900'
+                      : 'border-slate-200 bg-white/80 text-slate-500'
+                  }`}
+                >
+                  <span className="font-bold">일부 지분 청산 위험</span>
+                  <span className="font-extrabold font-mono-num">
+                    {outcomeBreakdown.partialLiquidation.length}건
+                  </span>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* 핵심 3줄 브리핑 카드 */}

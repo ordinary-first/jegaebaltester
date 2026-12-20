@@ -11,7 +11,7 @@
 | :--- | :--- | :---: | :--- |
 | **GitHub** | `ordinary-first/jegaebaltester` (`main`) | **완료** | Vercel 자동 배포 연결됨 |
 | **Vercel 프로덕션** | 프로젝트 `jegaebaltester` (`prj_bbCAmx8gza7cBw6jFntlVEqiIovi`)<br>팀 `ordinaryindividuality-6666s-projects` (`team_oOdGXtnDKQ2tUyWaVTf3sKzJ`) | **라이브 (`READY`)** | URL: `https://jegaebaltester.vercel.app`<br>`ssoProtection: null` (공개 접속 허용 완료) |
-| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료** | `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 원격 적용 완료<br>`seoul_zones` 12개 구역 `VERIFIED` 시드 적재 완료 |
+| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **0003 적용 대기** | `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 적용 완료, `0003_v2_rules_patch.sql` SQL 생성 완료(원격 적용 대기 중, 코드는 하위 호환 유지) |
 | **Vercel 환경변수 (19종 등록됨)** | 기존 18종 + `LATPEED_WEBHOOK_SECRET` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
 | **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
 | **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드 · 카피 동기화 완료)** | 상품 3종 마케팅 OS 카피 패치 반영·공개 노출 검증 완료, Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
@@ -21,6 +21,54 @@
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-20 | LOCAL] 법률 레드팀 감사 반영 — 룰 엔진 `v2.0.0` (R01~R17 · T01~T22), Vision 파서, Stage 3 방어키트, 풀스택 UI 업그레이드
+
+#### 1) 변경사항
+- **문서 및 DB 마이그레이션 추가**:
+  - `docs/11_LEGAL_REDTEAM_AUDIT_AND_V2_RULES_PATCH.md`: 법률 레드팀 감사 및 v2.0 룰 엔진 패치 명세서 저장
+  - `supabase/migrations/0003_v2_rules_patch.sql`: `seoul_zones`의 `project_law` 제약조건에 `PROMOTION_DISTRICT` 추가 및 v2.0 판정용 6개 컬럼(`is_retention_zone`, `is_pre_20100716_ordinance_zone`, `project_app_before_20180124`, `is_delayed_over_3yr_after_start`, `has_cutoff_litigation`, `cutoff_trigger_type`) 추가 DDL 생성 *(기존 `0002_pricing_v1_1.sql`과 충돌을 피하기 위해 `0003` 순번 채택)*
+- **룰 엔진 `v2.0.0` 및 단위 테스트 22종 (`src/lib/rules/`)**:
+  - `constants.ts`: `RULE_ENGINE_VERSION = 'v2.0.0'`, `MIN_LAND_ONLY_ABSOLUTE_M2 = 30`, `PROMOTION_RENTAL_MIN_AREA_M2 = 40`, `DOCHOK_ACT` URL 및 부칙 기준일 상수 추가
+  - `types.ts`: `ProjectLaw`에 `PROMOTION_DISTRICT` 추가, `RuleId`에 `R15~R17` 추가, 결과 유형 3분화용 `OutcomeType`(`CASH_LIQUIDATION`, `MERGED_ALLOCATION`, `PARTIAL_LIQUIDATION`, `CASH_OR_MERGED`, `PROJECT_RISK`, `CHECK_REQUIRED`, `NONE`) 및 `PriorOwnerApplicationStatus`, `ShareTransferEvent`, v2.0 `RuleInput` 필드 추가
+  - `engine.ts`:
+    - `R01`: 허가·착공·사용승인·소유권보존등기 **4시점 전수 대조** (상도15구역 유형 기준일 전 착공·후 사용승인/보존등기 RED 차단)
+    - `R05`: `2018.01.24` 이전 사업시행인가 신청(`projectAppBefore20180124`)·착공 후 3년 지연(`isDelayedOver3YrAfterStart`) 예외 `ORANGE` 분기 + 모아타운 신탁사 지정고시 반영
+    - `R06`: 2023 대법원 판례 기준(조합설립인가·사업시행자 지정일 이후, 세대 분리 배우자·미혼 19세 미만 자녀 + 결합개발 인접 구역 포함, `MERGED_ALLOCATION`)
+    - `R09`: 30㎡ 미만 절대 `RED`, 30~90㎡는 `isPre20100716OrdinanceZone && 2003.12.30 이전 단일필지 && 지목 !== '도'`일 때만 `ORANGE`(전 소유자 포함 무주택 검증), 그 외 전부 `RED`
+    - `R10`: 2025.8 대법원·2026 국토부 공유지분 지분별 양도제한 반영 (양도제한 단계에서 부부 공동명의 포함 2인 이상 공유 시 `ORANGE` · `PARTIAL_LIQUIDATION`)
+    - `R15` 신규: 토지·건축물 소유자 분리 취득 (`landBuildingOwnerMismatch === true` → `RED` · `MERGED_ALLOCATION`)
+    - `R16` 신규: 재정비촉진지구 존치구역 2008.07.30 신축 합산 (`RED`(전용 < 40㎡) / `ORANGE` · `MERGED_ALLOCATION`)
+    - `R17` 신규: 사업시행인가 이상 전 소유자 분양신청 미확인(`ORANGE` · `CASH_LIQUIDATION`), 민간도심복합 운영기준 미확정(`ORANGE`), 미등재 점선구역·노후도 훼손(`YELLOW`)
+  - `engine.test.ts`: 기존 `T01~T15` 보존 + 신규 경계값 테스트 `T16~T22` 추가 (총 22종)
+- **Vision 파서 & Stage 3 방어키트 (`src/lib/parsers/`, `src/lib/ai/`)**:
+  - `registryVision.ts`, `sanityCheck.test.ts`: `preservationRegDate`, `landBuildingOwnerMismatch`, `shareTransferEvents` 추출 스키마·시스템 프롬프트·샘플 생성기 확장
+  - `defenseKit.ts`: `classifyOutcomeRisks()` 3분화 집계 함수 추가, `R10`/`R15`/`R17` 맞춤형 방어 특약 보강, **도정법 제122조 근거 체크박스형 매도인 확인서**(매도인·공인중개사 날인란 포함) 업그레이드
+- **풀스택 DB·API·UI·CI 연동**:
+  - `lookupService.ts`, `src/app/api/inspect/route.ts`: `seoul_zones` v2.0 6개 컬럼 하위 호환 매핑 및 `priorOwnerAppliedForUnit` 입력 연동
+  - `BlindSpotQuestions.tsx`, `src/app/inspect/new/page.tsx`: `PROJECT_APPROVED` 이상 단계에서 조건부 **Q5(전 소유자 조합원 분양신청 완료 확인)** 노출
+  - `RuleResultAccordion.tsx`, `src/app/report/[id]/page.tsx`, `TimelineXrayChart.tsx`: **결과 유형 3분화 배지**(리포트 상단 3칸 스트립 + 각 룰 카드 배지) 및 4시점 타임라인 반영
+  - `paywallDto.ts`, `paywallDto.test.ts`, `zones.ts`, `admin/sync`, `FreeLookupResultCard.tsx`, `PaywallGateCard.tsx`, `LocalPdfMaskUploader.tsx`, `LandingInteractiveSections.tsx`, `layout.tsx`, `page.tsx`: `PROMOTION_DISTRICT` 지원 및 `14대`→`17대`/`22대 경계값` 일관화
+  - `.github/workflows/ci.yml`: `main` 푸시 시 `npm run typecheck && npm run test` 자동 검증 CI 워크플로우 추가
+- **추가된 환경변수 / 배포 URL 변경**: 없음 (`https://jegaebaltester.vercel.app`)
+
+#### 2) 진행사항
+- **완료**:
+  - v2.0.0 풀스택 코드 구현, 법적 금칙어 스캔 0건 확인, GitHub Actions CI 워크플로우 추가
+- **진행 중 / 남은 항목**:
+  - 원격 Supabase(`swcurvexznsnvtcstdgd`)에 `0003_v2_rules_patch.sql` 실행 (로컬 브라우저의 Supabase 로그인 세션 만료로 사용자 로그인 후 즉시 실행 예정)
+  - GitHub Actions CI(`tsc --noEmit` + `vitest run` T01~T22) 및 Vercel 프로덕션 빌드 통과 확인
+
+#### 3) 결정 사유 (Why)
+- 명세서에는 마이그레이션 파일명이 `0002_v2_rules_patch.sql`로 표기되어 있었으나 기존 저장소에 `0002_pricing_v1_1.sql`이 이미 존재하므로 순번 충돌을 막기 위해 `0003_v2_rules_patch.sql`로 생성했다.
+- `lookupService.ts`가 `seoul_zones` 조회 시 `select('*')` 후 `Boolean(row.xxx)`로 방어 매핑하므로, 원격 DB에 `0003` 마이그레이션을 적용하기 전에 코드를 배포해도 런타임 오류가 전혀 발생하지 않는 무중단 호환 구조를 유지했다.
+- 로컬 PC에 Node.js 런타임이 설치되어 있지 않아 `.github/workflows/ci.yml`을 추가해 푸시 즉시 클라우드에서 `npm run typecheck && npm run test`(T01~T22 포함 전체 스위트)를 자동 검증하도록 구축했다.
+
+#### 4) 주의사항 (Gotchas)
+- `0003_v2_rules_patch.sql`이 원격 Supabase DB에 적용되기 전에는 `seoul_zones`의 신규 6개 불리언 컬럼이 기본값 `false`로 평가된다. 원격 적용 완료 직후 `seoul_zones` 중 2018.01.24 이전 신청 구역·존치관리구역·소송 구역에 해당 플래그를 설정할 수 있다.
+- 래피드 판매페이지 3종 본문은 현재 "14대" 표기로 동기화되어 있으므로, 추후 필요 시 래피드 상품 카피도 "17대(v2.0)"로 추가 업데이트 가능.
+
+---
 
 ### [2026-12-20 | LOCAL] 3단계 전면 UI/UX 리디자인 완수 — X-ray 시각화 컴포넌트, 2컬럼 스플릿 히어로·페이월 개조 및 1280px/390px 실브라우저 QA ALL PASS
 

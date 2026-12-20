@@ -1,0 +1,15 @@
+-- v2.0 법률 레드팀 감사 패치 (docs/11_LEGAL_REDTEAM_AUDIT_AND_V2_RULES_PATCH.md)
+-- 참고: 0002_pricing_v1_1.sql이 이미 적용되어 있으므로 0003 순번으로 적용한다.
+
+-- 1. seoul_zones에 재정비촉진지구(PROMOTION_DISTRICT) 및 v2.0 판정용 컬럼 추가
+ALTER TABLE seoul_zones DROP CONSTRAINT IF EXISTS seoul_zones_project_law_check;
+ALTER TABLE seoul_zones ADD CONSTRAINT seoul_zones_project_law_check
+  CHECK (project_law IN ('URBAN_REDEV', 'MOA_TOWN', 'PUBLIC_COMPLEX', 'PRIVATE_COMPLEX', 'PROMOTION_DISTRICT'));
+
+ALTER TABLE seoul_zones
+  ADD COLUMN IF NOT EXISTS is_retention_zone BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS is_pre_20100716_ordinance_zone BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS project_app_before_20180124 BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS is_delayed_over_3yr_after_start BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS has_cutoff_litigation BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS cutoff_trigger_type VARCHAR(30) DEFAULT 'APPROVAL_OR_PRESERVATION';

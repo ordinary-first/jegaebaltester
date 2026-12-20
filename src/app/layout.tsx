@@ -7,18 +7,18 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL('https://jegaebaltester.vercel.app'),
   title: {
-    default: '물딱지검사기 | 가계약 전 1분, 서울 재개발 현금청산 14대 X-ray',
+    default: '물딱지검사기 | 가계약 전 1분, 서울 재개발 현금청산 17대 X-ray',
     template: '%s | 물딱지검사기',
   },
   description:
-    '매주 목요일 서울시보 권리산정기준일·서울시 조례 5대 부칙·등기부 취소선 정밀 판독으로 1분 만에 14대 현금청산 위험 신호와 계약서 방어 특약을 제공합니다.',
+    '매주 목요일 서울시보 권리산정기준일·서울시 조례 5대 부칙·등기부 취소선 정밀 판독으로 1분 만에 17대 현금청산 위험 신호와 계약서 방어 특약을 제공합니다.',
   openGraph: {
     type: 'website',
     locale: 'ko_KR',
     siteName: '물딱지검사기 — 서울정비사업 리서치팀',
     title: '물딱지검사기 | 가계약금 쏘기 전 1분, 서울 재개발 빌라 현금청산 X-ray',
     description:
-      '지번과 등기부 PDF 1장으로 서울시보 소급 권리산정기준일·조례 5대 부칙·14대 현금청산 함정을 1분 만에 대조합니다.',
+      '지번과 등기부 PDF 1장으로 서울시보 소급 권리산정기준일·조례 5대 부칙·17대 현금청산 함정을 1분 만에 대조합니다.',
   },
 };
 

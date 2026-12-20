@@ -1,6 +1,9 @@
 'use client';
 
-import type { SellerMultiPropertyStatus } from '@/lib/rules/types';
+import type {
+  PriorOwnerApplicationStatus,
+  SellerMultiPropertyStatus,
+} from '@/lib/rules/types';
 
 export interface BlindSpotAnswers {
   sellerMultiPropertyConfirmed: SellerMultiPropertyStatus;
@@ -8,18 +11,21 @@ export interface BlindSpotAnswers {
   isResidentialPurchase: boolean;
   sellerHoldYears: number | null;
   sellerResideYears: number | null;
+  priorOwnerAppliedForUnit: PriorOwnerApplicationStatus;
 }
 
 interface BlindSpotQuestionsProps {
   value: BlindSpotAnswers;
   onChange: (next: BlindSpotAnswers) => void;
   showTransferExceptionQ4?: boolean;
+  showPriorOwnerApplicationQ5?: boolean;
 }
 
 export default function BlindSpotQuestions({
   value,
   onChange,
   showTransferExceptionQ4,
+  showPriorOwnerApplicationQ5,
 }: BlindSpotQuestionsProps) {
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
@@ -38,7 +44,7 @@ export default function BlindSpotQuestions({
       {/* Q1: 매도인 다물권자 여부 */}
       <div className="space-y-2">
         <p className="text-sm font-semibold text-slate-900">
-          Q1. 매도인이 이 구역 내에 다른 빌라·주택·토지를 추가 보유하고 있는지 확인하셨나요?
+          Q1. 매도인(세대 분리된 배우자·미혼 19세 미만 자녀 포함)이 이 구역 또는 결합개발 인접 구역 내에 다른 빌라·주택·토지를 추가 보유하고 있는지 확인하셨나요?
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {(
@@ -181,6 +187,48 @@ export default function BlindSpotQuestions({
                 className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
               />
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Q5: 조건부 전 소유자 조합원 분양신청 완료 확인 (사업시행인가 이상 단계) */}
+      {showPriorOwnerApplicationQ5 && (
+        <div className="rounded-lg border border-red-200 bg-red-50/70 p-4 space-y-2.5">
+          <p className="text-xs font-bold text-red-900">
+            Q5. [필수 단계 확인] 조합 사무실을 통해 전 소유자가 조합원 분양신청을 정상 완료했는지 확인하셨나요?
+          </p>
+          <p className="text-[11px] text-red-800">
+            사업시행계획인가·관리처분계획인가 단계에서 분양신청 기간 내 미신청 물건은 조합원 지위를 상실해 현금청산 대상이 됩니다.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {(
+              [
+                { key: 'CONFIRMED', label: '분양신청 완료 확인', desc: '조합 접수 확인서 확인됨' },
+                { key: 'NOT_APPLIED', label: '미신청 (청산 위험)', desc: '기간 내 분양신청 안 함' },
+                { key: 'UNKNOWN', label: '아직 모름 / 미확인', desc: '조합 사무실 확인 전' },
+              ] as const
+            ).map((opt) => {
+              const selected = value.priorOwnerAppliedForUnit === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() =>
+                    onChange({ ...value, priorOwnerAppliedForUnit: opt.key })
+                  }
+                  className={`rounded-lg border p-3 text-left transition-all cursor-pointer ${
+                    selected
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'
+                  }`}
+                >
+                  <p className="text-xs font-bold">{opt.label}</p>
+                  <p className={`mt-0.5 text-[11px] ${selected ? 'text-slate-300' : 'text-slate-500'}`}>
+                    {opt.desc}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

@@ -43,7 +43,7 @@ const SELECTABLE_PLANS: Array<{
     title: '단건 정밀 X-ray 리포트',
     anchorPrice: '49,000원',
     priceText: '29,000원',
-    subText: '1개 물건 14대 정밀 판정 + 방어 특약 + 구청 대본 (VAT 포함)',
+    subText: '1개 물건 17대 정밀 판정 + 방어 특약 + 구청 대본 (VAT 포함)',
   },
 ];
 
@@ -158,12 +158,12 @@ export default function PaywallGateCard({
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
             <Lock className="h-3.5 w-3.5 text-[#1D4ED8]" />
-            상세 14대 판정 · 방어 특약 · 구청 대본 잠금 해제
+            상세 17대 판정 · 방어 특약 · 구청 대본 잠금 해제
           </div>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
             {flaggedCount > 0
               ? `발견된 위험·확인 신호 ${flaggedCount}건의 근거와 방어 특약을 지금 열어보세요`
-              : '14대 정밀 X-ray 리포트와 실전 계약 방어 키트를 지금 열어보세요'}
+              : '17대 정밀 X-ray 리포트와 실전 계약 방어 키트를 지금 열어보세요'}
           </h2>
         </div>
 

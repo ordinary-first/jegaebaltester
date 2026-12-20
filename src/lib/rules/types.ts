@@ -4,7 +4,8 @@ export type ProjectLaw =
   | 'URBAN_REDEV'
   | 'MOA_TOWN'
   | 'PUBLIC_COMPLEX'
-  | 'PRIVATE_COMPLEX';
+  | 'PRIVATE_COMPLEX'
+  | 'PROMOTION_DISTRICT';
 
 export type ProjectStage =
   | 'PRE_CANDIDATE'
@@ -29,6 +30,17 @@ export type ExclusiveUsage =
 
 export type SellerMultiPropertyStatus = 'CONFIRMED_SINGLE' | 'MULTI' | 'UNKNOWN';
 
+export type PriorOwnerApplicationStatus = 'CONFIRMED' | 'NOT_APPLIED' | 'UNKNOWN';
+
+export type OutcomeType =
+  | 'CASH_LIQUIDATION'
+  | 'MERGED_ALLOCATION'
+  | 'PARTIAL_LIQUIDATION'
+  | 'CASH_OR_MERGED'
+  | 'PROJECT_RISK'
+  | 'CHECK_REQUIRED'
+  | 'NONE';
+
 export type EncumbranceType =
   | 'MORTGAGE'
   | 'SEIZURE'
@@ -46,6 +58,11 @@ export interface ActiveEncumbrance {
   amountKrw?: number | null;
 }
 
+export interface ShareTransferEvent {
+  date: string | null;
+  rawText: string;
+}
+
 export type RuleId =
   | 'R01'
   | 'R02'
@@ -60,7 +77,10 @@ export type RuleId =
   | 'R11'
   | 'R12'
   | 'R13'
-  | 'R14';
+  | 'R14'
+  | 'R15'
+  | 'R16'
+  | 'R17';
 
 export interface RuleInput {
   // 구역 및 법령 컨텍스트
@@ -74,9 +94,20 @@ export interface RuleInput {
   inclusionStatus: InclusionStatus;
   hasRecentUnverifiedDraftInDong: boolean;
 
-  // 건축물대장·토지 스펙
+  // v2.0 구역 법령 세부 플래그 (seoul_zones v2.0 컬럼 연동)
+  isRetentionZone?: boolean; // 재정비촉진지구 존치구역 여부 (R16)
+  isPre20100716OrdinanceZone?: boolean; // 2010.07.16 조례 삭제 이전 구역 여부 (R09)
+  projectAppBefore20180124?: boolean; // 2018.01.24 이전 사업시행인가 신청 구역 여부 (R05)
+  isDelayedOver3YrAfterStart?: boolean; // 착공 후 3년 미준공 지연 구역 여부 (R05)
+  hasCutoffLitigation?: boolean; // 권리산정기준일 관련 행정소송 진행 구역 여부 (R01)
+  isOfficiallyListedZone?: boolean; // 공식 서울시보 등재 구역 여부 (false면 미등재 점선 구역, R17)
+  hasExcessiveNewBuildsRisk?: boolean; // 기준일 밖 신축 급증 노후도 훼손 우려 여부 (R17)
+
+  // 건축물대장·토지 스펙 (v2.0 4시점 대조 포함)
+  permitDate?: string | null; // 건축허가일 (YYYY-MM-DD)
   constructionStartDate?: string | null; // 착공일 (YYYY-MM-DD)
   approvalDate?: string | null; // 사용승인일 (YYYY-MM-DD)
+  preservationRegDate?: string | null; // 소유권보존등기일 (YYYY-MM-DD)
   exclusiveAreaM2: number; // 0이면 토지 단독(나대지)
   landShareM2: number; // 대지지분 또는 토지면적 (㎡)
   landCategory: string; // '대', '도', '잡' 등
@@ -84,13 +115,14 @@ export interface RuleInput {
   isTopFloor: boolean;
   hasViolationFlag: boolean;
 
-  // 무허가·전환·분할 이력
+  // 무허가·전환·분할·분리취득 이력
   hasMultiToVillaConversion: boolean;
   conversionDate?: string | null; // YYYY-MM-DD
   landSplitDates: string[]; // 필지 분할일 목록 (YYYY-MM-DD)
   lotOriginalSplitDate?: string | null; // 토지 최초 분할일 (90㎡ 과소필지 부칙 확인용)
   isUnlicensedBuilding: boolean;
   isRegisteredIn1989Ledger?: boolean;
+  landBuildingOwnerMismatch?: boolean; // 토지·건축물 소유자 분리 취득 여부 (R15)
 
   // 등기부 권리 및 소유 현황
   ownerCount: number;
@@ -98,13 +130,15 @@ export interface RuleInput {
   currentOwnerAcquiredDate?: string | null;
   activeEncumbrances: ActiveEncumbrance[];
   pastLeaseOrderCount: number; // 말소된 임차권등기명령 이력 횟수
+  shareTransferEvents?: ShareTransferEvent[]; // 공유자 간 지분 증여·조정 이력 (R10)
 
-  // 사용자 사각지대 3~4문항 입력
+  // 사용자 사각지대 3~5문항 입력
   sellerMultiPropertyConfirmed: SellerMultiPropertyStatus;
   buyerReWinningWithin5Yr: boolean;
   isResidentialPurchase: boolean;
   sellerHoldYears?: number | null;
   sellerResideYears?: number | null;
+  priorOwnerAppliedForUnit?: PriorOwnerApplicationStatus; // 사업시행인가 이상 단계 분양신청 확인 (R17)
 
   // 결정론적 테스트용 기준 일자 (미지정 시 당일 KST YYYY-MM-DD)
   referenceDate?: string;
@@ -120,6 +154,7 @@ export interface RuleResult {
   ruleId: RuleId;
   title: string;
   severity: Severity;
+  outcomeType?: OutcomeType;
   summary: string;
   actionGuide: string;
   lawRef: string;

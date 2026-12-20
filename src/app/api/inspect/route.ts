@@ -22,12 +22,16 @@ const InspectRequestSchema = z.object({
   nonPiiAuditTokens: z.array(z.string()).max(500).optional().default([]),
   useSampleDemoRegistry: z.boolean().optional().default(false),
 
-  // 사각지대 3~4문항 입력
+  // 사각지대 3~5문항 입력
   sellerMultiPropertyConfirmed: z.enum(['CONFIRMED_SINGLE', 'MULTI', 'UNKNOWN']),
   buyerReWinningWithin5Yr: z.boolean(),
   isResidentialPurchase: z.boolean(),
   sellerHoldYears: z.number().min(0).max(100).nullable().optional(),
   sellerResideYears: z.number().min(0).max(100).nullable().optional(),
+  priorOwnerAppliedForUnit: z
+    .enum(['CONFIRMED', 'NOT_APPLIED', 'UNKNOWN'])
+    .optional()
+    .default('UNKNOWN'),
 
   // Sanity Check 확인 모달을 거쳐 사용자가 확정 보정한 값
   confirmedOverrides: z
@@ -132,7 +136,7 @@ export async function POST(req: Request) {
       }
     }
 
-    // 3. Stage 2: 14대 결정론적 순수 Rule Engine 실행 (LLM 개입 원천 차단)
+    // 3. Stage 2: 17대 결정론적 순수 Rule Engine v2.0.0 실행 (LLM 개입 원천 차단)
     const normalizedInput: RuleInput = {
       projectLaw: zone?.projectLaw ?? 'URBAN_REDEV',
       currentStage: zone?.currentStage ?? 'PRE_CANDIDATE',
@@ -144,8 +148,17 @@ export async function POST(req: Request) {
       inclusionStatus: zone?.inclusionStatus ?? 'OUTSIDE',
       hasRecentUnverifiedDraftInDong,
 
+      isRetentionZone: zone?.isRetentionZone ?? false,
+      isPre20100716OrdinanceZone: zone?.isPre20100716OrdinanceZone ?? false,
+      projectAppBefore20180124: zone?.projectAppBefore20180124 ?? false,
+      isDelayedOver3YrAfterStart: zone?.isDelayedOver3YrAfterStart ?? false,
+      hasCutoffLitigation: zone?.hasCutoffLitigation ?? false,
+      isOfficiallyListedZone: zone !== null,
+
+      permitDate: building?.permitDate ?? null,
       constructionStartDate: building?.constructionStartDate ?? null,
       approvalDate: building?.approvalDate ?? null,
+      preservationRegDate: registry.preservationRegDate,
       exclusiveAreaM2: registry.exclusiveAreaM2 ?? building?.exclusiveAreaM2 ?? 36.5,
       landShareM2: registry.landShareM2 ?? 24.8,
       landCategory:
@@ -162,18 +175,21 @@ export async function POST(req: Request) {
       lotOriginalSplitDate: registry.landSplitDates[0] ?? null,
       isUnlicensedBuilding: false,
       isRegisteredIn1989Ledger: false,
+      landBuildingOwnerMismatch: registry.landBuildingOwnerMismatch,
 
       ownerCount: registry.ownerCount,
       isSpouseJointOnly: registry.isSpouseJointOnly,
       currentOwnerAcquiredDate: registry.currentOwnerAcquiredDate,
       activeEncumbrances: registry.activeEncumbrances,
       pastLeaseOrderCount: registry.pastLeaseOrderCount,
+      shareTransferEvents: registry.shareTransferEvents,
 
       sellerMultiPropertyConfirmed: input.sellerMultiPropertyConfirmed,
       buyerReWinningWithin5Yr: input.buyerReWinningWithin5Yr,
       isResidentialPurchase: input.isResidentialPurchase,
       sellerHoldYears: input.sellerHoldYears ?? null,
       sellerResideYears: input.sellerResideYears ?? null,
+      priorOwnerAppliedForUnit: input.priorOwnerAppliedForUnit,
     };
 
     const ruleOutput = evaluateAllRules(normalizedInput);

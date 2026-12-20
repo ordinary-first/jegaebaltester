@@ -2,7 +2,37 @@
 
 import { useState } from 'react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
-import type { RuleResult, Severity } from '@/lib/rules/types';
+import type { OutcomeType, RuleResult, Severity } from '@/lib/rules/types';
+
+const OUTCOME_BADGE_META: Record<
+  Exclude<OutcomeType, 'NONE'>,
+  { label: string; className: string }
+> = {
+  CASH_LIQUIDATION: {
+    label: '현금청산 위험 (권리 0)',
+    className: 'border-red-300 bg-red-100 text-red-800',
+  },
+  MERGED_ALLOCATION: {
+    label: '합산 분양 위험 (N명→1채 공유)',
+    className: 'border-purple-300 bg-purple-100 text-purple-800',
+  },
+  PARTIAL_LIQUIDATION: {
+    label: '일부 지분 청산 위험',
+    className: 'border-amber-300 bg-amber-100 text-amber-900',
+  },
+  CASH_OR_MERGED: {
+    label: '현금청산·합산 분양 위험',
+    className: 'border-red-300 bg-rose-100 text-rose-800',
+  },
+  PROJECT_RISK: {
+    label: '구역·조건 주의',
+    className: 'border-yellow-300 bg-yellow-100 text-yellow-900',
+  },
+  CHECK_REQUIRED: {
+    label: '구청·조합 확인 필수',
+    className: 'border-orange-300 bg-orange-100 text-orange-800',
+  },
+};
 
 const SEVERITY_STYLE: Record<
   Severity,
@@ -62,7 +92,7 @@ export default function RuleResultAccordion({ results }: { results: RuleResult[]
     <section className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-bold text-slate-900">
-          14대 결정론적 물딱지 판정표 (심각도순)
+          {results.length}대 결정론적 물딱지 판정표 (심각도순)
         </h2>
         <div className="flex gap-2 no-print">
           <button
@@ -87,6 +117,10 @@ export default function RuleResultAccordion({ results }: { results: RuleResult[]
         {results.map((rule) => {
           const style = SEVERITY_STYLE[rule.severity];
           const isOpen = openIds.has(rule.ruleId);
+          const outcomeMeta =
+            rule.severity !== 'PASS' && rule.outcomeType && rule.outcomeType !== 'NONE'
+              ? OUTCOME_BADGE_META[rule.outcomeType]
+              : null;
 
           return (
             <article
@@ -104,6 +138,13 @@ export default function RuleResultAccordion({ results }: { results: RuleResult[]
                   >
                     {rule.ruleId} · {rule.severity}
                   </span>
+                  {outcomeMeta && (
+                    <span
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-extrabold shrink-0 ${outcomeMeta.className}`}
+                    >
+                      {outcomeMeta.label}
+                    </span>
+                  )}
                   <h3 className="text-sm font-bold text-slate-900 truncate">
                     {rule.title}
                   </h3>

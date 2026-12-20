@@ -138,6 +138,8 @@ export function formatProjectLawLabel(law: string): string {
       return '공공주택특별법 (도심공공주택복합사업)';
     case 'PRIVATE_COMPLEX':
       return '도심복합개발법 (민간 도심복합개발)';
+    case 'PROMOTION_DISTRICT':
+      return '도시재정비촉진법 (재정비촉진지구·뉴타운)';
     default:
       return law;
   }
@@ -412,7 +414,7 @@ export function buildZoneFaqs(zone: VerifiedZone): ZoneFaqItem[] {
     },
     {
       question: `건축물대장에 '위반건축물 없음'이라고 나오면 입주권에 문제가 없나요?`,
-      answer: `아닙니다. 건축물대장만으로는 등기부등본 속 소유권 변동일, 필지 분할, 다가구→다세대 전환, 신탁·압류, 말소된 임차권등기명령 이력 및 매도인 다물권자 여부를 확인할 수 없습니다. 등기부등본 PDF 1장으로 14대 교차 검사를 진행하고 구청 주거정비과에 최종 확인하는 것이 안전합니다.`,
+      answer: `아닙니다. 건축물대장만으로는 등기부등본 속 소유권 변동일, 필지 분할, 다가구→다세대 전환, 토지·건물 분리 취득, 신탁·압류, 말소된 임차권등기명령 이력 및 매도인 다물권자 여부를 확인할 수 없습니다. 등기부등본 PDF 1장으로 17대 교차 검사를 진행하고 구청 주거정비과에 최종 확인하는 것이 안전합니다.`,
     },
     {
       question: `${zone.zone_name} 빌라 가계약 전 꼭 확인해야 할 사각지대는 무엇인가요?`,

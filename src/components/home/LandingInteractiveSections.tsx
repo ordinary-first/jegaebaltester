@@ -36,7 +36,7 @@ const CONTRAST_ROWS = [
     criteria: '서울 조례 5대 부칙',
     agent: '1989·2003·2008·2010 경과규정 혼동',
     chatgpt: '날짜 경계값·예외에서 환각 발생',
-    ours: '100% 결정론적 코드 (15대 경계값 검증)',
+    ours: '100% 결정론적 코드 (v2.0 · 22대 경계값 검증)',
   },
   {
     criteria: '계약 직전 실행 무기',
@@ -69,21 +69,24 @@ const TOP_4_TRAPS = [
   },
 ];
 
-const ALL_14_RULES = [
-  'R01. 권리산정기준일 이후 신축·착공(당일 경계 포함)',
+const ALL_17_RULES = [
+  'R01. 권리산정기준일 4시점(허가·착공·사용승인·보존등기) 대조',
   'R02. 다가구→다세대 전환 (2003.12.30 부칙 · 60㎡ 기준)',
   'R03. 도심공공주택복합사업 우선공급기준일',
   'R04. 필지 분할 및 서울 전역 사도(지목: 도로) 토허제',
-  'R05. 투기과열지구 조합원 지위 양도 제한 (모아타운 구분)',
-  'R06. 동일인 다물권자 / 세대원 분리 사각지대',
+  'R05. 투기과열지구 조합원 지위 양도 제한 (2018.1.24·지연 예외)',
+  'R06. 동일인 다물권자 · 세대 중첩(분리 배우자) · 결합개발 합산',
   'R07. 투기과열지구 5년 재당첨 제한 여부',
   'R08. 근린생활시설 불법 주거 (근생빌라)',
-  'R09. 토지 단독 소유 90㎡ 과소필지 및 2003 경과 예외',
-  'R10. 다수 공유지분 (대표 조합원 1인 묶임)',
+  'R09. 토지 단독 30~90㎡ 과소필지 및 2010.07.16 삭제 부칙',
+  'R10. 공유지분 지분별 양도제한(일부 청산) 및 대표 1인 기준',
   "R11. 무허가건축물('뚜껑') 1989.01.24 관리대장 부칙",
   'R12. 위반건축물 등재 및 대출·이행강제금 리스크',
   'R13. 취소선 구분 가처분·경매·신탁·과거 임차권등기',
   'R14. 토허제 2년 실거주·구역 경계·탑층·최신 서울시보',
+  'R15. 토지·건축물 소유자 분리 취득 (도정법 제77조 3호 합산)',
+  'R16. 재정비촉진지구 존치구역 2008.07.30 신축 합산',
+  'R17. 전 소유자 분양신청 미신청 · 민간도심복합 · 점선 구역 좌초',
 ];
 
 type WeaponTab = 'rules' | 'timeline' | 'clause' | 'script';
@@ -198,11 +201,11 @@ export function ContrastAndRulesSection() {
               결정론적 법령 룰셋 엔진
             </span>
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-              서울 재개발 대표 4대 치명 함정 + 14대 정밀 대조 범위
+              서울 재개발 대표 4대 치명 함정 + 17대 정밀 대조 범위 (v2.0)
             </h2>
           </div>
           <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 font-mono-num">
-            15대 경계값 테스트 검증
+            22대 경계값 테스트 검증
           </span>
         </div>
 
@@ -236,7 +239,7 @@ export function ContrastAndRulesSection() {
             onClick={() => setShowAll14((v) => !v)}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
           >
-            <span>{showAll14 ? '14대 항목 접기' : '14대 전체 점검 항목 보기 (R01~R14)'}</span>
+            <span>{showAll14 ? '17대 항목 접기' : '17대 전체 점검 항목 보기 (R01~R17)'}</span>
             <ChevronDown
               className={`h-4 w-4 text-slate-500 transition-transform ${
                 showAll14 ? 'rotate-180' : ''
@@ -246,7 +249,7 @@ export function ContrastAndRulesSection() {
 
           {showAll14 && (
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700 pt-2">
-              {ALL_14_RULES.map((item) => (
+              {ALL_17_RULES.map((item) => (
                 <div key={item} className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#059669] shrink-0 mt-0.5" />
                   <span>{item}</span>
@@ -280,7 +283,7 @@ export function WeaponPreviewSection() {
       {/* 4개 무기 탭 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {[
-          { id: 'rules' as const, label: '14대 법령 판정표', icon: Scale },
+          { id: 'rules' as const, label: '17대 법령 판정표', icon: Scale },
           { id: 'timeline' as const, label: '타임라인 X-ray', icon: CalendarClock },
           { id: 'clause' as const, label: '계약서 복붙 특약', icon: FileCheck2 },
           { id: 'script' as const, label: '구청 30초 전화 대본', icon: PhoneCall },

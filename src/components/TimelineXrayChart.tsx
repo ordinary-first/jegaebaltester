@@ -29,20 +29,49 @@ export default function TimelineXrayChart({ input }: { input: RuleInput }) {
     },
   ];
 
-  const effectiveBuildDate = input.constructionStartDate ?? input.approvalDate;
-  const isBuildConflict = Boolean(
-    effectiveBuildDate &&
-      input.rightsCutoffDate &&
-      effectiveBuildDate >= input.rightsCutoffDate
-  );
+  const cutoff = input.rightsCutoffDate;
+  const checkConflict = (d?: string | null) => Boolean(d && cutoff && d >= cutoff);
 
-  if (effectiveBuildDate) {
+  const isBuildConflict =
+    checkConflict(input.permitDate) ||
+    checkConflict(input.constructionStartDate) ||
+    checkConflict(input.approvalDate) ||
+    checkConflict(input.preservationRegDate);
+
+  if (input.constructionStartDate) {
+    const conflict = checkConflict(input.constructionStartDate);
     markers.push({
-      id: 'build',
-      date: effectiveBuildDate,
-      label: input.constructionStartDate ? '건물 착공일' : '사용승인일',
-      subLabel: isBuildConflict ? '권리산정기준일 충돌 주의' : '기준일 이전 건축',
-      tone: isBuildConflict ? 'danger' : 'building',
+      id: 'start',
+      date: input.constructionStartDate,
+      label: '건물 착공일',
+      subLabel: conflict ? '권리산정기준일 충돌 주의' : '기준일 이전 착공',
+      tone: conflict ? 'danger' : 'building',
+    });
+  }
+
+  if (input.approvalDate && input.approvalDate !== input.constructionStartDate) {
+    const conflict = checkConflict(input.approvalDate);
+    markers.push({
+      id: 'approval',
+      date: input.approvalDate,
+      label: '사용승인일',
+      subLabel: conflict ? '기준일 이후 준공(소송 주의)' : '기준일 이전 승인',
+      tone: conflict ? 'danger' : 'building',
+    });
+  }
+
+  if (
+    input.preservationRegDate &&
+    input.preservationRegDate !== input.approvalDate &&
+    input.preservationRegDate !== input.constructionStartDate
+  ) {
+    const conflict = checkConflict(input.preservationRegDate);
+    markers.push({
+      id: 'preservation',
+      date: input.preservationRegDate,
+      label: '소유권보존등기일',
+      subLabel: conflict ? '기준일 이후 보존등기 충돌' : '기준일 이전 보존등기',
+      tone: conflict ? 'danger' : 'building',
     });
   }
 

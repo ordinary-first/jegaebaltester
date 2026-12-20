@@ -43,6 +43,7 @@ function InspectNewContent() {
     isResidentialPurchase: true,
     sellerHoldYears: null,
     sellerResideYears: null,
+    priorOwnerAppliedForUnit: 'UNKNOWN',
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -72,7 +73,8 @@ function InspectNewContent() {
 
   const showQ4 = Boolean(
     lookupMeta?.zone?.isSpeculativeZone &&
-      ((lookupMeta.zone.projectLaw === 'URBAN_REDEV' &&
+      (((lookupMeta.zone.projectLaw === 'URBAN_REDEV' ||
+        lookupMeta.zone.projectLaw === 'PROMOTION_DISTRICT') &&
         lookupMeta.zone.currentStage === 'MGMT_DISPOSAL') ||
         (lookupMeta.zone.projectLaw === 'MOA_TOWN' &&
           [
@@ -81,6 +83,11 @@ function InspectNewContent() {
             'PROJECT_APPROVED',
             'MGMT_DISPOSAL',
           ].includes(lookupMeta.zone.currentStage)))
+  );
+
+  const showQ5 = Boolean(
+    lookupMeta?.zone &&
+      ['PROJECT_APPROVED', 'MGMT_DISPOSAL'].includes(lookupMeta.zone.currentStage)
   );
 
   async function submitInspection(confirmedOverrides?: {
@@ -118,6 +125,7 @@ function InspectNewContent() {
           isResidentialPurchase: answers.isResidentialPurchase,
           sellerHoldYears: answers.sellerHoldYears,
           sellerResideYears: answers.sellerResideYears,
+          priorOwnerAppliedForUnit: answers.priorOwnerAppliedForUnit,
           confirmedOverrides,
         }),
       });
@@ -219,11 +227,12 @@ function InspectNewContent() {
         manualLedgerReason={lookupMeta?.manualBuildingLedgerReason}
       />
 
-      {/* Step 2: 사각지대 3~4문항 */}
+      {/* Step 2: 사각지대 3~5문항 */}
       <BlindSpotQuestions
         value={answers}
         onChange={setAnswers}
         showTransferExceptionQ4={showQ4}
+        showPriorOwnerApplicationQ5={showQ5}
       />
 
       {errorMsg && (
@@ -247,12 +256,12 @@ function InspectNewContent() {
           {submitting ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
-              14대 물딱지 정밀 X-ray 분석 중...
+              17대 물딱지 정밀 X-ray 분석 중...
             </>
           ) : (
             <>
               <ShieldCheck className="h-5 w-5" />
-              14대 정밀 X-ray 실행하기 (요약 무료)
+              17대 정밀 X-ray 실행하기 (요약 무료)
             </>
           )}
         </button>
@@ -272,12 +281,12 @@ function InspectNewContent() {
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              14대 X-ray 분석 중...
+              17대 X-ray 분석 중...
             </>
           ) : (
             <>
               <ShieldCheck className="h-4 w-4" />
-              14대 정밀 X-ray 실행하기 (요약 무료)
+              17대 정밀 X-ray 실행하기 (요약 무료)
             </>
           )}
         </button>
@@ -291,18 +300,18 @@ function InspectNewContent() {
               <Loader2 className="h-6 w-6 animate-spin text-slate-900" />
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  14대 정밀 X-ray 판독 진행 중
+                  17대 정밀 X-ray 판독 진행 중
                 </h3>
                 <p className="text-xs text-slate-500">
-                  취소선 판독과 결정론적 법령 룰 대조를 분리 실행합니다.
+                  취소선 판독과 결정론적 법령 룰(v2.0) 대조를 분리 실행합니다.
                 </p>
               </div>
             </div>
             <ol className="space-y-3 text-sm">
               {[
                 { step: 1, label: '① 브라우저 로컬 PII 마스킹 전송' },
-                { step: 2, label: '② 등기부 취소선·권리 Vision 정밀 판독 중...' },
-                { step: 3, label: '③ 서울시 조례 5대 부칙 & 14대 룰셋 대조 중...' },
+                { step: 2, label: '② 등기부 취소선·보존등기·권리 Vision 정밀 판독 중...' },
+                { step: 3, label: '③ 서울시 조례 5대 부칙 & 17대 룰셋(v2.0) 대조 중...' },
               ].map((s) => {
                 const done = progressStep > s.step;
                 const active = progressStep === s.step;
@@ -341,7 +350,7 @@ function InspectNewContent() {
               등기부 추출 수치 1초 확인 (오파싱 방지)
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              등기부등본 원문 스캔 상태에 따라 아래 수치를 확인해 주세요. 수정 후 확정하시면 14대 룰셋 판정에 정확히 반영됩니다.
+              등기부등본 원문 스캔 상태에 따라 아래 수치를 확인해 주세요. 수정 후 확정하시면 17대 룰셋 판정에 정확히 반영됩니다.
             </p>
             <ul className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 space-y-1">
               {sanityModal.flags.map((f, idx) => (

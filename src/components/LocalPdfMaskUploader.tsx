@@ -138,7 +138,7 @@ export default function LocalPdfMaskUploader({
                 샘플 등기부등본 체험 모드가 활성화되었습니다.
               </p>
               <p className="text-xs text-slate-600 leading-relaxed">
-                실제 PDF를 준비하기 전에 14대 물딱지 X-ray 리포트와 방어 키트 전체 흐름을 바로 확인하실 수 있습니다. 실제 매물 검증 시에는 위 버튼을 해제하고 본 등기부 PDF를 올려주세요.
+                실제 PDF를 준비하기 전에 17대 물딱지 X-ray 리포트와 방어 키트 전체 흐름을 바로 확인하실 수 있습니다. 실제 매물 검증 시에는 위 버튼을 해제하고 본 등기부 PDF를 올려주세요.
               </p>
             </div>
           ) : !maskResult ? (

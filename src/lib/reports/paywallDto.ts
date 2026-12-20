@@ -104,7 +104,7 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
       lockedRuleHeadlines:
         lockedRuleHeadlines.length > 0
           ? lockedRuleHeadlines
-          : ['R01~R14: [상세 확인 잠금됨]'],
+          : ['R01~R17: [상세 확인 잠금됨]'],
       teaserHighlight: topRule
         ? {
             ruleId: topRule.ruleId,

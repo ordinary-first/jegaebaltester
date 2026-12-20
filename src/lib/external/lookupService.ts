@@ -24,6 +24,13 @@ export interface ZoneLookupInfo {
   sourceNoticeNo: string | null;
   inclusionStatus: InclusionStatus;
   matched: boolean;
+  // v2.0 법률 레드팀 패치 컬럼
+  isRetentionZone: boolean;
+  isPre20100716OrdinanceZone: boolean;
+  projectAppBefore20180124: boolean;
+  isDelayedOver3YrAfterStart: boolean;
+  hasCutoffLitigation: boolean;
+  cutoffTriggerType: string | null;
 }
 
 export interface FreeLookupSuccessBody {
@@ -62,6 +69,12 @@ interface RawZoneRow {
   est_owners_count?: number | null;
   source_notice_no?: string | null;
   verified_status?: string;
+  is_retention_zone?: boolean;
+  is_pre_20100716_ordinance_zone?: boolean;
+  project_app_before_20180124?: boolean;
+  is_delayed_over_3yr_after_start?: boolean;
+  has_cutoff_litigation?: boolean;
+  cutoff_trigger_type?: string | null;
 }
 
 function scoreZoneMatch(zone: RawZoneRow, jibun: string, address: string): number {
@@ -95,6 +108,12 @@ function toZoneLookupInfo(row: RawZoneRow, inclusionStatus: InclusionStatus): Zo
     sourceNoticeNo: row.source_notice_no ?? null,
     inclusionStatus,
     matched: true,
+    isRetentionZone: Boolean(row.is_retention_zone),
+    isPre20100716OrdinanceZone: Boolean(row.is_pre_20100716_ordinance_zone),
+    projectAppBefore20180124: Boolean(row.project_app_before_20180124),
+    isDelayedOver3YrAfterStart: Boolean(row.is_delayed_over_3yr_after_start),
+    hasCutoffLitigation: Boolean(row.has_cutoff_litigation),
+    cutoffTriggerType: row.cutoff_trigger_type ?? null,
   };
 }
 

@@ -14,8 +14,18 @@ function makeCleanBaseInput(overrides: Partial<RuleInput> = {}): RuleInput {
     inclusionStatus: 'INSIDE',
     hasRecentUnverifiedDraftInDong: false,
 
+    isRetentionZone: false,
+    isPre20100716OrdinanceZone: false,
+    projectAppBefore20180124: false,
+    isDelayedOver3YrAfterStart: false,
+    hasCutoffLitigation: false,
+    isOfficiallyListedZone: true,
+    hasExcessiveNewBuildsRisk: false,
+
+    permitDate: '2017-03-01',
     constructionStartDate: '2017-05-10',
     approvalDate: '2018-11-20',
+    preservationRegDate: '2018-12-10',
     exclusiveAreaM2: 36.5,
     landShareM2: 24.82,
     landCategory: '대',
@@ -29,18 +39,21 @@ function makeCleanBaseInput(overrides: Partial<RuleInput> = {}): RuleInput {
     lotOriginalSplitDate: null,
     isUnlicensedBuilding: false,
     isRegisteredIn1989Ledger: false,
+    landBuildingOwnerMismatch: false,
 
     ownerCount: 1,
     isSpouseJointOnly: false,
     currentOwnerAcquiredDate: '2020-05-15',
     activeEncumbrances: [],
     pastLeaseOrderCount: 0,
+    shareTransferEvents: [],
 
     sellerMultiPropertyConfirmed: 'CONFIRMED_SINGLE',
     buyerReWinningWithin5Yr: false,
     isResidentialPurchase: true,
     sellerHoldYears: 6,
     sellerResideYears: 4,
+    priorOwnerAppliedForUnit: 'CONFIRMED',
 
     referenceDate: '2026-12-20',
     ...overrides,
@@ -55,7 +68,7 @@ function findRule(results: RuleResult[], ruleId: RuleResult['ruleId']): RuleResu
   return found;
 }
 
-describe('14대 결정론적 Rule Engine — 필수 경계값 단위 테스트 (T01~T15)', () => {
+describe('17대 결정론적 Rule Engine v2.0.0 — 필수 경계값 단위 테스트 (T01~T22)', () => {
   it('T01: 권리산정기준일 익일(초과) 신축·착공 시 R01 RED', () => {
     const out = evaluateAllRules(
       makeCleanBaseInput({
@@ -64,6 +77,8 @@ describe('14대 결정론적 Rule Engine — 필수 경계값 단위 테스트 (
         constructionStartDate: '2026-04-25',
       })
     );
+    expect(out.engineVersion).toBe('v2.0.0');
+    expect(out.results).toHaveLength(17);
     expect(findRule(out.results, 'R01').severity).toBe('RED');
     expect(out.overallGrade).toBe('RED');
   });
@@ -152,7 +167,9 @@ describe('14대 결정론적 Rule Engine — 필수 경계값 단위 테스트 (
         sellerMultiPropertyConfirmed: 'UNKNOWN',
       })
     );
-    expect(findRule(out.results, 'R06').severity).toBe('ORANGE');
+    const r06 = findRule(out.results, 'R06');
+    expect(r06.severity).toBe('ORANGE');
+    expect(r06.outcomeType).toBe('MERGED_ALLOCATION');
   });
 
   it('T10: 전유부 주용도가 근린생활시설(근생빌라)인 경우 R08 RED', () => {
@@ -214,5 +231,110 @@ describe('14대 결정론적 Rule Engine — 필수 경계값 단위 테스트 (
       })
     );
     expect(findRule(out.results, 'R14').severity).toBe('ORANGE');
+  });
+
+  // === v2.0 법률 레드팀 감사 신규 경계값 테스트 (T16~T22) ===
+
+  it('T16: 신통기획(cutoff 2022-01-28), 기준일 전 착공(2021-10-01)·후 사용승인(2022-06-15) 시 상도15구역 유형 R01 RED', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'URBAN_REDEV',
+        rightsCutoffDate: '2022-01-28',
+        permitDate: '2021-08-15',
+        constructionStartDate: '2021-10-01',
+        approvalDate: '2022-06-15',
+        preservationRegDate: '2022-07-01',
+      })
+    );
+    const r01 = findRule(out.results, 'R01');
+    expect(r01.severity).toBe('RED');
+    expect(r01.outcomeType).toBe('CASH_OR_MERGED');
+  });
+
+  it('T17: 투기과열지구 재개발 MGMT_DISPOSAL & projectAppBefore20180124=true 시 오탐 방지 R05 ORANGE', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'URBAN_REDEV',
+        isSpeculativeZone: true,
+        currentStage: 'MGMT_DISPOSAL',
+        projectAppBefore20180124: true,
+        sellerHoldYears: 2,
+        sellerResideYears: 0,
+      })
+    );
+    const r05 = findRule(out.results, 'R05');
+    expect(r05.severity).toBe('ORANGE');
+    expect(r05.outcomeType).toBe('CHECK_REQUIRED');
+  });
+
+  it('T18: 투기과열지구 양도제한 단계, 부부 공동명의(2인) & 배우자 4년 보유 시 지분별 일부 청산 경고 R10 ORANGE', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'URBAN_REDEV',
+        isSpeculativeZone: true,
+        currentStage: 'MGMT_DISPOSAL',
+        ownerCount: 2,
+        isSpouseJointOnly: true,
+        sellerHoldYears: 4,
+        sellerResideYears: 4,
+      })
+    );
+    const r10 = findRule(out.results, 'R10');
+    expect(r10.severity).toBe('ORANGE');
+    expect(r10.outcomeType).toBe('PARTIAL_LIQUIDATION');
+  });
+
+  it('T19: 건물 없는 나대지 29.5㎡(30㎡ 미만), 2003년 이전 분할이라도 예외 없이 R09 RED', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        exclusiveAreaM2: 0,
+        exclusiveUsage: 'LAND_ONLY',
+        landShareM2: 29.5,
+        lotOriginalSplitDate: '2002-05-01',
+        isPre20100716OrdinanceZone: true,
+      })
+    );
+    expect(findRule(out.results, 'R09').severity).toBe('RED');
+  });
+
+  it('T20: 건물 없는 나대지 45㎡, 2003년 이전 단독필지이나 isPre20100716OrdinanceZone=false 시 R09 RED', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        exclusiveAreaM2: 0,
+        exclusiveUsage: 'LAND_ONLY',
+        landShareM2: 45,
+        lotOriginalSplitDate: '2001-03-10',
+        isPre20100716OrdinanceZone: false,
+      })
+    );
+    expect(findRule(out.results, 'R09').severity).toBe('RED');
+  });
+
+  it('T21: 토지·건축물 소유자 분리 취득(landBuildingOwnerMismatch=true) 시 도정법 제77조 3호 R15 RED', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        landBuildingOwnerMismatch: true,
+      })
+    );
+    const r15 = findRule(out.results, 'R15');
+    expect(r15.severity).toBe('RED');
+    expect(r15.outcomeType).toBe('MERGED_ALLOCATION');
+  });
+
+  it('T22: 재정비촉진지구 존치관리구역(isRetentionZone=true), 2012년 신축 다세대(28㎡) 시 R16 RED', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'PROMOTION_DISTRICT',
+        isRetentionZone: true,
+        permitDate: '2011-09-01',
+        constructionStartDate: '2011-10-01',
+        approvalDate: '2012-05-15',
+        preservationRegDate: '2012-06-01',
+        exclusiveAreaM2: 28,
+      })
+    );
+    const r16 = findRule(out.results, 'R16');
+    expect(r16.severity).toBe('RED');
+    expect(r16.outcomeType).toBe('MERGED_ALLOCATION');
   });
 });
