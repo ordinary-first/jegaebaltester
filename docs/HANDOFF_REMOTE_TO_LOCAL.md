@@ -31,13 +31,19 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 - [x] 단위·통합 테스트 **33/33 PASS**, TypeScript `strict` 에러 0건, Next.js 15 프로덕션 빌드 통과
 - [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 적용 완료, `seoul_zones` 12개 서울 핵심 정비구역 `VERIFIED` 시드 적재 완료
 - [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 공개 접속 허용 `ssoProtection: null`, GitHub `main` 자동 배포 연결)
-- [x] **Vercel 환경변수 12종 등록 완료**: Supabase 4종, `GEMINI_API_KEY`, `VWORLD_API_KEY`, `VWORLD_DOMAIN`, `BUILDING_HUB_API_KEY`, `PAYMENT_PROVIDER=latpeed`, `GUEST_SESSION_SECRET`, `CRON_SECRET`, `ADMIN_EMAIL_ALLOWLIST`
-- [x] **GitHub Actions 시크릿 5종 등록 완료**: `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`
+- [x] **Vercel 환경변수 18종 등록 완료**: 기존 12종 + `LATPEED_PRODUCT_SINGLE_URL`, `LATPEED_PRODUCT_PACK3_URL`, `LATPEED_PRODUCT_UPGRADE_URL`, `NATIONAL_LAW_OC`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+- [x] **GitHub Actions 시크릿 7종 등록 완료**: `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+- [x] **[LOCAL 완료] Task A**: 래피드 Legal-FinTech 썸네일 3종·상세 인포그래픽 제작 및 링크형 디지털 상품 3종 등록 (`ppAbJ`, `QRaKk`, `YnnAR`) → Vercel 연동 완료
+- [x] **[LOCAL 완료] Task B**: 국가법령정보센터(`open.law.go.kr`) OPEN API 자동승인 + `Referer` 헤더 보강(`de77f23`) → `/api/cron/law-diff` 10/10 법령·서울시 조례 초기 스냅샷 적재 완료
+- [x] **[LOCAL 완료] Task C**: 텔레그램 경보 봇(`@jegaebaltester_alert_bot`) 생성 → Vercel + GitHub Actions Secrets 등록 및 테스트 알림 발송 완료
+- [x] **[LOCAL 완료] Task D**: 라이브 프로덕션(`https://jegaebaltester.vercel.app`) 실전 E2E 검증 완료 (Gemini 모델 `gemini-3.5-flash-lite` 업그레이드 및 리딤 자동 리로드 패치 `faf8e18` 후 전 항목 PASS)
+- [x] **[LOCAL 완료] Task E**: `docs/WORKLOG_AND_DECISIONS.md` 및 본 인수인계서 최신화 후 GitHub `main` 푸시 완료
 
-### 정확히 멈춘 지점 (바로 여기부터 이어서 실행!)
-- 사용자 브라우저에 래피드 상품 등록 에디터가 열려 있는 상태:
-  - URL: `https://latpeed.com/spaces/0/products/editor?type=link` (`링크형 디지털 상품` 선택 완료 → **1단계: 상품 기본 정보** 입력 직전)
-- 사용자가 상품 썸네일/상세 이미지 제작과 웹 UI 클릭 작업을 직접 하기 번거로워 로컬 에이전트에게 넘기기로 결정함.
+### 현재 상태 (모든 Task A~E 완료 — 런칭 준비 완료!)
+- 로컬 에이전트가 인수인계된 **Task A~E를 전부 완료**했습니다.
+- 유료 결제 실제 개시 전 운영자가 챙길 2가지:
+  1. 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
+  2. 브이월드/건축HUB 실응답 폴백(`SEOUL_FALLBACK` / `FALLBACK_MOCK`) 원인 추후 점검(상세 내용은 `docs/WORKLOG_AND_DECISIONS.md` 참조)
 
 ---
 

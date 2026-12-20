@@ -12,15 +12,58 @@
 | **GitHub** | `ordinary-first/jegaebaltester` (`main`) | **완료** | Vercel 자동 배포 연결됨 |
 | **Vercel 프로덕션** | 프로젝트 `jegaebaltester` (`prj_bbCAmx8gza7cBw6jFntlVEqiIovi`)<br>팀 `ordinaryindividuality-6666s-projects` (`team_oOdGXtnDKQ2tUyWaVTf3sKzJ`) | **라이브 (`READY`)** | URL: `https://jegaebaltester.vercel.app`<br>`ssoProtection: null` (공개 접속 허용 완료) |
 | **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료** | `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 원격 적용 완료<br>`seoul_zones` 12개 구역 `VERIFIED` 시드 적재 완료 |
-| **Vercel 환경변수 (12종 등록됨)** | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `VWORLD_API_KEY`, `VWORLD_DOMAIN`, `BUILDING_HUB_API_KEY`, `PAYMENT_PROVIDER`, `GUEST_SESSION_SECRET`, `CRON_SECRET`, `ADMIN_EMAIL_ALLOWLIST` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
-| **GitHub Actions Secrets (5종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
-| **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL`, `LATPEED_PRODUCT_PACK3_URL`, `LATPEED_PRODUCT_UPGRADE_URL`, `LATPEED_WEBHOOK_SECRET` | **미완료 (로컬 인계)** | `latpeed.com/spaces/0/products/editor?type=link` 에디터 진입 직후 중단됨 |
-| **국가법령정보센터** | `NATIONAL_LAW_OC` | **미완료 (로컬 인계)** | `open.law.go.kr` 무료 가입 이메일 ID |
-| **텔레그램 경보 (선택)** | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **미완료 (선택)** | Vercel + GitHub Secrets 양쪽에 등록 필요 |
+| **Vercel 환경변수 (18종 등록됨)** | 기존 12종 + `LATPEED_PRODUCT_SINGLE_URL`, `LATPEED_PRODUCT_PACK3_URL`, `LATPEED_PRODUCT_UPGRADE_URL`, `NATIONAL_LAW_OC`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
+| **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
+| **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`) | **완료 (판매 중)** | 링크형 디지털 상품 3종 등록 완료 (`LATPEED_WEBHOOK_SECRET`은 Free 플랜·`DEMO-UNLOCK` 검증 유지를 위해 미등록, 추후 정산 계좌·판매자 정보 등록 필요) |
+| **국가법령정보센터** | `NATIONAL_LAW_OC` | **완료** | `open.law.go.kr` 가입·OPEN API 자동승인 완료, `/api/cron/law-diff` 10/10 스냅샷 적재 검증 완료 |
+| **텔레그램 경보 (선택)** | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (`@jegaebaltester_alert_bot`) | **완료** | Vercel + GitHub Actions Secrets 양쪽 등록 및 테스트 알림 발송 검증 완료 |
 
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-20 | LOCAL] Task A~E 전체 완수 — 래피드 3종 상품 등록, 국가법령 OC·텔레그램 봇 연동, 라이브 E2E 버그 3건 수정 및 최종 검증
+
+#### 1) 변경사항
+- **커밋 `de77f23` (`src/lib/external/nationalLaw.ts`)**: 국가법령정보센터 Open API(`www.law.go.kr/DRF/lawSearch.do`) 도메인 등록 계정의 서버 간 호출 시 `Referer` 헤더(`APP_BASE_URL` / `VWORLD_DOMAIN` / `https://jegaebaltester.vercel.app`) 추가 및 에러 응답(`필수입력요소 검증에 실패`) 필터링 보강.
+- **커밋 `faf8e18` (`src/lib/parsers/registryVision.ts`, `src/lib/ai/defenseKit.ts`, `src/app/api/cron/law-diff/route.ts`, `scripts/sync-seoul-gazette.mjs`, `src/components/PaywallGateCard.tsx`)**:
+  - 신규 Gemini API 키에서 `gemini-2.5-flash` 모델 지원 종료(`404 NOT_FOUND`) 대응: 4개 파일 전체 기본 모델을 `process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'`로 업그레이드.
+  - `PaywallGateCard.tsx`에서 `POST /api/redeem` 및 `alreadyUnlocked` 성공 직후 `router.refresh()` 대신 `window.location.reload()`를 호출해 새로고침 없이 즉시 잠금 해제 리포트 뷰로 전환되도록 UX 개선.
+- **외부 연동 및 환경변수 추가 (값 비공개, 이름만 기록)**:
+  - **래피드(Latpeed)**: Legal-FinTech 1:1 썸네일 3종 + 세로형 상세 안내 인포그래픽 제작 및 링크형 디지털 상품 3종 등록 완료 (`https://www.latpeed.com/products/ppAbJ`, `https://www.latpeed.com/products/QRaKk`, `https://www.latpeed.com/products/YnnAR`).
+  - **Vercel 프로젝트(`jegaebaltester`) 환경변수 6종 추가 (총 18종)**: `LATPEED_PRODUCT_SINGLE_URL`, `LATPEED_PRODUCT_PACK3_URL`, `LATPEED_PRODUCT_UPGRADE_URL`, `NATIONAL_LAW_OC`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+  - **GitHub Actions Secrets 2종 추가 (총 7종)**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+  - **국가법령정보 공동활용(`open.law.go.kr`)**: 무료 가입 및 OPEN API 자동 승인 완료(도메인 `jegaebaltester.vercel.app`, 현행법령·행정규칙·자치법규 XML/JSON).
+  - **텔레그램 운영자 경보 봇**: `@jegaebaltester_alert_bot` 생성 및 테스트 경보 메시지 발송 확인.
+- **프로덕션 배포 URL**: `https://jegaebaltester.vercel.app` (`faf8e18`, `Ready`, 빌드 36s).
+
+#### 2) 진행사항
+- **완료**:
+  - Task A: 래피드 상품 썸네일 3종·상세 인포그래픽 제작(법적 가드레일 검수 완료) → 링크형 디지털 상품 3종 등록·공개 검증 → Vercel 환경변수 3종 등록 완료.
+  - Task B: `open.law.go.kr` OPEN API 자동 승인 → `NATIONAL_LAW_OC` Vercel 등록 → `GET /api/cron/law-diff` 실전 호출로 10개 법령·서울시 조례(10/10) Supabase `legal_provisions` 초기 스냅샷 및 `admin_sync_logs` 적재 완료.
+  - Task C: 텔레그램 경보 봇(`@jegaebaltester_alert_bot`) 생성 → Vercel + GitHub Actions Secrets 양쪽 등록 및 실알림 발송 검증 완료.
+  - Task D: `https://jegaebaltester.vercel.app` 전체 실전 E2E 검증 **ALL PASS**:
+    - 랜딩 신선도 배지 + 서울 주소(`신길동 113-5 401호`) 200 조회 + 경기 주소(`분당구 정자동 178-1`) 400 `SEOUL_ONLY_SUPPORTED` 차단 확인.
+    - 실제 샘플 등기부등본 PDF 업로드 → 브라우저 로컬 Canvas PII 마스킹(2건, 감사 토큰 17개) → `gemini-3.5-flash-lite` Vision 취소선 판독(말소 임차권등기명령 `R13 ORANGE` 정확 분류, 현 소유자 취득일 `2018-06-15` 추출) → `/report/[id]` 결제 게이트 도달 → 단건 결제 버튼 클릭 시 실제 래피드 결제 페이지(`ppAbJ`) 이동 확인.
+    - `DEMO-UNLOCK` 입력 시 수동 새로고침 없이 즉시 전체 리포트(14대 판정표, 타임라인 X-ray, 맞춤 방어 특약 3종, 구청 전화 대본, 매도인 확인서, 추가분담금 시뮬레이터) 전환 확인.
+    - `/compare` 비교표 및 `/admin/sync`(운영자 로그인 → 검증 구역 12곳 + 법령 Diff `APPROVED` 로그 10건) 정상 표시 확인.
+  - Task E: `docs/WORKLOG_AND_DECISIONS.md` 및 `docs/HANDOFF_REMOTE_TO_LOCAL.md` 최신화 및 GitHub 푸시.
+- **남은 운영 후속 작업 (런칭 전 사용자 직접 처리 권장)**:
+  - 래피드 스페이스 설정(`latpeed.com/spaces/0/setting`)에서 실제 유료 정산용 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(현재 기본 10만 원) 상향.
+  - 실운영 유료 결제 오픈 시점에 래피드 Pro 웹훅 유지 또는 Free 플랜 수동/자동 리딤 코드 운영 방식 결정(웹훅 시크릿 등록 시 `DEMO-UNLOCK` 자동 비활성화됨).
+  - 원격(REMOTE) 또는 Node 설치 환경에서 `npm run typecheck && npm run test` 1회 확인(이번 로컬 PC는 Node 미설치 환경이라 Vercel 프로덕션 빌드 `Ready`로 타입·빌드 검증을 수행했고 `src/lib/rules/engine.ts`는 수정하지 않음).
+
+#### 3) 결정 사유 (Why)
+1. **국가법령 API `Referer` 헤더 명시**: `open.law.go.kr`에서 도메인(`jegaebaltester.vercel.app`) 기반으로 OPEN API를 신청하면 서버-투-서버 `fetch`에 `Referer` 헤더가 없을 때 `"필수입력요소 검증에 실패하였습니다"`를 반환함. `Referer` 헤더 추가 + 에러 응답 필터링으로 10/10 안정 적재 확보.
+2. **Gemini 기본 모델 `gemini-3.5-flash-lite` 전환 + `GEMINI_MODEL` 환경변수 지원**: 실전 E2E 중 Google API가 `models/gemini-2.5-flash`에 대해 `404 NOT_FOUND`를 반환하며 공식 대체 모델로 `models/gemini-3.5-flash-lite`를 안내함. 추후 모델 세대교체 시 무배포 전환이 가능하도록 `process.env.GEMINI_MODEL` 폴백 구조로 반영.
+3. **래피드 `LATPEED_WEBHOOK_SECRET` 미등록 유지**: 첫 상품 등록 시 7일 무료 Pro 체험(`2026-12-27` 종료)이 자동 적용되나, ADR-001(초기비용 0원) 및 테스트 리딤(`DEMO-UNLOCK`) 검증 유지를 위해 현 시점에는 상품 URL 3종만 연결.
+4. **리딤 성공 시 `window.location.reload()` 적용**: Next.js 15 프로덕션 RSC에서 `router.refresh()`만으로 잠금→해제 UI가 즉시 전환되지 않는 현상을 E2E에서 확인하여 확실한 전체 리로드로 교체.
+
+#### 4) 주의사항 (Gotchas)
+1. **로컬 PC Node.js 미설치**: 현재 사용자 로컬 PC에는 Node.js/npm/gh CLI가 미설치 상태. 코드 수정 시 Vercel GitHub 자동 빌드(`Ready`)로 빌드·타입 검증을 확인했으며, `src/lib/rules/engine.ts`를 수정해야 하는 작업은 Node 환경(원격 또는 Node 설치 후 로컬)에서 `npm run typecheck && npm run test`를 반드시 선행해야 함.
+2. **래피드 판매 한도 및 Pro 체험 만료일**: 현재 래피드 스페이스는 `2026-12-27`까지 Pro 무료 체험 중이며 입금 계좌·판매자 정보 미등록 상태(기본 월 판매 한도 10만 원). 실제 유료 트래픽 유입 전 계좌·판매자 정보 등록 필수.
+3. **브이월드·건축HUB 실조회 폴백 관찰**: 라이브 E2E에서 `영등포구 신길동 113-5 401호` 조회 시 `parcel.source: "SEOUL_FALLBACK"`, `building.source: "FALLBACK_MOCK"`으로 폴백됨. 추후 원격/로컬 디버깅 시 `VWORLD_API_KEY` 도메인 매칭 및 `BUILDING_HUB_API_KEY` 실응답 로그 점검을 권장.
+4. **절대 비밀값 커밋 금지 유지**: 모든 토큰·키 원문은 Vercel(18종) 및 GitHub Actions Secrets(7종)에만 저장되었으며 Git 저장소에는 키 이름만 기록함.
 
 ### [2026-12-20 | REMOTE] 전체 MVP(Phase 1~2) 구현, 가격 v1.1 패치, Supabase·Vercel 라이브 배포 및 로컬 인수인계 세팅
 
