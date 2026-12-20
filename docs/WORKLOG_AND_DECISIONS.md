@@ -12,15 +12,48 @@
 | **GitHub** | `ordinary-first/jegaebaltester` (`main`) | **완료** | Vercel 자동 배포 연결됨 |
 | **Vercel 프로덕션** | 프로젝트 `jegaebaltester` (`prj_bbCAmx8gza7cBw6jFntlVEqiIovi`)<br>팀 `ordinaryindividuality-6666s-projects` (`team_oOdGXtnDKQ2tUyWaVTf3sKzJ`) | **라이브 (`READY`)** | URL: `https://jegaebaltester.vercel.app`<br>`ssoProtection: null` (공개 접속 허용 완료) |
 | **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료** | `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 원격 적용 완료<br>`seoul_zones` 12개 구역 `VERIFIED` 시드 적재 완료 |
-| **Vercel 환경변수 (18종 등록됨)** | 기존 12종 + `LATPEED_PRODUCT_SINGLE_URL`, `LATPEED_PRODUCT_PACK3_URL`, `LATPEED_PRODUCT_UPGRADE_URL`, `NATIONAL_LAW_OC`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
+| **Vercel 환경변수 (19종 등록됨)** | 기존 18종 + `LATPEED_WEBHOOK_SECRET` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
 | **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
-| **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`) | **완료 (판매 중)** | 링크형 디지털 상품 3종 등록 완료 (`LATPEED_WEBHOOK_SECRET`은 Free 플랜·`DEMO-UNLOCK` 검증 유지를 위해 미등록, 추후 정산 계좌·판매자 정보 등록 필요) |
+| **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드)** | 상품 3종 Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
 | **국가법령정보센터** | `NATIONAL_LAW_OC` | **완료** | `open.law.go.kr` 가입·OPEN API 자동승인 완료, `/api/cron/law-diff` 10/10 스냅샷 적재 검증 완료 |
 | **텔레그램 경보 (선택)** | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (`@jegaebaltester_alert_bot`) | **완료** | Vercel + GitHub Actions Secrets 양쪽 등록 및 테스트 알림 발송 검증 완료 |
 
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-20 | LOCAL] A+B 하이브리드 결제 해제 완성 — 래피드 공식 웹훅 3종 연동, 관리자 1클릭 승인 UI, `DEMO-UNLOCK` 프로덕션 완전 차단
+
+#### 1) 변경사항
+- **커밋 `b3af7a5` + `checkout` origin 보강 (9개 파일)**:
+  - `src/lib/payment/adapter.ts`, `src/lib/payment/latpeed.ts`, `src/lib/payment/webhookHandler.ts`:
+    - 래피드 공식 Webhook 가이드(`https://mavrks.notion.site/webhook-guide`) 100% 준수: `X-Latpeed-Timestamp` + `"."` + `rawBody` 기반 `HMAC-SHA256` 서명 검증(5분 오차 검증 + 레거시 테스트 호환).
+    - `NORMAL_PAYMENT` / `PAYMENT_SUCCESS` / `PAYMENT_CANCEL` 중첩 `payment` 객체 및 `payment.customParams` (`orderId`, `reportId`, `planType`)·`payment.forms` UUID 추출 파싱 지원.
+    - 결제 완료 시 리포트 즉시 자동 해제 + `@jegaebaltester_alert_bot` 텔레그램 실시간 매출 알림 발송, 취소 시 텔레그램 취소 경보 발송.
+  - `src/lib/store/reportStore.ts`: 웹훅 신규 생성 주문에도 고유 `MTJ-XXXX` 리딤코드 자동 부여.
+  - `src/app/api/redeem/route.ts` & `src/components/PaywallGateCard.tsx`: `DEMO-UNLOCK` 공짜 해제 경로를 `ALLOW_DEMO_UNLOCK=true` 미설정 시 완전 차단하고 UI 안내 문구에서 `DEMO-UNLOCK` 제거(원격 `f012928` 마케팅 OS 카피는 그대로 보존).
+  - `src/app/api/admin/sync/route.ts` & `src/app/admin/sync/page.tsx`: **선택 B(0원 1클릭 수동 승인)**용 `결제 · 1클릭 잠금 해제` 탭 추가 (`APPROVE_ORDER`, `UNLOCK_REPORT`, 3건 패스 열쇠 코드 `MTJ-XXXX` 자동 발급 및 1클릭 복사).
+  - `src/app/api/checkout/route.ts`: `origin` 폴백을 `new URL(req.url).origin`으로 보강.
+- **외부 연동 (값 비공개, 키 이름만 기록)**:
+  - 래피드 상품 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 모두 Webhook URL(`https://jegaebaltester.vercel.app/api/webhooks/latpeed?latpeed_webhook_param=orderId&latpeed_webhook_param=reportId&latpeed_webhook_param=planType`) + 시크릿 활성화 연동 완료 (`연동 중`).
+  - Vercel 환경변수 `LATPEED_WEBHOOK_SECRET` 추가 (총 19종).
+- **프로덕션 배포 URL**: `https://jegaebaltester.vercel.app` (`b3af7a5`, `Ready`, 38s).
+
+#### 2) 진행사항 (프로덕션 실전 검증 6/6 ALL PASS)
+1. `DEMO-UNLOCK` 프로덕션 입력 차단 확인 (**HTTP 400 PASS**)
+2. 무서명 위조 웹훅 차단 확인 (**HTTP 401 PASS**)
+3. 래피드 공식 포맷 + `X-Latpeed-Timestamp` + `X-Latpeed-Signature` 서명 웹훅 전송 → 1초 내 `isUnlocked: true` 자동 해제 + 텔레그램 실시간 매출 알림 발송 확인 (**HTTP 200 PASS**)
+4. `/admin/sync` 관리자 1클릭 수동 승인(`UNLOCK_REPORT` 앞 8자리 ID 입력, `PACK3_59K`) → 즉시 해제 + `MTJ-XXXX` 열쇠 코드 발급 확인 (**PASS**)
+5. 발급된 `MTJ-XXXX` 열쇠 코드로 추가 잠긴 리포트 실제 해제 및 잔여 크레딧 차감(`2 → 1`) 확인 (**PASS**)
+
+#### 3) 결정 사유 (Why)
+- 사용자 의사결정("12/27 Pro 무료 체험 기간에는 완전 자동문(A), 종료 후에는 0원 수동 1클릭 승인(B), 매출 반응 확인 후 유료 전환")을 코드 변경 0줄로 매끄럽게 전환할 수 있도록 A+B 하이브리드 구조를 한 번에 구축.
+
+#### 4) 주의사항 (Gotchas)
+- 프로덕션에서 `DEMO-UNLOCK`은 영구 차단됨. 테스트가 필요하면 `/admin/sync`에서 직접 1클릭 해제하거나 `MTJ-XXXX` 리딤코드를 발급해 사용.
+- 래피드 Pro 무료 체험은 `2026-12-27` 종료 예정이며, 종료 후 Free 플랜 전환 시 웹훅이 멈춰도 `/admin/sync`의 `결제 · 1클릭 잠금 해제` 탭으로 무중단 운영 가능.
+
+---
 
 ### [2026-12-20 | REMOTE] 마케팅 OS 12종 GitHub 동기화, 웹사이트 UI 전면 업그레이드, 서울 정비구역 pSEO 구축 및 래피드 카피 패치 작성
 

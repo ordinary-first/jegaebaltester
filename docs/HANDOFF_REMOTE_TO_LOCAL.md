@@ -41,13 +41,14 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
   - 래피드 판매사이트 카피 업그레이드 패치 문서(`docs/marketing/LATPEED_SALES_COPY_PATCH.md`) 작성 완료
 - [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 적용 완료, `seoul_zones` 12개 서울 핵심 정비구역 `VERIFIED` 시드 적재 완료
 - [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 서울 리전 `icn1`, 공개 접속 허용 `ssoProtection: null`, GitHub `main` 자동 배포 연결)
-- [x] **Vercel 환경변수 18종 등록 완료**: 기존 12종 + `LATPEED_PRODUCT_SINGLE_URL`, `LATPEED_PRODUCT_PACK3_URL`, `LATPEED_PRODUCT_UPGRADE_URL`, `NATIONAL_LAW_OC`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+- [x] **Vercel 환경변수 19종 등록 완료**: 기존 18종 + `LATPEED_WEBHOOK_SECRET`
 - [x] **GitHub Actions 시크릿 7종 등록 완료**: `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 - [x] **[LOCAL 완료] Task A**: 래피드 Legal-FinTech 썸네일 3종·상세 인포그래픽 제작 및 링크형 디지털 상품 3종 등록 (`ppAbJ`, `QRaKk`, `YnnAR`) → Vercel 연동 완료
 - [x] **[LOCAL 완료] Task B**: 국가법령정보센터(`open.law.go.kr`) OPEN API 자동승인 + `Referer` 헤더 보강(`de77f23`) → `/api/cron/law-diff` 10/10 법령·서울시 조례 초기 스냅샷 적재 완료
 - [x] **[LOCAL 완료] Task C**: 텔레그램 경보 봇(`@jegaebaltester_alert_bot`) 생성 → Vercel + GitHub Actions Secrets 등록 및 테스트 알림 발송 완료
 - [x] **[LOCAL 완료] Task D**: 라이브 프로덕션(`https://jegaebaltester.vercel.app`) 실전 E2E 검증 완료 (Gemini 모델 `gemini-3.5-flash-lite` 업그레이드 및 리딤 자동 리로드 패치 `faf8e18` 후 전 항목 PASS)
 - [x] **[LOCAL 완료] 브이월드·건축HUB 실연동 보강**: 서울 리전(`icn1`) 전환 및 5개 실주소 100% 라이브 검증 완료 (`a15314e`)
+- [x] **[LOCAL 완료] A+B 하이브리드 결제 해제 완성**: 래피드 상품 3종 공식 Webhook 연동(12/27까지 자동 해제) + `/admin/sync` 1클릭 수동 승인 UI(12/27 이후 0원 운영) + `DEMO-UNLOCK` 프로덕션 완전 차단 및 6단계 실전 검증 완료 (`b3af7a5`)
 
 ### 남은 작업 (로컬 에이전트 또는 운영자 확인 필요)
 - [ ] **[LOCAL 권장] 래피드 판매페이지 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 마케팅 OS 카피 동기화**: `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 본문을 로컬 브라우저로 적용

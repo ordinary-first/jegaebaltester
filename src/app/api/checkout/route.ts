@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     }
 
     const guest = await getOrCreateGuestSession();
-    const origin = req.headers.get('origin') ?? 'http://localhost:3000';
+    const origin = req.headers.get('origin') ?? new URL(req.url).origin;
     const provider = getActivePaymentProvider();
     const session = await provider.createCheckoutSession({
       reportId: parsed.data.reportId,
