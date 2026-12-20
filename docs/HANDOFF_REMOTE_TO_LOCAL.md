@@ -39,11 +39,10 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 - [x] **[LOCAL 완료] Task D**: 라이브 프로덕션(`https://jegaebaltester.vercel.app`) 실전 E2E 검증 완료 (Gemini 모델 `gemini-3.5-flash-lite` 업그레이드 및 리딤 자동 리로드 패치 `faf8e18` 후 전 항목 PASS)
 - [x] **[LOCAL 완료] Task E**: `docs/WORKLOG_AND_DECISIONS.md` 및 본 인수인계서 최신화 후 GitHub `main` 푸시 완료
 
-### 현재 상태 (모든 Task A~E 완료 — 런칭 준비 완료!)
-- 로컬 에이전트가 인수인계된 **Task A~E를 전부 완료**했습니다.
-- 유료 결제 실제 개시 전 운영자가 챙길 2가지:
-  1. 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
-  2. 브이월드/건축HUB 실응답 폴백(`SEOUL_FALLBACK` / `FALLBACK_MOCK`) 원인 추후 점검(상세 내용은 `docs/WORKLOG_AND_DECISIONS.md` 참조)
+### 현재 상태 (모든 Task A~E 및 브이월드·건축HUB 실연동 보강 완료 — 런칭 준비 완료!)
+- 로컬 에이전트가 인수인계된 **Task A~E**와 **브이월드·건축HUB `VWORLD_LIVE`/`BUILDING_HUB_LIVE` 실데이터 연동 보강(`a15314e`, Vercel `icn1` 서울 리전)**까지 모두 완료했습니다.
+- 유료 결제 실제 개시 전 운영자가 챙길 1가지:
+  - 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
 
 ---
 
