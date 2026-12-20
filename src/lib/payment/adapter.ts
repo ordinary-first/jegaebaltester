@@ -73,12 +73,14 @@ export interface CheckoutSessionResponse {
 
 export interface VerifiedWebhookPayload {
   valid: boolean;
+  isCancellation?: boolean;
   externalTxId: string;
   orderId?: string;
   reportId?: string;
   planType: PlanType;
   amountKrw: number;
   buyerEmail?: string;
+  buyerName?: string;
   reason?: string;
 }
 

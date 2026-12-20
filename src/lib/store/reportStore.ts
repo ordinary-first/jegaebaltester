@@ -326,13 +326,14 @@ export async function markOrderPaidAndUnlockReport(params: {
       targetOrder.paid_at = nowIso;
     }
   } else {
+    const generatedCode = `MTJ-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
     targetOrder = await createOrderRecord({
       user_id: null,
       guest_session_hash: null,
       report_id: resolvedReportId,
       provider: params.provider,
       external_tx_id: params.externalTxId,
-      redeem_code: null,
+      redeem_code: generatedCode,
       plan_type: params.planType,
       amount_krw: params.amountKrw,
       status: 'PAID',

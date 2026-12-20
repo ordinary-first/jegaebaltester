@@ -45,9 +45,11 @@ export async function POST(req: Request) {
       });
     }
 
-    // 래피드 미연결/테스트 환경 전용 체험 잠금 해제 코드 (실제 결제 시크릿 미설정 시에만 허용)
+    // 테스트 전용 체험 코드(DEMO-UNLOCK): 실운영에서는 완전 차단 (ALLOW_DEMO_UNLOCK=true 명시 시에만 허용)
     const allowDemoUnlock =
-      !process.env.LATPEED_WEBHOOK_SECRET && normalizedCode === 'DEMO-UNLOCK';
+      process.env.ALLOW_DEMO_UNLOCK === 'true' &&
+      !process.env.LATPEED_WEBHOOK_SECRET &&
+      normalizedCode === 'DEMO-UNLOCK';
 
     if (allowDemoUnlock) {
       await unlockAuditReport(reportId);

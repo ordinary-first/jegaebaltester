@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
@@ -7,6 +8,11 @@ import {
   signAdminEmail,
 } from '@/lib/security/adminAuth';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { PLAN_CATALOG } from '@/lib/payment/adapter';
+import {
+  findOrderById,
+  markOrderPaidAndUnlockReport,
+} from '@/lib/store/reportStore';
 
 const AdminLoginSchema = z.object({
   email: z.string().email('올바른 운영자 이메일을 입력해 주세요.'),
@@ -43,6 +49,16 @@ const AdminActionSchema = z.discriminatedUnion('action', [
     logId: z.number().int(),
     status: z.enum(['APPROVED', 'DISMISSED']),
   }),
+  z.object({
+    action: z.literal('APPROVE_ORDER'),
+    orderId: z.string().uuid(),
+  }),
+  z.object({
+    action: z.literal('UNLOCK_REPORT'),
+    reportQuery: z.string().min(6, '리포트 ID(앞 8자리 이상)를 입력해 주세요.').max(64),
+    planType: z.enum(['SINGLE_29K', 'PACK3_59K', 'UPGRADE_30K']).default('SINGLE_29K'),
+    buyerEmail: z.string().email().optional().or(z.literal('')),
+  }),
 ]);
 
 export async function GET() {
@@ -61,10 +77,12 @@ export async function GET() {
       draftZones: [],
       syncLogs: [],
       verifiedZoneCount: 0,
+      recentOrders: [],
+      recentReports: [],
     });
   }
 
-  const [draftsRes, logsRes, verifiedCountRes] = await Promise.all([
+  const [draftsRes, logsRes, verifiedCountRes, ordersRes, reportsRes] = await Promise.all([
     supabase
       .from('seoul_zones')
       .select('*')
@@ -79,6 +97,16 @@ export async function GET() {
       .from('seoul_zones')
       .select('zone_id', { count: 'exact', head: true })
       .eq('verified_status', 'VERIFIED'),
+    supabase
+      .from('orders')
+      .select('order_id, report_id, plan_type, amount_krw, status, redeem_code, total_credits, remaining_credits, buyer_email, paid_at, created_at')
+      .order('created_at', { ascending: false })
+      .limit(30),
+    supabase
+      .from('audit_reports')
+      .select('report_id, full_address, unit_name, overall_grade, is_unlocked, created_at')
+      .order('created_at', { ascending: false })
+      .limit(30),
   ]);
 
   return NextResponse.json({
@@ -86,6 +114,8 @@ export async function GET() {
     draftZones: draftsRes.data ?? [],
     syncLogs: logsRes.data ?? [],
     verifiedZoneCount: verifiedCountRes.count ?? 0,
+    recentOrders: ordersRes.data ?? [],
+    recentReports: reportsRes.data ?? [],
   });
 }
 
@@ -200,6 +230,76 @@ export async function POST(req: Request) {
         .update({ status: act.status })
         .eq('log_id', act.logId);
       return NextResponse.json({ ok: true, status: act.status });
+    }
+
+    if (act.action === 'APPROVE_ORDER') {
+      const order = await findOrderById(act.orderId);
+      if (!order) {
+        return NextResponse.json(
+          { error: 'ORDER_NOT_FOUND', message: '해당 주문을 찾을 수 없습니다.' },
+          { status: 404 }
+        );
+      }
+
+      const result = await markOrderPaidAndUnlockReport({
+        externalTxId: order.external_tx_id ?? `MANUAL_${order.order_id}`,
+        orderId: order.order_id,
+        reportId: order.report_id ?? undefined,
+        planType: order.plan_type,
+        amountKrw: order.amount_krw,
+        provider: 'LATPEED',
+        buyerEmail: order.buyer_email ?? undefined,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        orderId: result.order.order_id,
+        unlockedReportId: result.unlockedReportId,
+        redeemCode: result.order.redeem_code,
+        remainingCredits: result.order.remaining_credits,
+      });
+    }
+
+    if (act.action === 'UNLOCK_REPORT') {
+      const cleaned = act.reportQuery.trim().replace(/^#/, '');
+      const { data: candidates } = await supabase
+        .from('audit_reports')
+        .select('report_id, full_address, is_unlocked')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      const matched = (candidates ?? []).find(
+        (r) =>
+          String(r.report_id).toLowerCase() === cleaned.toLowerCase() ||
+          String(r.report_id).toLowerCase().startsWith(cleaned.toLowerCase())
+      );
+
+      if (!matched) {
+        return NextResponse.json(
+          {
+            error: 'REPORT_NOT_FOUND',
+            message: `입력하신 ID(${cleaned})와 일치하는 리포트를 찾지 못했습니다.`,
+          },
+          { status: 404 }
+        );
+      }
+
+      const plan = PLAN_CATALOG[act.planType];
+      const result = await markOrderPaidAndUnlockReport({
+        externalTxId: `MANUAL_${crypto.randomBytes(6).toString('hex')}`,
+        reportId: String(matched.report_id),
+        planType: act.planType,
+        amountKrw: plan.amountKrw,
+        provider: 'LATPEED',
+        buyerEmail: act.buyerEmail || undefined,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        unlockedReportId: result.unlockedReportId,
+        redeemCode: result.order.redeem_code,
+        remainingCredits: result.order.remaining_credits,
+      });
     }
 
     return NextResponse.json({ error: 'UNKNOWN_ACTION' }, { status: 400 });

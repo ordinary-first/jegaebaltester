@@ -3,12 +3,16 @@
 import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  Copy,
+  CreditCard,
   ExternalLink,
   FileText,
+  KeyRound,
   Loader2,
   Lock,
   RefreshCw,
   Scale,
+  Unlock,
   XCircle,
 } from 'lucide-react';
 
@@ -46,6 +50,29 @@ interface SyncLog {
   created_at: string;
 }
 
+interface AdminOrderRow {
+  order_id: string;
+  report_id: string | null;
+  plan_type: string;
+  amount_krw: number;
+  status: string;
+  redeem_code: string | null;
+  total_credits: number;
+  remaining_credits: number;
+  buyer_email: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
+interface AdminReportRow {
+  report_id: string;
+  full_address: string;
+  unit_name: string | null;
+  overall_grade: string;
+  is_unlocked: boolean;
+  created_at: string;
+}
+
 export default function AdminSyncPage() {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
@@ -53,11 +80,16 @@ export default function AdminSyncPage() {
   const [verifiedCount, setVerifiedCount] = useState(0);
   const [draftZones, setDraftZones] = useState<DraftZone[]>([]);
   const [syncLogs, setSyncLogs] = useState<SyncLog[]>([]);
-  const [activeTab, setActiveTab] = useState<'drafts' | 'logs'>('drafts');
+  const [recentOrders, setRecentOrders] = useState<AdminOrderRow[]>([]);
+  const [recentReports, setRecentReports] = useState<AdminReportRow[]>([]);
+  const [activeTab, setActiveTab] = useState<'orders' | 'drafts' | 'logs'>('orders');
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<DraftZone | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [manualReportId, setManualReportId] = useState('');
+  const [manualPlanType, setManualPlanType] = useState<'SINGLE_29K' | 'PACK3_59K' | 'UPGRADE_30K'>('SINGLE_29K');
+  const [manualBuyerEmail, setManualBuyerEmail] = useState('');
 
   // 운영자 로그인 폼 상태
   const [loginEmail, setLoginEmail] = useState('');
@@ -80,6 +112,8 @@ export default function AdminSyncPage() {
         const drafts = (data.draftZones ?? []) as DraftZone[];
         setDraftZones(drafts);
         setSyncLogs((data.syncLogs ?? []) as SyncLog[]);
+        setRecentOrders((data.recentOrders ?? []) as AdminOrderRow[]);
+        setRecentReports((data.recentReports ?? []) as AdminReportRow[]);
         if (drafts[0]) {
           setSelectedZoneId(drafts[0].zone_id);
           setEditForm(drafts[0]);
@@ -169,6 +203,70 @@ export default function AdminSyncPage() {
     if (res.ok) {
       setToast(`로그 #${logId} 상태를 ${status}로 업데이트했습니다.`);
       await loadDashboard();
+    }
+  }
+
+  async function handleApproveOrder(orderId: string) {
+    setSubmitting(true);
+    setToast(null);
+    try {
+      const res = await fetch('/api/admin/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'APPROVE_ORDER', orderId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setToast(
+          `결제 승인 및 리포트 잠금 해제 완료! 전용 리딤 코드: ${data.redeemCode ?? '없음'} (잔여 ${data.remainingCredits ?? 0}건)`
+        );
+        await loadDashboard();
+      } else {
+        setToast(data.message ?? '승인 처리에 실패했습니다.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleManualUnlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (!manualReportId.trim()) return;
+    setSubmitting(true);
+    setToast(null);
+    try {
+      const res = await fetch('/api/admin/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'UNLOCK_REPORT',
+          reportQuery: manualReportId.trim(),
+          planType: manualPlanType,
+          buyerEmail: manualBuyerEmail.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setToast(
+          `리포트 #${String(data.unlockedReportId ?? '').slice(0, 8)} 잠금 해제 완료! 발급된 열쇠 코드: ${data.redeemCode ?? '없음'} (잔여 ${data.remainingCredits ?? 0}건)`
+        );
+        setManualReportId('');
+        setManualBuyerEmail('');
+        await loadDashboard();
+      } else {
+        setToast(data.message ?? '잠금 해제에 실패했습니다.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function copyText(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setToast(`${label} 복사 완료: ${text}`);
+    } catch {
+      setToast(`${label}: ${text}`);
     }
   }
 
@@ -271,7 +369,19 @@ export default function AdminSyncPage() {
       )}
 
       {/* 탭 선택 */}
-      <div className="flex gap-2 border-b border-slate-200">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200">
+        <button
+          type="button"
+          onClick={() => setActiveTab('orders')}
+          className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-bold cursor-pointer ${
+            activeTab === 'orders'
+              ? 'border-slate-900 text-slate-900'
+              : 'border-transparent text-slate-500'
+          }`}
+        >
+          <CreditCard className="h-4 w-4" />
+          결제 · 1클릭 잠금 해제 ({recentOrders.filter((o) => o.status === 'PENDING').length} 대기)
+        </button>
         <button
           type="button"
           onClick={() => setActiveTab('drafts')}
@@ -297,6 +407,206 @@ export default function AdminSyncPage() {
           국가법령 Diff &amp; 동기화 로그 ({syncLogs.length})
         </button>
       </div>
+
+      {/* Tab 0: 결제 주문 1클릭 승인 & 리포트 직접 잠금 해제 (선택 B 모드) */}
+      {activeTab === 'orders' && (
+        <div className="space-y-6">
+          {/* 리포트 ID 직접 잠금 해제 & 열쇠 발급 폼 */}
+          <form
+            onSubmit={handleManualUnlock}
+            className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+          >
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-slate-900" />
+              <h2 className="text-sm font-bold text-slate-900">
+                손님 리포트 1클릭 직접 잠금 해제 &amp; 3건 패스 열쇠(리딤 코드) 발급
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500">
+              래피드 결제 알림을 확인한 뒤 손님이 적은 리포트 ID(앞 8자리만 입력해도 됩니다)를 넣고 버튼을 누르면 즉시 자물쇠가 열립니다.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input
+                type="text"
+                required
+                value={manualReportId}
+                onChange={(e) => setManualReportId(e.target.value)}
+                placeholder="리포트 ID (예: 59fd96d7)"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+              />
+              <select
+                value={manualPlanType}
+                onChange={(e) =>
+                  setManualPlanType(
+                    e.target.value as 'SINGLE_29K' | 'PACK3_59K' | 'UPGRADE_30K'
+                  )
+                }
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"
+              >
+                <option value="SINGLE_29K">단건 (29,000원 · 1건)</option>
+                <option value="PACK3_59K">3건 60일 패스 (59,000원 · +2건 열쇠)</option>
+                <option value="UPGRADE_30K">차액 업그레이드 (30,000원 · +2건 열쇠)</option>
+              </select>
+              <input
+                type="email"
+                value={manualBuyerEmail}
+                onChange={(e) => setManualBuyerEmail(e.target.value)}
+                placeholder="구매자 이메일 (선택)"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+              >
+                <Unlock className="h-3.5 w-3.5" />
+                즉시 자물쇠 열기
+              </button>
+            </div>
+          </form>
+
+          {/* 최근 결제 주문 목록 */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <h2 className="text-sm font-bold text-slate-900">
+              최근 결제 주문 ({recentOrders.length}건)
+            </h2>
+            {recentOrders.length === 0 ? (
+              <p className="text-xs text-slate-500 py-4 text-center">
+                아직 생성된 결제 주문이 없습니다.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {recentOrders.map((o) => (
+                  <div
+                    key={o.order_id}
+                    className="rounded-lg border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded px-2 py-0.5 font-bold ${
+                            o.status === 'PAID'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {o.status === 'PAID' ? '결제 완료' : '결제 대기'}
+                        </span>
+                        <span className="font-bold text-slate-900">
+                          {o.plan_type} ({o.amount_krw.toLocaleString()}원)
+                        </span>
+                        <span className="text-slate-500 tabular-nums">
+                          잔여 {o.remaining_credits}/{o.total_credits}건
+                        </span>
+                        <span className="text-slate-400 tabular-nums">
+                          {o.created_at.slice(0, 16).replace('T', ' ')}
+                        </span>
+                      </div>
+                      <p className="text-slate-600 tabular-nums">
+                        리포트: {o.report_id ? `#${o.report_id.slice(0, 8)}` : '미지정'}
+                        {o.buyer_email ? ` · 구매자: ${o.buyer_email}` : ''}
+                        {o.redeem_code ? ` · 열쇠 코드: ${o.redeem_code}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {o.redeem_code && (
+                        <button
+                          type="button"
+                          onClick={() => void copyText(o.redeem_code!, '열쇠 코드')}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          열쇠 복사
+                        </button>
+                      )}
+                      {o.report_id && (
+                        <a
+                          href={`/report/${o.report_id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          리포트 보기
+                        </a>
+                      )}
+                      {o.status !== 'PAID' && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void handleApproveOrder(o.order_id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 font-bold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                        >
+                          <Unlock className="h-3.5 w-3.5" />
+                          1클릭 승인·열기
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 최근 생성된 리포트 목록 */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <h2 className="text-sm font-bold text-slate-900">
+              최근 검사 리포트 ({recentReports.length}건)
+            </h2>
+            <div className="space-y-2">
+              {recentReports.map((r) => (
+                <div
+                  key={r.report_id}
+                  className="rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-bold ${
+                          r.is_unlocked
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {r.is_unlocked ? '열림' : '잠김'}
+                      </span>
+                      <span className="font-bold text-slate-900">
+                        {r.full_address} {r.unit_name ?? ''}
+                      </span>
+                      <span className="text-slate-500">({r.overall_grade})</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 tabular-nums">
+                      ID: #{r.report_id.slice(0, 8)} ({r.report_id}) · {r.created_at.slice(0, 16).replace('T', ' ')}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`/report/${r.report_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      열어보기
+                    </a>
+                    {!r.is_unlocked && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setManualReportId(r.report_id);
+                          setToast(`리포트 #${r.report_id.slice(0, 8)}이 위 입력창에 채워졌습니다. 플랜 선택 후 [즉시 자물쇠 열기]를 눌러주세요.`);
+                        }}
+                        className="rounded bg-slate-900 px-2.5 py-1 font-bold text-white hover:bg-slate-800 cursor-pointer"
+                      >
+                        선택하기
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tab 1: 데스크탑 50:50 스플릿 뷰 (좌측 원문 PDF/고시 + 우측 편집 폼) */}
       {activeTab === 'drafts' && (

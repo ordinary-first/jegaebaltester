@@ -65,7 +65,7 @@ export default function PaywallGateCard({
       if (data.isSandboxFallback) {
         setNotice(
           data.sandboxNotice ??
-            '결제 링크가 아직 연결되지 않았습니다. 아래 [리딤 코드 입력]에서 DEMO-UNLOCK 을 입력해 해제 화면을 확인하실 수 있습니다.'
+            '결제 페이지 연결 준비 중입니다. 이미 발급받으신 리딤 코드가 있다면 아래 [리딤 코드 입력]에 입력해 주세요.'
         );
         setRedeemOpen(true);
       }
@@ -252,7 +252,7 @@ export default function PaywallGateCard({
               type="text"
               value={redeemCode}
               onChange={(e) => setRedeemCode(e.target.value)}
-              placeholder="리딤 코드 입력 (예: MTJ-XXXX 또는 DEMO-UNLOCK)"
+              placeholder="발급받은 전용 리딤 코드 입력 (예: MTJ-A1B2C3D4)"
               className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs uppercase"
             />
             <button
