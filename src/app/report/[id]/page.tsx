@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
@@ -13,35 +14,38 @@ import type { Severity } from '@/lib/rules/types';
 
 export const dynamic = 'force-dynamic';
 
-const GRADE_BANNER: Record<
-  Severity,
-  { bg: string; border: string; text: string; headline: string }
-> = {
-  RED: {
-    bg: 'bg-red-50',
-    border: 'border-red-300',
-    text: 'text-red-700',
-    headline: '가계약 즉시 보류 권고 — 치명적 위험 신호(RED) 감지',
-  },
-  ORANGE: {
-    bg: 'bg-orange-50',
-    border: 'border-orange-300',
-    text: 'text-orange-700',
-    headline: '현장·관할 구청 확인 후 진행 — 중요 확인 신호(ORANGE) 감지',
-  },
-  YELLOW: {
-    bg: 'bg-yellow-50',
-    border: 'border-yellow-300',
-    text: 'text-yellow-800',
-    headline: '대출·감평·하자 조건 점검 필요 — 주의 신호(YELLOW) 감지',
-  },
-  PASS: {
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-300',
-    text: 'text-emerald-700',
-    headline: '공부상 14대 주요 결격 신호 미검출 — 3대 사각지대 최종 확인 권장',
+// Agent 02 필수 가드레일: 개인 진단 리포트는 검색엔진 색인 원천 차단
+export const metadata: Metadata = {
+  title: '14대 물딱지 정밀 X-ray 리포트',
+  robots: {
+    index: false,
+    follow: false,
   },
 };
+
+const GRADE_BANNER_STYLE: Record<Severity, { bg: string; border: string; text: string }> = {
+  RED: { bg: 'bg-red-50', border: 'border-red-300', text: 'text-red-700' },
+  ORANGE: { bg: 'bg-orange-50', border: 'border-orange-300', text: 'text-orange-700' },
+  YELLOW: { bg: 'bg-yellow-50', border: 'border-yellow-300', text: 'text-yellow-800' },
+  PASS: { bg: 'bg-emerald-50', border: 'border-emerald-300', text: 'text-emerald-700' },
+};
+
+function buildDynamicGradeHeadline(
+  grade: Severity,
+  counts: { red: number; orange: number; yellow: number }
+): string {
+  const total = counts.red + counts.orange + counts.yellow;
+  if (grade === 'RED') {
+    return `가계약 보류 권고 — 치명적 현금청산 위험(RED) ${counts.red}건 포함 총 ${total}건의 주의 신호가 감지되었습니다`;
+  }
+  if (grade === 'ORANGE') {
+    return `계약 전 구청 확인 필수 — 현장·서류 검증이 필요한 신호 ${counts.orange}건이 감지되었습니다`;
+  }
+  if (grade === 'YELLOW') {
+    return `대출·감평·하자 조건 점검 필요 — 주의 신호(YELLOW) ${counts.yellow}건이 감지되었습니다`;
+  }
+  return '공부상 14대 결격 신호 미검출 — 단, PDF 사각지대(다물권자 등) 방어 특약과 구청 확인이 필요합니다';
+}
 
 export default async function ReportDetailPage({
   params,
@@ -56,7 +60,8 @@ export default async function ReportDetailPage({
 
   // 서버 사이드 페이월 강제: 잠금 상태에서는 Client Component로 상세 데이터가 단 1바이트도 전달되지 않음
   const dto = buildReportResponseDTO(stored);
-  const banner = GRADE_BANNER[dto.overallGrade];
+  const banner = GRADE_BANNER_STYLE[dto.overallGrade];
+  const dynamicHeadline = buildDynamicGradeHeadline(dto.overallGrade, dto.counts);
   const flaggedCount = dto.counts.red + dto.counts.orange + dto.counts.yellow;
 
   return (
@@ -88,7 +93,7 @@ export default async function ReportDetailPage({
           <div className="flex items-start gap-2.5">
             <ShieldAlert className={`h-6 w-6 shrink-0 mt-0.5 ${banner.text}`} />
             <h1 className={`text-lg sm:text-2xl font-extrabold leading-snug ${banner.text}`}>
-              {banner.headline}
+              {dynamicHeadline}
             </h1>
           </div>
         </div>

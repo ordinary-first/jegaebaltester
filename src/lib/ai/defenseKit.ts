@@ -162,7 +162,9 @@ export function buildDeterministicDefenseKit(ctx: DefenseKitContext): DefenseKit
 
 작성일자: 202__년 __월 __일
 매도인 성명: ________________ (서명 또는 인)
-중개사 확인: ________________ (서명 또는 인)`;
+중개사 확인: ________________ (서명 또는 인)
+
+※ 검증 기준: 물딱지검사기 서울정비사업 리서치팀 (jegaebaltester.vercel.app)`;
 
   return sanitizeDeep({
     executiveSummary,

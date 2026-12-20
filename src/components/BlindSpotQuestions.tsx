@@ -31,7 +31,7 @@ export default function BlindSpotQuestions({
           PDF로 판별 불가한 3대 사각지대 확인
         </h2>
         <p className="mt-1 text-xs text-slate-500">
-          등기부등본 1장만으로는 알 수 없는 매도인·매수인 요건을 체크하면 룰셋(R05·R06·R07·R14)에 즉시 반영됩니다.
+          등기부 PDF만으로 절대 알 수 없는 3가지(다물권자·재당첨·실거주)를 체크하면 맞춤형 계약서 방어 특약이 자동 생성됩니다.
         </p>
       </div>
 

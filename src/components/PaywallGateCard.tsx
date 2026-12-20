@@ -109,10 +109,10 @@ export default function PaywallGateCard({
         <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
           {flaggedCount > 0
             ? `이미 발견된 위험·확인 신호 ${flaggedCount}건을 확인하지 않고 가계약금을 보내시겠습니까?`
-            : '14대 정밀 X-ray 리포트와 실전 계약 방어 키트를 잠금 해제하세요'}
+            : '14대 정밀 X-ray 리포트와 실전 계약 방어 키트를 지금 열어보세요'}
         </h2>
-        <p className="text-xs sm:text-sm text-slate-600">
-          결제 즉시 서버에서 상세 14대 판정 근거와 방어 패키지가 영구 열람 상태로 전환됩니다.
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          이미 검출된 위험 신호의 정확한 법령 근거와, 계약서에서 내 보증금을 지킬 방어 특약·구청 30초 전화 대본을 지금 열어보세요.
         </p>
       </div>
 
@@ -131,37 +131,6 @@ export default function PaywallGateCard({
           </li>
         ))}
       </ul>
-
-      {/* 3대 리스크 리버설 보장 배지 (v1.1 프라이싱 전략) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] leading-snug">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-emerald-900 space-y-1">
-          <p className="font-bold flex items-center gap-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
-            오파싱 100% 환불
-          </p>
-          <p className="text-emerald-800">
-            등기부 날짜·취소선·면적이 서류와 다르게 읽혔다면 24시간 내 전액 환불
-          </p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-800 space-y-1">
-          <p className="font-bold flex items-center gap-1">
-            <RefreshCw className="h-3.5 w-3.5 text-slate-700 shrink-0" />
-            7일 내 차액 전환
-          </p>
-          <p className="text-slate-600">
-            1건(29,000원) 사용 후 7일 내 차액 3만 원만 내고 2건 추가 가능
-          </p>
-        </div>
-        <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-2.5 text-orange-900 space-y-1">
-          <p className="font-bold flex items-center gap-1">
-            <Gift className="h-3.5 w-3.5 text-orange-700 shrink-0" />
-            RED 적발 50% 쿠폰
-          </p>
-          <p className="text-orange-800">
-            치명적 위험(RED) 적발 시 다음 후보 물건 50% 할인 코드 자동 지급
-          </p>
-        </div>
-      </div>
 
       {/* 필수 면책·청약철회 동의 체크박스 */}
       <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700 leading-relaxed cursor-pointer hover:border-slate-400">
@@ -188,7 +157,7 @@ export default function PaywallGateCard({
         </p>
       )}
 
-      {/* v1.1 프라이싱 CTA 2종 (주력 3건 패스 59,000원 + 입문 단건 29,000원, 취소선 앵커) */}
+      {/* v1.1 + 03_MASTER_COPYWRITING_KIT 가격 카드 2단 구성 */}
       <div className="space-y-2.5">
         <button
           type="button"
@@ -199,16 +168,16 @@ export default function PaywallGateCard({
           <div className="flex flex-wrap items-center justify-center gap-2">
             {loadingPlan === 'PACK3_59K' && <Loader2 className="h-4 w-4 animate-spin" />}
             <span className="inline-flex rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
-              주력 추천 · 건당 19,667원
+              추천 · 건당 19,667원
             </span>
             <span className="text-sm sm:text-base font-extrabold tabular-nums">
-              임장 후보 3건 60일 패스 ·{' '}
+              임장 후보 3건 패스 (60일) ·{' '}
               <span className="line-through text-slate-400 font-normal mr-1">99,000원</span>
               59,000원
             </span>
           </div>
           <p className="mt-1 text-[11px] text-slate-300 text-center">
-            60일 내 3개 매물 정밀 X-ray + 3건 나란히 비교표 (VAT 포함)
+            단건 2번 값에 +1,000원으로 3건 검사 + 3건 나란히 리스크·분담금 비교표 (VAT 포함)
           </p>
         </button>
 
@@ -216,18 +185,54 @@ export default function PaywallGateCard({
           type="button"
           disabled={!agreed || loadingPlan !== null}
           onClick={() => void startCheckout('SINGLE_29K')}
-          className="w-full flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-900 bg-white px-5 py-3.5 text-sm font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer tabular-nums"
+          className="w-full rounded-xl border border-slate-900 bg-white px-5 py-3.5 text-slate-900 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
-          {loadingPlan === 'SINGLE_29K' && <Loader2 className="h-4 w-4 animate-spin" />}
-          <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-            오픈 특가
-          </span>
-          <span>
-            단건 리포트 즉시 잠금 해제 ·{' '}
-            <span className="line-through text-slate-400 font-normal mr-1">49,000원</span>
-            29,000원
-          </span>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold tabular-nums">
+            {loadingPlan === 'SINGLE_29K' && <Loader2 className="h-4 w-4 animate-spin" />}
+            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+              41% 오픈 특가
+            </span>
+            <span>
+              단건 정밀 X-ray 잠금 해제 ·{' '}
+              <span className="line-through text-slate-400 font-normal mr-1">49,000원</span>
+              29,000원
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-500 text-center">
+            7일 내 차액 30,000원만 내고 3건 패스로 업그레이드 가능
+          </p>
         </button>
+      </div>
+
+      {/* 3대 리스크 리버설 문구 (03_MASTER_COPYWRITING_KIT Step 4, 결제 버튼 바로 하단) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] leading-snug pt-1">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-emerald-900 space-y-1">
+          <p className="font-bold flex items-center gap-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+            오파싱 100% 환불 보장
+          </p>
+          <p className="text-emerald-800">
+            등기부 날짜·취소선·면적이 실제 서류와 다르게 읽혔다면 24시간 내 전액 환불 + 무료 재검사
+          </p>
+        </div>
+        <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-2.5 text-orange-900 space-y-1">
+          <p className="font-bold flex items-center gap-1">
+            <Gift className="h-3.5 w-3.5 text-orange-700 shrink-0" />
+            물딱지(RED) 적발 보상
+          </p>
+          <p className="text-orange-800">
+            치명적 위험(RED)으로 계약 포기 시 다음 후보 매물 50% 할인 쿠폰 즉시 발급
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-800 space-y-1">
+          <p className="font-bold flex items-center gap-1">
+            <RefreshCw className="h-3.5 w-3.5 text-slate-700 shrink-0" />
+            부담 없는 차액 전환
+          </p>
+          <p className="text-slate-600">
+            먼저 29,000원으로 1건 써본 뒤 7일 내 차액 30,000원으로 2건 추가 가능
+          </p>
+        </div>
       </div>
 
       {/* 리딤 코드 입력 백업 해제 경로 */}

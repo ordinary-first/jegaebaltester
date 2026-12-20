@@ -14,10 +14,16 @@
 
 ```markdown
 GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase origin main`)한 뒤,
-먼저 `AGENTS.md`, `docs/HANDOFF_REMOTE_TO_LOCAL.md`, `docs/WORKLOG_AND_DECISIONS.md`, `docs/00_ANTIGRAVITY_MASTER_GUIDE.md`, `docs/10_PRICING_STRATEGY_AND_UNIT_ECONOMICS_v1.1.md`를 모두 정독하라.
+먼저 `AGENTS.md`, `docs/HANDOFF_REMOTE_TO_LOCAL.md`, `docs/WORKLOG_AND_DECISIONS.md`, `docs/marketing/LATPEED_SALES_COPY_PATCH.md`를 정독하라.
 
-원격 에이전트가 Phase 1~2 코드 구현, Supabase DB 구축, Gemini·브이월드·건축HUB 연동 및 Vercel 라이브 배포(`https://jegaebaltester.vercel.app`)까지 모두 완료했다.
-이제 로컬 브라우저(이미 로그인된 세션)를 활용해 `docs/HANDOFF_REMOTE_TO_LOCAL.md`의 남은 작업(Task A: 래피드 상품 썸네일·상세 이미지 제작 및 상품 3종 등록 → Vercel 연동, Task B: 국가법령정보센터 OC 등록, Task C: 선택 텔레그램 봇, Task D: 라이브 실전 E2E 검증, Task E: `docs/WORKLOG_AND_DECISIONS.md` 갱신 후 `git push`)을 사용자 번거로움 최소화 원칙으로 순서대로 완수하라.
+원격 에이전트가 마케팅 OS 12종(`docs/marketing/`)을 GitHub에 동기화하고, 웹사이트 UI 전면 업그레이드(3자 대립 비교표·비식별 적발 아카이브·브랜드 오리진 스토리·PLG 공유/워터마크·페이월 리스크 리버설 3종) 및 서울 정비구역 pSEO(`/zones`, `/zones/[slug]`, `sitemap.ts`, `robots.ts`)까지 Vercel 라이브 배포했다.
+
+이제 로컬 브라우저(이미 로그인된 래피드 세션)로 아래 3개 라이브 상품 편집 화면에 접속해 `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 섹션 2의 상품명과 상세 설명 본문으로 업데이트하고 저장하라:
+1. 단건 (`ppAbJ`): https://www.latpeed.com/products/ppAbJ
+2. 3건 패스 (`QRaKk`): https://www.latpeed.com/products/QRaKk
+3. 7일 업그레이드 (`YnnAR`): https://www.latpeed.com/products/YnnAR
+
+저장 완료 후 실제 공개 페이지 3곳에서 변경된 내용이 정상 노출되는지 확인하고, `docs/WORKLOG_AND_DECISIONS.md` 최상단에 `[YYYY-MM-DD | LOCAL]` 로그를 기록한 뒤 `git push origin main` 하라.
 모든 응답은 무조건 한국어로만 작성하라.
 ```
 
@@ -27,22 +33,25 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 
 ### 완료된 항목 (다시 할 필요 없음)
 - [x] 전체 스펙 문서 11종 GitHub `docs/` 폴더에 보관 (`00`~`09` + `10_PRICING_STRATEGY_AND_UNIT_ECONOMICS_v1.1.md`)
+- [x] **마케팅 OS 번들 12종** GitHub `docs/marketing/` (`00`~`05` + `agents/` 6종) 보관 및 공유 완료
 - [x] **Phase 1 MVP(Task 1~7) + Phase 2(Task 8~12)** 전체 구현 및 가격 전략 v1.1 반영 완료
-- [x] 단위·통합 테스트 **33/33 PASS**, TypeScript `strict` 에러 0건, Next.js 15 프로덕션 빌드 통과
+- [x] **마케팅 OS 웹사이트 UI 전면 업그레이드 & pSEO 구축 완료**:
+  - 3자 대립 비교표, 비식별 적발 아카이브 3건, 브랜드 오리진 스토리, 마스터 카피라이팅 키트 전 퍼널 적용, PLG 카톡·가족 공유 및 워터마크
+  - 서울 검증 구역 pSEO (`/zones`, `/zones/[slug]` 6대 블록 + `WebPage`/`FAQPage` JSON-LD + 프리필 조회, `sitemap.ts`, `robots.ts`, `/report/[id]` `noindex`)
+  - 래피드 판매사이트 카피 업그레이드 패치 문서(`docs/marketing/LATPEED_SALES_COPY_PATCH.md`) 작성 완료
 - [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 적용 완료, `seoul_zones` 12개 서울 핵심 정비구역 `VERIFIED` 시드 적재 완료
-- [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 공개 접속 허용 `ssoProtection: null`, GitHub `main` 자동 배포 연결)
+- [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 서울 리전 `icn1`, 공개 접속 허용 `ssoProtection: null`, GitHub `main` 자동 배포 연결)
 - [x] **Vercel 환경변수 18종 등록 완료**: 기존 12종 + `LATPEED_PRODUCT_SINGLE_URL`, `LATPEED_PRODUCT_PACK3_URL`, `LATPEED_PRODUCT_UPGRADE_URL`, `NATIONAL_LAW_OC`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 - [x] **GitHub Actions 시크릿 7종 등록 완료**: `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 - [x] **[LOCAL 완료] Task A**: 래피드 Legal-FinTech 썸네일 3종·상세 인포그래픽 제작 및 링크형 디지털 상품 3종 등록 (`ppAbJ`, `QRaKk`, `YnnAR`) → Vercel 연동 완료
 - [x] **[LOCAL 완료] Task B**: 국가법령정보센터(`open.law.go.kr`) OPEN API 자동승인 + `Referer` 헤더 보강(`de77f23`) → `/api/cron/law-diff` 10/10 법령·서울시 조례 초기 스냅샷 적재 완료
 - [x] **[LOCAL 완료] Task C**: 텔레그램 경보 봇(`@jegaebaltester_alert_bot`) 생성 → Vercel + GitHub Actions Secrets 등록 및 테스트 알림 발송 완료
 - [x] **[LOCAL 완료] Task D**: 라이브 프로덕션(`https://jegaebaltester.vercel.app`) 실전 E2E 검증 완료 (Gemini 모델 `gemini-3.5-flash-lite` 업그레이드 및 리딤 자동 리로드 패치 `faf8e18` 후 전 항목 PASS)
-- [x] **[LOCAL 완료] Task E**: `docs/WORKLOG_AND_DECISIONS.md` 및 본 인수인계서 최신화 후 GitHub `main` 푸시 완료
+- [x] **[LOCAL 완료] 브이월드·건축HUB 실연동 보강**: 서울 리전(`icn1`) 전환 및 5개 실주소 100% 라이브 검증 완료 (`a15314e`)
 
-### 현재 상태 (모든 Task A~E 및 브이월드·건축HUB 실연동 보강 완료 — 런칭 준비 완료!)
-- 로컬 에이전트가 인수인계된 **Task A~E**와 **브이월드·건축HUB `VWORLD_LIVE`/`BUILDING_HUB_LIVE` 실데이터 연동 보강(`a15314e`, Vercel `icn1` 서울 리전)**까지 모두 완료했습니다.
-- 유료 결제 실제 개시 전 운영자가 챙길 1가지:
-  - 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
+### 남은 작업 (로컬 에이전트 또는 운영자 확인 필요)
+- [ ] **[LOCAL 권장] 래피드 판매페이지 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 마케팅 OS 카피 동기화**: `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 본문을 로컬 브라우저로 적용
+- [ ] **[운영자 직접]** 유료 결제 실제 개시 전 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
 
 ---
 

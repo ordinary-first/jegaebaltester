@@ -1,12 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowRight,
   Building2,
   Calendar,
+  Check,
   MapPin,
+  Share2,
   ShieldAlert,
 } from 'lucide-react';
 import type { BuildingHubSpec } from '@/lib/external/buildingHub';
@@ -57,8 +60,35 @@ export default function FreeLookupResultCard({
   data: LookupSuccessData;
   unitName: string;
 }) {
+  const [sharedCopied, setSharedCopied] = useState(false);
   const effectiveUnit = unitName.trim() || data.building?.hoName || '';
   const inspectHref = `/inspect/new?address=${encodeURIComponent(data.parcel.fullAddress)}&unitName=${encodeURIComponent(effectiveUnit)}`;
+
+  async function handleShareSummary() {
+    const cutoffText = data.zone?.rightsCutoffDate ?? '미고시(소급 주의)';
+    const toheojeText = data.zone?.isToheoje
+      ? data.zone.toheojeScope === 'ALL'
+        ? '토허제 실거주 2년 필수'
+        : '사도(도로) 토허제'
+      : '전면 토허제 미지정';
+    const summaryText = `[물딱지검사기 1차 무료 조회]\n📍 ${data.parcel.fullAddress}${effectiveUnit ? ` ${effectiveUnit}` : ''}\n🏷️ 구역: ${data.zone?.zoneName ?? '공식 구역 미지정'}\n📅 권리산정기준일: ${cutoffText}\n🛡️ 토허제: ${toheojeText}\n👉 내 물건 조회: https://jegaebaltester.vercel.app`;
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({
+          title: '물딱지검사기 무료 1차 조회 결과',
+          text: summaryText,
+          url: 'https://jegaebaltester.vercel.app',
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(summaryText);
+      setSharedCopied(true);
+      setTimeout(() => setSharedCopied(false), 2500);
+    } catch {
+      // 사용자가 공유 창을 닫은 경우 무시
+    }
+  }
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
@@ -71,12 +101,31 @@ export default function FreeLookupResultCard({
               {data.zone ? data.zone.zoneName : `${data.parcel.fullAddress} (공식 구역 미지정)`}
             </h2>
           </div>
-          {data.zone && (
-            <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-slate-100">
-              {LAW_LABELS[data.zone.projectLaw] ?? data.zone.projectLaw} ·{' '}
-              {STAGE_LABELS[data.zone.currentStage] ?? data.zone.currentStage}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {data.zone && (
+              <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-slate-100">
+                {LAW_LABELS[data.zone.projectLaw] ?? data.zone.projectLaw} ·{' '}
+                {STAGE_LABELS[data.zone.currentStage] ?? data.zone.currentStage}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleShareSummary()}
+              className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 cursor-pointer"
+            >
+              {sharedCopied ? (
+                <>
+                  <Check className="h-3 w-3 text-emerald-300" />
+                  요약 복사됨
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3 w-3" />
+                  카톡·가족 공유
+                </>
+              )}
+            </button>
+          </div>
         </div>
         <p className="mt-1 text-xs text-slate-300 tabular-nums">
           조회 지번: {data.parcel.fullAddress}
@@ -85,7 +134,7 @@ export default function FreeLookupResultCard({
         </p>
       </div>
 
-      {/* 경고 배너들 (사도 토허제 / 공식 구역 미지정 / 건축HUB 지연) */}
+      {/* 경고 배너들 */}
       <div className="divide-y divide-slate-100">
         {data.isRoadParcelToheoje && (
           <div className="bg-red-50 px-5 py-3 text-xs sm:text-sm text-red-700 flex items-start gap-2.5">
@@ -119,7 +168,7 @@ export default function FreeLookupResultCard({
             권리산정기준일
           </div>
           <p className="text-lg font-bold text-slate-900 tabular-nums">
-            {data.zone?.rightsCutoffDate ?? '미고시 / 확인 필요'}
+            {data.zone?.rightsCutoffDate ?? '미지정(소급 주의)'}
           </p>
           <p className="text-xs text-slate-500">
             {data.zone?.cutoffBasisType
@@ -175,19 +224,23 @@ export default function FreeLookupResultCard({
         </div>
       </div>
 
-      {/* 전환 Hook & 정밀 검사 CTA */}
+      {/* 전환 브릿지 & 정밀 검사 CTA (03_MASTER_COPYWRITING_KIT Step 1) */}
       <div className="border-t border-slate-200 bg-slate-50 p-5 space-y-3">
         <div className="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
           <AlertTriangle className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
           <p>
-            건축물대장만으로는 <strong>지분 쪼개기 · 신탁 · 압류 · 소유권 취득일 · 말소되지 않은 임차권등기</strong>를 확인할 수 없습니다. 등기부등본 PDF 1장으로 14대 물딱지 정밀 검사를 완료하세요.
+            <strong>주의:</strong> 건축물대장만으로는{' '}
+            <strong>
+              소유권 변동일, 필지 분할, 다가구→다세대 전환, 신탁·압류, 말소되지 않은 임차권등기
+            </strong>
+            를 확인할 수 없습니다. 등기부등본 PDF 1장으로 14대 정밀 검사를 완료하세요.
           </p>
         </div>
         <Link
           href={inspectHref}
           className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
         >
-          <span>등기부등본 PDF 1장 올리고 14대 정밀 검사 시작하기 (1분)</span>
+          <span>등기부 PDF 1장 올리고 14대 물딱지 검사하기 (1분)</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

@@ -22,6 +22,51 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-20 | REMOTE] 마케팅 OS 12종 GitHub 동기화, 웹사이트 UI 전면 업그레이드, 서울 정비구역 pSEO 구축 및 래피드 카피 패치 작성
+
+#### 1) 변경사항
+- **마케팅 전략 문서 6종 추가 (`docs/marketing/`)**:
+  - `00_MARKETING_OS_MASTER_GUIDE.md` ~ `05_90DAY_EXECUTION_ROADMAP_AND_KPI.md` (`multtakji-marketing-bundle.zip` 기준, 기존 `agents/` 6종과 합쳐 총 12종 완비)
+  - `LATPEED_SALES_COPY_PATCH.md`: 래피드 라이브 상품 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 마케팅 OS 카피 업그레이드 패치 + 로컬 에이전트 1클릭 적용 킥오프 프롬프트
+- **웹사이트 UI 전면 업그레이드 (브랜드 전략 · 마스터 카피라이팅 키트 · Agent 01 반영)**:
+  - `src/app/layout.tsx`: `metadataBase`, OG 메타데이터, `물딱지검사기 서울정비사업 리서치팀` 브랜딩, 상단 헤더 `/zones`(`구역 기준일`) 메뉴 추가
+  - `src/app/page.tsx`: 실시간 목요일 서울시보 동기화 배지, A-1 히어로 카피, **3자 대립 비교표**(중개사 vs 무료 ChatGPT vs 물딱지검사기), **비식별 실제 적발 아카이브 3건**, 서울 핵심 구역 pSEO 퀵링크, **브랜드 오리진 스토리** 전면 적용
+  - `src/components/AddressSearchForm.tsx`: 마스터 카피 적용 및 pSEO 프리필(`initialAddress`, `initialUnitName`, `hideSamples`) 지원
+  - `src/components/FreeLookupResultCard.tsx`: 전환 브릿지 카피 강화 + PLG `카톡·가족 공유` 버튼(Web Share API / 클립보드 요약 복사) 추가
+  - `src/components/LocalPdfMaskUploader.tsx`, `src/components/BlindSpotQuestions.tsx`: Step 2 Zero-PII 배지·마스킹 완료 토스트·사각지대 안내 문구 통일
+  - `src/components/PaywallGateCard.tsx`: Step 3~4 결제 카드 카피(3건 패스 59,000원 추천 + 단건 29,000원 41% 오픈 특가 + 리스크 리버설 3종) 업그레이드 (로컬의 `window.location.reload()` 리딤 패치 그대로 유지)
+  - `src/app/report/[id]/page.tsx`: `robots: { index: false, follow: false }` 명시 + 등급별(RED/ORANGE/PASS) 동적 헤드라인 적용
+  - `src/lib/ai/defenseKit.ts`: 매도인 확인서 텍스트 하단 PLG 워터마크(`물딱지검사기 서울정비사업 리서치팀`) 삽입
+- **프로그래매틱 SEO (Agent 02) 구축**:
+  - `src/lib/seo/zones.ts`: `VERIFIED` 구역 전용 로더(`AI_DRAFT` 엄격 차단), 결정론적 ASCII 슬러그 매퍼, `null` 기준일 정직 표기(`미지정(향후 자치구 추천일 소급 주의)`), 사업방식별 동적 TOP 3 리스크·4문항 FAQ·`WebPage`/`FAQPage` JSON-LD 빌더, 동일 자치구 인근 5곳 내부 링크 생성기
+  - `src/app/zones/page.tsx`: 서울 검수 구역 자치구별 디렉토리 페이지 (`/zones`, ISR `revalidate = 3600`)
+  - `src/app/zones/[slug]/page.tsx`: 구역별 pSEO 상세 페이지 6대 필수 블록 + 프리필 무료 조회 + JSON-LD + `generateStaticParams` (12개 구역 정적 프리렌더링)
+  - `src/app/sitemap.ts` (`VERIFIED` 구역 자동 수록) 및 `src/app/robots.ts` (`/admin`, `/api`, `/report/` 색인 차단)
+  - `src/lib/seo/zones.test.ts`: pSEO 슬러그·`AI_DRAFT` 차단·`null` 기준일·동적 리스크·JSON-LD 단위 테스트 5건 추가
+- **인수인계서 최신화 (`docs/HANDOFF_REMOTE_TO_LOCAL.md`)**: 로컬 에이전트 킥오프 프롬프트를 래피드 판매페이지 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 카피 동기화 작업으로 갱신.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck`: TypeScript `strict` + `noUncheckedIndexedAccess` 에러 **0건**
+  - `npm run test`: **9개 테스트 파일 / 38개 테스트 100% PASS** (기존 T01~T15 포함 33건 + pSEO 신규 5건)
+  - `npm run build`: Next.js 15 프로덕션 빌드 및 **31개 정적/ISR 페이지 생성 통과** (`/zones` 및 12개 `/zones/[slug]`, `/sitemap.xml`, `/robots.txt` 포함)
+  - 법적 금칙어 전수 감사 완료 (UI 및 판매 카피 내 단정적 불법 표현 0건)
+- **남은 항목 (로컬 에이전트 또는 운영자)**:
+  - 로컬 브라우저(로그인된 래피드 세션)로 `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 본문을 `ppAbJ`, `QRaKk`, `YnnAR` 3개 상품에 반영
+  - 유료 정산 개시 전 래피드 입금 계좌·판매자 정보 등록
+
+#### 3) 결정 사유 (Why)
+- 범용 "AI 부동산 앱" 포지셔닝은 무료 ChatGPT·호갱노노와의 정면 비교에서 밀리므로, 마케팅 OS 지침대로 **《서울 재개발 계약 직전 리스크 X-ray》** 카테고리 및 **3자 대립 프레임**을 랜딩과 판매페이지 양쪽에 동일하게 이식해 결제 전환 마찰을 제거했다.
+- pSEO는 단순 표 복붙(Doorway Page) 판정을 피하기 위해 `project_law`/`current_stage`/`toheoje_scope`/`cutoff_basis_type`에 따라 리스크 TOP 3와 FAQ·JSON-LD가 동적으로 분기되는 6블록 아키텍처로 구현했다.
+- 원격 샌드박스에서는 래피드 로그인 세션이 없어 직접 편집할 수 없으므로, 원격에서는 즉시 복사·적용 가능한 완제품 패치 문서와 로컬 킥오프 프롬프트를 제공해 원격↔로컬 역할을 명확히 분리했다.
+
+#### 4) 주의사항 (Gotchas)
+- `src/app/report/[id]/page.tsx`의 `robots: { index: false, follow: false }` 및 `src/app/robots.ts`의 `/report/` 차단은 개인 등기부 분석 결과 유출 방지용 필수 가드레일이므로 절대 해제하지 말 것.
+- `src/lib/seo/zones.ts`의 `filterVerifiedZones`는 반드시 `verified_status === 'VERIFIED'`만 허용해야 하며, `AI_DRAFT` 구역은 pSEO나 `sitemap.ts`에 절대 노출 금지.
+- `tsconfig.json`에 `noUncheckedIndexedAccess`가 활성화되어 있으므로 배열·레코드 인덱싱 시 `Map` 또는 옵셔널 체이닝(`?.`)을 사용해야 `npm run typecheck`가 통과함.
+
+---
+
 ### [2026-12-20 | REMOTE] 로컬 최신 커밋(`a15314e`) 검증(33/33 PASS) 및 마케팅 서브에이전트 6종(`agents.zip`) GitHub 반영
 
 #### 1) 변경사항

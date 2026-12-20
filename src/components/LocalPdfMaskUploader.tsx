@@ -113,7 +113,7 @@ export default function LocalPdfMaskUploader({
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-emerald-800">
         <Lock className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
         <p>
-          <strong>Zero-PII 로컬 보안:</strong> 성명·주민등록번호는 내 브라우저에서 즉시 검정 박스로 가려지며, 원본 PDF는 서버에 절대 전송·저장되지 않습니다.
+          <strong>Zero-PII 보안:</strong> 소유자 성명·주민번호는 내 기기(브라우저)에서 즉시 검은 박스로 가려지며, 원본 PDF는 서버에 단 1초도 저장되지 않습니다.
         </p>
       </div>
 
@@ -208,8 +208,7 @@ export default function LocalPdfMaskUploader({
             <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               <span>
-                개인정보 {maskResult.totalMaskedPiiCount}건이 내 기기에서 마스킹되었습니다 (
-                {maskResult.processedPages}페이지)
+                내 기기에서 개인정보 {maskResult.totalMaskedPiiCount}건 마스킹 완료 — 안전하게 비식별 이미지만 분석합니다. ({maskResult.processedPages}페이지)
               </span>
             </div>
             <button
