@@ -14,13 +14,49 @@
 | **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료** | `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 원격 적용 완료<br>`seoul_zones` 12개 구역 `VERIFIED` 시드 적재 완료 |
 | **Vercel 환경변수 (19종 등록됨)** | 기존 18종 + `LATPEED_WEBHOOK_SECRET` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
 | **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
-| **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드)** | 상품 3종 Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
+| **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드 · 카피 동기화 완료)** | 상품 3종 마케팅 OS 카피 패치 반영·공개 노출 검증 완료, Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
 | **국가법령정보센터** | `NATIONAL_LAW_OC` | **완료** | `open.law.go.kr` 가입·OPEN API 자동승인 완료, `/api/cron/law-diff` 10/10 스냅샷 적재 검증 완료 |
 | **텔레그램 경보 (선택)** | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (`@jegaebaltester_alert_bot`) | **완료** | Vercel + GitHub Actions Secrets 양쪽 등록 및 테스트 알림 발송 검증 완료 |
 
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-20 | LOCAL] 래피드(Latpeed) 라이브 상품 3종 마케팅 OS 카피 동기화 및 공개 페이지 노출 검증 완료
+
+#### 1) 변경사항
+- **외부 서비스(래피드 라이브 상품 3종 편집 및 저장 완료)**: `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 섹션 2 기준으로 로그인된 로컬 브라우저 세션을 통해 3개 상품명·상세 설명 본문(및 누락 스펙)을 전면 업데이트하고 기존 썸네일·상세 인포그래픽 이미지를 모두 보존함.
+  1. 입문 단건 (`ppAbJ`, `https://www.latpeed.com/products/ppAbJ`):
+     - 상품명: `물딱지검사기 단건 정밀 X-ray 리포트 (서울 재개발 계약 전 14대 점검)`
+     - 정가 49,000원 / 판매가 29,000원 / 발송 링크 `https://jegaebaltester.vercel.app` / 필수 질문 일치 확인
+     - 본문: 3자 대립 비교(현장 중개사 vs 무료 ChatGPT vs 물딱지검사기), 14대 구성, 3가지 리스크 리버설 보장, Zero-PII·법적 고지 반영
+  2. ★ 주력 3건 60일 패스 (`QRaKk`, `https://www.latpeed.com/products/QRaKk`):
+     - 상품명: `[추천] 물딱지검사기 임장 후보 3건 60일 패스 (건당 19,667원 · 비교표 포함)`
+     - 정가 99,000원 / 판매가 59,000원 / 발송 링크 `https://jegaebaltester.vercel.app/compare` / 필수 질문 일치 확인
+     - 본문: 단건 2번 값 +1,000원 앵커, 70% 선택 이유, 전체 혜택, 2중 안심 보장, `/compare` 비교표 안내, 법적 고지 반영
+  3. 7일 내 차액 업그레이드 (`YnnAR`, `https://www.latpeed.com/products/YnnAR`):
+     - 상품명: `물딱지검사기 3건 패스 7일 내 차액 업그레이드 (+2건 추가 · 비교표 포함)`
+     - 판매가 30,000원 / 발송 링크 `https://jegaebaltester.vercel.app/compare` 확인 및 필수 고객 질문을 단건 구매자 전용 문구(`기존 단건 결제 리포트 ID 또는 결제 이메일 (7일 이내 단건 구매자 전용)`)로 보정
+     - 본문: 7일 이내 차액 30,000원 전환 안내, 추가 지급·포함 기능, 오파싱 24시간 내 100% 환불 + 무료 재검사 보장, 법적 고지 반영
+- **문서 수정**: `docs/WORKLOG_AND_DECISIONS.md`, `docs/HANDOFF_REMOTE_TO_LOCAL.md`
+- **추가된 환경변수 / 배포 URL 변경**: 없음 (웹사이트 배포 URL `https://jegaebaltester.vercel.app` 유지)
+
+#### 2) 진행사항
+- **완료**:
+  - 래피드 라이브 상품 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 편집·저장 완료 (기존 썸네일 및 상세 상단 인포그래픽 이미지 3종 모두 유지 확인)
+  - 실제 공개 페이지 3곳 새로고침 접속 후 변경된 상품명·상세 본문(3자 대립 비교, 리스크 리버설 보장, 법적 고지)·기존 이미지 정상 노출 검증 완료
+- **남은 항목 (운영자 직접 처리)**:
+  - 유료 정산 개시 전 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 입금 계좌·판매자 정보 등록 및 월 판매 한도 상향
+
+#### 3) 결정 사유 (Why)
+- 원격 에이전트가 웹사이트(`https://jegaebaltester.vercel.app`)에 적용한 마케팅 OS 메시지와 래피드 결제 페이지 간의 카피 단절을 없애 결제 이탈률을 최소화하고, 3개 상품 모두 기존 제작된 Legal-FinTech 인포그래픽 시각 자료를 손실 없이 유지하면서 설득력 있는 텍스트 본문만 동기화하기 위함.
+- `YnnAR` 상품의 필수 고객 질문이 기존 단건용 문구로 남아 있어 7일 이내 단건 구매자 식별이 가능하도록 패치 문서 명세대로 함께 보정함.
+
+#### 4) 주의사항 (Gotchas)
+- 래피드 상세 설명 에디터는 일반 리치 텍스트 에디터이므로 마크다운 백틱(`` `/compare` ``)은 그대로 두면 원시 기호가 노출될 수 있어 `(/compare)` 형태로 정리해 반영함. 추후 본문 수정 시 상단에 삽입된 인포그래픽 이미지(`detail_infographic`)가 삭제되지 않도록 텍스트 블록만 편집할 것.
+- 이번 작업은 래피드 외부 상품 페이지 업데이트 및 문서 동기화이며, 이전에 구축된 3종 상품의 래피드 Webhook 연동 설정은 건드리지 않고 그대로 유지함.
+
+---
 
 ### [2026-12-20 | LOCAL] A+B 하이브리드 결제 해제 완성 — 래피드 공식 웹훅 3종 연동, 관리자 1클릭 승인 UI, `DEMO-UNLOCK` 프로덕션 완전 차단
 

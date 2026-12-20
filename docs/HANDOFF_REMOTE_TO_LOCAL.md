@@ -49,9 +49,9 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 - [x] **[LOCAL 완료] Task D**: 라이브 프로덕션(`https://jegaebaltester.vercel.app`) 실전 E2E 검증 완료 (Gemini 모델 `gemini-3.5-flash-lite` 업그레이드 및 리딤 자동 리로드 패치 `faf8e18` 후 전 항목 PASS)
 - [x] **[LOCAL 완료] 브이월드·건축HUB 실연동 보강**: 서울 리전(`icn1`) 전환 및 5개 실주소 100% 라이브 검증 완료 (`a15314e`)
 - [x] **[LOCAL 완료] A+B 하이브리드 결제 해제 완성**: 래피드 상품 3종 공식 Webhook 연동(12/27까지 자동 해제) + `/admin/sync` 1클릭 수동 승인 UI(12/27 이후 0원 운영) + `DEMO-UNLOCK` 프로덕션 완전 차단 및 6단계 실전 검증 완료 (`b3af7a5`)
+- [x] **[LOCAL 완료] 래피드 판매페이지 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 마케팅 OS 카피 동기화**: `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 섹션 2 기준 상품명·상세 본문·`YnnAR` 필수 질문 반영 및 공개 페이지 3곳 정상 노출 검증 완료 (기존 썸네일·인포그래픽 이미지 유지)
 
-### 남은 작업 (로컬 에이전트 또는 운영자 확인 필요)
-- [ ] **[LOCAL 권장] 래피드 판매페이지 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 마케팅 OS 카피 동기화**: `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 본문을 로컬 브라우저로 적용
+### 남은 작업 (운영자 확인 필요)
 - [ ] **[운영자 직접]** 유료 결제 실제 개시 전 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
 
 ---
