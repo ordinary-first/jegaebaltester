@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   Check,
   Gift,
@@ -22,7 +21,6 @@ export default function PaywallGateCard({
   reportId,
   flaggedCount,
 }: PaywallGateCardProps) {
-  const router = useRouter();
   const [agreed, setAgreed] = useState(false);
   const [loadingPlan, setLoadingPlan] = useState<PlanType | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -55,7 +53,7 @@ export default function PaywallGateCard({
       }
 
       if (data.alreadyUnlocked) {
-        router.refresh();
+        window.location.reload();
         return;
       }
 
@@ -94,7 +92,7 @@ export default function PaywallGateCard({
         setErrorMsg(data.message ?? '리딤 코드 확인에 실패했습니다.');
         return;
       }
-      router.refresh();
+      window.location.reload();
     } catch {
       setErrorMsg('리딤 코드 확인 중 오류가 발생했습니다.');
     } finally {

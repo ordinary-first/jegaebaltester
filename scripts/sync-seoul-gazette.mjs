@@ -111,7 +111,7 @@ ${snippets.join('\n---\n')}
 원본 URL: ${sourceUrl}`;
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     config: { responseMimeType: 'application/json', temperature: 0.1 },
   });

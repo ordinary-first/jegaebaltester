@@ -121,7 +121,7 @@ export async function parseMaskedRegistryImages(
     : '위 등기부등본 마스킹 이미지를 취소선(말소선)에 유의해 정밀 판독하고 지정된 JSON 스키마로만 반환하세요.';
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     contents: [
       {
         role: 'user',
