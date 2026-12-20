@@ -1,0 +1,189 @@
+'use client';
+
+import type { SellerMultiPropertyStatus } from '@/lib/rules/types';
+
+export interface BlindSpotAnswers {
+  sellerMultiPropertyConfirmed: SellerMultiPropertyStatus;
+  buyerReWinningWithin5Yr: boolean;
+  isResidentialPurchase: boolean;
+  sellerHoldYears: number | null;
+  sellerResideYears: number | null;
+}
+
+interface BlindSpotQuestionsProps {
+  value: BlindSpotAnswers;
+  onChange: (next: BlindSpotAnswers) => void;
+  showTransferExceptionQ4?: boolean;
+}
+
+export default function BlindSpotQuestions({
+  value,
+  onChange,
+  showTransferExceptionQ4,
+}: BlindSpotQuestionsProps) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+      <div>
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Step 2
+        </span>
+        <h2 className="text-base font-bold text-slate-900">
+          PDF로 판별 불가한 3대 사각지대 확인
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          등기부등본 1장만으로는 알 수 없는 매도인·매수인 요건을 체크하면 룰셋(R05·R06·R07·R14)에 즉시 반영됩니다.
+        </p>
+      </div>
+
+      {/* Q1: 매도인 다물권자 여부 */}
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-900">
+          Q1. 매도인이 이 구역 내에 다른 빌라·주택·토지를 추가 보유하고 있는지 확인하셨나요?
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {(
+            [
+              { key: 'CONFIRMED_SINGLE', label: '단독 보유 확인', desc: '구역 내 1물건만 보유' },
+              { key: 'MULTI', label: '다물권자임', desc: '구역 내 2건 이상 보유' },
+              { key: 'UNKNOWN', label: '아직 모름 / 미확인', desc: '중개사·매도인 미확인' },
+            ] as const
+          ).map((opt) => {
+            const selected = value.sellerMultiPropertyConfirmed === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() =>
+                  onChange({ ...value, sellerMultiPropertyConfirmed: opt.key })
+                }
+                className={`rounded-lg border p-3 text-left transition-all cursor-pointer ${
+                  selected
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'
+                }`}
+              >
+                <p className="text-xs font-bold">{opt.label}</p>
+                <p className={`mt-0.5 text-[11px] ${selected ? 'text-slate-300' : 'text-slate-500'}`}>
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Q2: 5년 내 재당첨 이력 */}
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-900">
+          Q2. 매수인 본인 또는 세대원이 최근 5년 내 투기과열지구 정비사업 분양에 당첨된 이력이 있나요?
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { val: false, label: '없음', desc: '5년 내 재당첨 이력 없음' },
+            { val: true, label: '있음', desc: '본인 또는 세대원 당첨 이력 존재' },
+          ].map((opt) => {
+            const selected = value.buyerReWinningWithin5Yr === opt.val;
+            return (
+              <button
+                key={String(opt.val)}
+                type="button"
+                onClick={() => onChange({ ...value, buyerReWinningWithin5Yr: opt.val })}
+                className={`rounded-lg border p-3 text-left transition-all cursor-pointer ${
+                  selected
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'
+                }`}
+              >
+                <p className="text-xs font-bold">{opt.label}</p>
+                <p className={`mt-0.5 text-[11px] ${selected ? 'text-slate-300' : 'text-slate-500'}`}>
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Q3: 실거주 vs 갭투자 */}
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-900">
+          Q3. 매수 목적은 무엇인가요? (토지거래허가구역 2년 실거주 판정용)
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { val: true, label: '2년 이상 직접 실거주', desc: '전입 및 2년 실거주 가능' },
+            { val: false, label: '전세 갭투자 (임대)', desc: '세입자 승계 또는 임대 예정' },
+          ].map((opt) => {
+            const selected = value.isResidentialPurchase === opt.val;
+            return (
+              <button
+                key={String(opt.val)}
+                type="button"
+                onClick={() => onChange({ ...value, isResidentialPurchase: opt.val })}
+                className={`rounded-lg border p-3 text-left transition-all cursor-pointer ${
+                  selected
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'
+                }`}
+              >
+                <p className="text-xs font-bold">{opt.label}</p>
+                <p className={`mt-0.5 text-[11px] ${selected ? 'text-slate-300' : 'text-slate-500'}`}>
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Q4: 조건부 투기과열지구 양도제한 예외 (10년 보유 / 5년 거주) */}
+      {showTransferExceptionQ4 && (
+        <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-4 space-y-3">
+          <p className="text-xs font-bold text-orange-900">
+            Q4. [추가 확인] 투기과열지구 양도제한 단계 구역입니다. 매도인의 보유·실거주 기간을 입력해 주세요.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                매도인 보유 기간 (년)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={80}
+                value={value.sellerHoldYears ?? ''}
+                onChange={(e) =>
+                  onChange({
+                    ...value,
+                    sellerHoldYears: e.target.value === '' ? null : Number(e.target.value),
+                  })
+                }
+                placeholder="예: 10"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                매도인 실거주 기간 (년)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={80}
+                value={value.sellerResideYears ?? ''}
+                onChange={(e) =>
+                  onChange({
+                    ...value,
+                    sellerResideYears: e.target.value === '' ? null : Number(e.target.value),
+                  })
+                }
+                placeholder="예: 5"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

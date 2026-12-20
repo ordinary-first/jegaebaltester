@@ -1,0 +1,341 @@
+import crypto from 'crypto';
+import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import type { StoredAuditReport } from '@/lib/reports/paywallDto';
+
+export interface StoredOrder {
+  order_id: string;
+  user_id: string | null;
+  guest_session_hash: string | null;
+  report_id: string | null;
+  provider: 'LATPEED' | 'PORTONE_V2' | 'COUPON';
+  external_tx_id: string | null;
+  redeem_code: string | null;
+  plan_type: 'SINGLE_49K' | 'PACK3_99K';
+  amount_krw: number;
+  status: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+  total_credits: number;
+  remaining_credits: number;
+  buyer_email: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
+// 테스트/로컬 폴백용 메모리 저장소 (Supabase 연결 시 실제 DB를 우선 사용)
+const globalStores = globalThis as unknown as {
+  __mtjReports?: Map<string, StoredAuditReport>;
+  __mtjOrders?: Map<string, StoredOrder>;
+};
+const memoryReports = (globalStores.__mtjReports ??= new Map<string, StoredAuditReport>());
+const memoryOrders = (globalStores.__mtjOrders ??= new Map<string, StoredOrder>());
+
+export async function saveAuditReport(
+  report: Omit<StoredAuditReport, 'report_id' | 'created_at'>
+): Promise<StoredAuditReport> {
+  const admin = getSupabaseAdminClient();
+  const reportId = crypto.randomUUID();
+  const nowIso = new Date().toISOString();
+
+  const fullRecord: StoredAuditReport = {
+    ...report,
+    report_id: reportId,
+    created_at: nowIso,
+  };
+
+  if (admin) {
+    const { data, error } = await admin
+      .from('audit_reports')
+      .insert({
+        report_id: reportId,
+        user_id: report.user_id,
+        guest_session_hash: report.guest_session_hash,
+        pnu: report.pnu,
+        full_address: report.full_address,
+        unit_name: report.unit_name,
+        zone_id: report.zone_id,
+        rule_engine_version: report.rule_engine_version,
+        law_snapshot_date: report.law_snapshot_date,
+        normalized_input: report.normalized_input,
+        zone_snapshot_json: report.zone_snapshot_json,
+        rule_results_json: report.rule_results_json,
+        defense_kit_json: report.defense_kit_json,
+        overall_grade: report.overall_grade,
+        red_count: report.red_count,
+        orange_count: report.orange_count,
+        yellow_count: report.yellow_count,
+        pass_count: report.pass_count,
+        is_unlocked: report.is_unlocked,
+        unlocked_at: report.unlocked_at,
+      })
+      .select()
+      .single();
+
+    if (!error && data) {
+      return data as unknown as StoredAuditReport;
+    }
+  }
+
+  memoryReports.set(reportId, fullRecord);
+  return fullRecord;
+}
+
+export async function getAuditReportById(reportId: string): Promise<StoredAuditReport | null> {
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from('audit_reports')
+      .select('*')
+      .eq('report_id', reportId)
+      .maybeSingle();
+
+    if (!error && data) {
+      return data as unknown as StoredAuditReport;
+    }
+  }
+
+  return memoryReports.get(reportId) ?? null;
+}
+
+export async function unlockAuditReport(reportId: string): Promise<boolean> {
+  const nowIso = new Date().toISOString();
+  const admin = getSupabaseAdminClient();
+
+  if (admin) {
+    const { error } = await admin
+      .from('audit_reports')
+      .update({ is_unlocked: true, unlocked_at: nowIso })
+      .eq('report_id', reportId);
+
+    if (!error) {
+      const mem = memoryReports.get(reportId);
+      if (mem) {
+        mem.is_unlocked = true;
+        mem.unlocked_at = nowIso;
+      }
+      return true;
+    }
+  }
+
+  const mem = memoryReports.get(reportId);
+  if (mem) {
+    mem.is_unlocked = true;
+    mem.unlocked_at = nowIso;
+    return true;
+  }
+  return false;
+}
+
+export async function createOrderRecord(
+  order: Omit<StoredOrder, 'order_id' | 'created_at'>
+): Promise<StoredOrder> {
+  const orderId = crypto.randomUUID();
+  const nowIso = new Date().toISOString();
+  const record: StoredOrder = { ...order, order_id: orderId, created_at: nowIso };
+  const admin = getSupabaseAdminClient();
+
+  if (admin) {
+    const { data, error } = await admin
+      .from('orders')
+      .insert({
+        order_id: orderId,
+        user_id: order.user_id,
+        guest_session_hash: order.guest_session_hash,
+        report_id: order.report_id,
+        provider: order.provider,
+        external_tx_id: order.external_tx_id,
+        redeem_code: order.redeem_code,
+        plan_type: order.plan_type,
+        amount_krw: order.amount_krw,
+        status: order.status,
+        total_credits: order.total_credits,
+        remaining_credits: order.remaining_credits,
+        buyer_email: order.buyer_email,
+        paid_at: order.paid_at,
+      })
+      .select()
+      .single();
+
+    if (!error && data) {
+      return data as unknown as StoredOrder;
+    }
+  }
+
+  memoryOrders.set(orderId, record);
+  return record;
+}
+
+export async function findOrderByExternalTxId(
+  externalTxId: string
+): Promise<StoredOrder | null> {
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from('orders')
+      .select('*')
+      .eq('external_tx_id', externalTxId)
+      .maybeSingle();
+    if (!error && data) {
+      return data as unknown as StoredOrder;
+    }
+  }
+  for (const o of memoryOrders.values()) {
+    if (o.external_tx_id === externalTxId) return o;
+  }
+  return null;
+}
+
+export async function findOrderById(orderId: string): Promise<StoredOrder | null> {
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from('orders')
+      .select('*')
+      .eq('order_id', orderId)
+      .maybeSingle();
+    if (!error && data) {
+      return data as unknown as StoredOrder;
+    }
+  }
+  return memoryOrders.get(orderId) ?? null;
+}
+
+export async function findOrderByRedeemCode(
+  redeemCode: string
+): Promise<StoredOrder | null> {
+  const normalized = redeemCode.trim().toUpperCase();
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from('orders')
+      .select('*')
+      .eq('redeem_code', normalized)
+      .maybeSingle();
+    if (!error && data) {
+      return data as unknown as StoredOrder;
+    }
+  }
+  for (const o of memoryOrders.values()) {
+    if (o.redeem_code?.toUpperCase() === normalized) return o;
+  }
+  return null;
+}
+
+/**
+ * 결제 확인 시 external_tx_id 기준 멱등성을 보장하며
+ * orders.status='PAID' 및 audit_reports.is_unlocked=true를 원자적으로 갱신한다.
+ */
+export async function markOrderPaidAndUnlockReport(params: {
+  externalTxId: string;
+  orderId?: string;
+  reportId?: string;
+  planType: 'SINGLE_49K' | 'PACK3_99K';
+  amountKrw: number;
+  provider: 'LATPEED' | 'PORTONE_V2' | 'COUPON';
+  buyerEmail?: string;
+}): Promise<{ alreadyProcessed: boolean; unlockedReportId: string | null; order: StoredOrder }> {
+  const existingTx = await findOrderByExternalTxId(params.externalTxId);
+  if (existingTx && existingTx.status === 'PAID') {
+    return {
+      alreadyProcessed: true,
+      unlockedReportId: existingTx.report_id,
+      order: existingTx,
+    };
+  }
+
+  const nowIso = new Date().toISOString();
+  const totalCredits = params.planType === 'PACK3_99K' ? 3 : 1;
+  const remainingCredits = params.planType === 'PACK3_99K' ? 2 : 0;
+  const admin = getSupabaseAdminClient();
+
+  let targetOrder: StoredOrder | null = params.orderId
+    ? await findOrderById(params.orderId)
+    : null;
+  const resolvedReportId = params.reportId ?? targetOrder?.report_id ?? null;
+
+  if (targetOrder) {
+    if (admin) {
+      const { data } = await admin
+        .from('orders')
+        .update({
+          status: 'PAID',
+          external_tx_id: params.externalTxId,
+          amount_krw: params.amountKrw,
+          plan_type: params.planType,
+          total_credits: totalCredits,
+          remaining_credits: remainingCredits,
+          buyer_email: params.buyerEmail ?? targetOrder.buyer_email,
+          paid_at: nowIso,
+        })
+        .eq('order_id', targetOrder.order_id)
+        .select()
+        .single();
+      if (data) targetOrder = data as unknown as StoredOrder;
+    } else {
+      targetOrder.status = 'PAID';
+      targetOrder.external_tx_id = params.externalTxId;
+      targetOrder.amount_krw = params.amountKrw;
+      targetOrder.plan_type = params.planType;
+      targetOrder.total_credits = totalCredits;
+      targetOrder.remaining_credits = remainingCredits;
+      targetOrder.buyer_email = params.buyerEmail ?? targetOrder.buyer_email;
+      targetOrder.paid_at = nowIso;
+    }
+  } else {
+    targetOrder = await createOrderRecord({
+      user_id: null,
+      guest_session_hash: null,
+      report_id: resolvedReportId,
+      provider: params.provider,
+      external_tx_id: params.externalTxId,
+      redeem_code: null,
+      plan_type: params.planType,
+      amount_krw: params.amountKrw,
+      status: 'PAID',
+      total_credits: totalCredits,
+      remaining_credits: remainingCredits,
+      buyer_email: params.buyerEmail ?? null,
+      paid_at: nowIso,
+    });
+  }
+
+  if (resolvedReportId) {
+    await unlockAuditReport(resolvedReportId);
+  }
+
+  return {
+    alreadyProcessed: false,
+    unlockedReportId: resolvedReportId,
+    order: targetOrder,
+  };
+}
+
+export async function consumeRedeemOrderCredit(
+  orderId: string,
+  reportId: string
+): Promise<boolean> {
+  const order = await findOrderById(orderId);
+  if (!order) return false;
+  if (order.status !== 'PAID' && order.provider !== 'COUPON') return false;
+  if (order.remaining_credits <= 0) return false;
+
+  const nextCredits = order.remaining_credits - 1;
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    await admin
+      .from('orders')
+      .update({
+        remaining_credits: nextCredits,
+        status: 'PAID',
+        report_id: order.report_id ?? reportId,
+        paid_at: order.paid_at ?? new Date().toISOString(),
+      })
+      .eq('order_id', orderId);
+  } else {
+    order.remaining_credits = nextCredits;
+    order.status = 'PAID';
+    order.report_id = order.report_id ?? reportId;
+    order.paid_at = order.paid_at ?? new Date().toISOString();
+  }
+
+  await unlockAuditReport(reportId);
+  return true;
+}

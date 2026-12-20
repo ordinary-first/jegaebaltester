@@ -1,0 +1,208 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft, ShieldAlert } from 'lucide-react';
+import { getAuditReportById } from '@/lib/store/reportStore';
+import { buildReportResponseDTO } from '@/lib/reports/paywallDto';
+import PaywallGateCard from '@/components/PaywallGateCard';
+import TimelineXrayChart from '@/components/TimelineXrayChart';
+import RuleResultAccordion from '@/components/RuleResultAccordion';
+import DefenseKitCard from '@/components/DefenseKitCard';
+import ContributionSimulator from '@/components/ContributionSimulator';
+import PrintReportButton from '@/components/PrintReportButton';
+import type { Severity } from '@/lib/rules/types';
+
+export const dynamic = 'force-dynamic';
+
+const GRADE_BANNER: Record<
+  Severity,
+  { bg: string; border: string; text: string; headline: string }
+> = {
+  RED: {
+    bg: 'bg-red-50',
+    border: 'border-red-300',
+    text: 'text-red-700',
+    headline: '가계약 즉시 보류 권고 — 치명적 위험 신호(RED) 감지',
+  },
+  ORANGE: {
+    bg: 'bg-orange-50',
+    border: 'border-orange-300',
+    text: 'text-orange-700',
+    headline: '현장·관할 구청 확인 후 진행 — 중요 확인 신호(ORANGE) 감지',
+  },
+  YELLOW: {
+    bg: 'bg-yellow-50',
+    border: 'border-yellow-300',
+    text: 'text-yellow-800',
+    headline: '대출·감평·하자 조건 점검 필요 — 주의 신호(YELLOW) 감지',
+  },
+  PASS: {
+    bg: 'bg-emerald-50',
+    border: 'border-emerald-300',
+    text: 'text-emerald-700',
+    headline: '공부상 14대 주요 결격 신호 미검출 — 3대 사각지대 최종 확인 권장',
+  },
+};
+
+export default async function ReportDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const stored = await getAuditReportById(id);
+  if (!stored) {
+    notFound();
+  }
+
+  // 서버 사이드 페이월 강제: 잠금 상태에서는 Client Component로 상세 데이터가 단 1바이트도 전달되지 않음
+  const dto = buildReportResponseDTO(stored);
+  const banner = GRADE_BANNER[dto.overallGrade];
+  const flaggedCount = dto.counts.red + dto.counts.orange + dto.counts.yellow;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+      {/* 상단 내비게이션 & 감사 배너 */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 no-print"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          다른 서울 물건 조회하기
+        </Link>
+        {dto.isUnlocked && <PrintReportButton />}
+      </div>
+
+      {/* 감사 추적 배너 (스펙 01번 4.3절) */}
+      <div className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[11px] sm:text-xs text-slate-600 tabular-nums">
+        분석 기준: <strong>{dto.meta.lawSnapshotDate}</strong> 국가법령 및 서울시보 검증 스냅샷 | 룰 엔진{' '}
+        <strong>{dto.meta.ruleEngineVersion}</strong> | 리포트 ID #{dto.reportId.slice(0, 8)} | 최종 입주권 자격은 반드시 관할 구청 주거정비과 및 조합 정관을 통해 재확인하세요.
+      </div>
+
+      {/* 종합 신호등 요약 히어로 (Locked / Unlocked 공용) */}
+      <section className={`rounded-2xl border ${banner.border} ${banner.bg} p-5 sm:p-6 space-y-4`}>
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-slate-600">
+            {dto.meta.address} {dto.meta.unitName ?? ''} · {dto.meta.zoneName}
+          </p>
+          <div className="flex items-start gap-2.5">
+            <ShieldAlert className={`h-6 w-6 shrink-0 mt-0.5 ${banner.text}`} />
+            <h1 className={`text-lg sm:text-2xl font-extrabold leading-snug ${banner.text}`}>
+              {banner.headline}
+            </h1>
+          </div>
+        </div>
+
+        {/* 4칸 카운터 */}
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          <div className="rounded-xl border border-red-200 bg-white p-3 text-center">
+            <p className="text-[11px] font-bold text-red-700">RED</p>
+            <p className="mt-0.5 text-2xl font-extrabold text-red-600 tabular-nums">
+              {dto.counts.red}
+            </p>
+          </div>
+          <div className="rounded-xl border border-orange-200 bg-white p-3 text-center">
+            <p className="text-[11px] font-bold text-orange-700">ORANGE</p>
+            <p className="mt-0.5 text-2xl font-extrabold text-orange-600 tabular-nums">
+              {dto.counts.orange}
+            </p>
+          </div>
+          <div className="rounded-xl border border-yellow-200 bg-white p-3 text-center">
+            <p className="text-[11px] font-bold text-yellow-800">YELLOW</p>
+            <p className="mt-0.5 text-2xl font-extrabold text-yellow-600 tabular-nums">
+              {dto.counts.yellow}
+            </p>
+          </div>
+          <div className="rounded-xl border border-emerald-200 bg-white p-3 text-center">
+            <p className="text-[11px] font-bold text-emerald-700">PASS</p>
+            <p className="mt-0.5 text-2xl font-extrabold text-emerald-600 tabular-nums">
+              {dto.counts.pass}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 상태 분기: A (결제 전 잠금) vs B (결제 후 전체 공개) */}
+      {!dto.isUnlocked ? (
+        <div className="relative">
+          {/* 더미 스켈레톤 블러 영역 (실제 데이터 미포함!) */}
+          <div
+            aria-hidden="true"
+            className="space-y-4 select-none pointer-events-none blur-md opacity-60"
+          >
+            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+              <div className="h-4 w-48 rounded bg-slate-200" />
+              <div className="grid grid-cols-4 gap-3">
+                <div className="h-16 rounded-lg bg-slate-100" />
+                <div className="h-16 rounded-lg bg-slate-100" />
+                <div className="h-16 rounded-lg bg-slate-100" />
+                <div className="h-16 rounded-lg bg-slate-100" />
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-2.5">
+              {dto.lockedRuleHeadlines.map((headline, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 text-xs text-slate-400"
+                >
+                  <span>{headline}</span>
+                  <span>상세 사유 및 법령 근거 잠금됨</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 중앙 결제 게이트 카드 */}
+          <div className="-mt-48 sm:-mt-56 relative z-10 px-1">
+            <PaywallGateCard reportId={dto.reportId} flaggedCount={flaggedCount} />
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* 핵심 3줄 브리핑 카드 */}
+          {dto.defenseKit && (
+            <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3 print-break-inside-avoid">
+              <h2 className="text-base font-bold text-slate-900">
+                핵심 3줄 브리핑
+              </h2>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                {dto.defenseKit.executiveSummary.map((line, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white shrink-0 mt-0.5 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* 타임라인 충돌 X-ray */}
+          <TimelineXrayChart input={dto.normalizedInput} />
+
+          {/* 14대 판정표 아코디언 */}
+          <RuleResultAccordion results={dto.ruleResults} />
+
+          {/* Stage 3 실전 방어 키트 */}
+          {dto.defenseKit && <DefenseKitCard kit={dto.defenseKit} />}
+
+          {/* 공사비별 추가분담금 시뮬레이터 */}
+          <ContributionSimulator
+            landShareM2={dto.normalizedInput.landShareM2}
+            estTotalUnits={
+              typeof dto.zoneSnapshot.estTotalUnits === 'number'
+                ? dto.zoneSnapshot.estTotalUnits
+                : null
+            }
+            estOwnersCount={
+              typeof dto.zoneSnapshot.estOwnersCount === 'number'
+                ? dto.zoneSnapshot.estOwnersCount
+                : null
+            }
+          />
+        </div>
+      )}
+    </div>
+  );
+}

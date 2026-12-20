@@ -1,0 +1,196 @@
+'use client';
+
+import Link from 'next/link';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Building2,
+  Calendar,
+  MapPin,
+  ShieldAlert,
+} from 'lucide-react';
+import type { BuildingHubSpec } from '@/lib/external/buildingHub';
+import type { VworldParcelInfo } from '@/lib/external/vworld';
+import type { ZoneLookupInfo } from '@/lib/external/lookupService';
+
+export interface LookupSuccessData {
+  parcel: VworldParcelInfo;
+  zone: ZoneLookupInfo | null;
+  isUnassignedZone: boolean;
+  unassignedZoneNotice: string | null;
+  hasRecentUnverifiedDraftInDong: boolean;
+  isRoadParcelToheoje: boolean;
+  building: BuildingHubSpec | null;
+  requiresManualBuildingLedger: boolean;
+  manualBuildingLedgerReason: string | null;
+  lawSnapshotDate: string;
+}
+
+const LAW_LABELS: Record<string, string> = {
+  URBAN_REDEV: '도시정비법 (재개발)',
+  MOA_TOWN: '소규모주택정비법 (모아타운)',
+  PUBLIC_COMPLEX: '공공주택특별법 (도심공공복합)',
+  PRIVATE_COMPLEX: '도심복합개발법 (민간복합)',
+};
+
+const STAGE_LABELS: Record<string, string> = {
+  PRE_CANDIDATE: '사전 검토/초기',
+  CANDIDATE: '후보지 선정',
+  ZONE_DESIGNATED: '정비구역 지정',
+  UNION_OR_TRUST: '조합설립·신탁지정',
+  CONTRACTOR_SELECTED: '시공사 선정',
+  PROJECT_APPROVED: '사업시행인가',
+  MGMT_DISPOSAL: '관리처분인가',
+};
+
+const BASIS_LABELS: Record<string, string> = {
+  GU_RECOMMEND_RETRO: '자치구 추천일 소급 고시',
+  BULK_20220128: '서울시 일괄 기준일',
+  PUBLIC_20210629: '우선공급기준일',
+  ZONE_NOTICE: '구역지정 고시일',
+};
+
+export default function FreeLookupResultCard({
+  data,
+  unitName,
+}: {
+  data: LookupSuccessData;
+  unitName: string;
+}) {
+  const effectiveUnit = unitName.trim() || data.building?.hoName || '';
+  const inspectHref = `/inspect/new?address=${encodeURIComponent(data.parcel.fullAddress)}&unitName=${encodeURIComponent(effectiveUnit)}`;
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      {/* 상단 구역 헤더 */}
+      <div className="border-b border-slate-200 bg-slate-900 px-5 py-4 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-slate-300 shrink-0" />
+            <h2 className="text-base font-bold">
+              {data.zone ? data.zone.zoneName : `${data.parcel.fullAddress} (공식 구역 미지정)`}
+            </h2>
+          </div>
+          {data.zone && (
+            <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-slate-100">
+              {LAW_LABELS[data.zone.projectLaw] ?? data.zone.projectLaw} ·{' '}
+              {STAGE_LABELS[data.zone.currentStage] ?? data.zone.currentStage}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-xs text-slate-300 tabular-nums">
+          조회 지번: {data.parcel.fullAddress}
+          {effectiveUnit ? ` ${effectiveUnit}` : ''} · 지목: {data.parcel.landCategory} · PNU{' '}
+          {data.parcel.pnu}
+        </p>
+      </div>
+
+      {/* 경고 배너들 (사도 토허제 / 공식 구역 미지정 / 건축HUB 지연) */}
+      <div className="divide-y divide-slate-100">
+        {data.isRoadParcelToheoje && (
+          <div className="bg-red-50 px-5 py-3 text-xs sm:text-sm text-red-700 flex items-start gap-2.5">
+            <ShieldAlert className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+            <p>
+              <strong>사도(지목: 도로) 긴급 경보:</strong> 지목상 도로 필지는 서울시 전역 사도 토지거래허가제 및 도로 지분 쪼개기 현금청산 위험(R04 RED) 대상입니다.
+            </p>
+          </div>
+        )}
+
+        {data.isUnassignedZone && data.unassignedZoneNotice && (
+          <div className="bg-amber-50 px-5 py-3 text-xs sm:text-sm text-amber-800 flex items-start gap-2.5">
+            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+            <p>{data.unassignedZoneNotice}</p>
+          </div>
+        )}
+
+        {data.requiresManualBuildingLedger && data.manualBuildingLedgerReason && (
+          <div className="bg-orange-50 px-5 py-3 text-xs text-orange-800 flex items-start gap-2">
+            <Building2 className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
+            <p>{data.manualBuildingLedgerReason}</p>
+          </div>
+        )}
+      </div>
+
+      {/* 3칸 핵심 스펙 그리드 */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-t border-slate-200">
+        <div className="p-4 sm:p-5 space-y-1">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <Calendar className="h-3.5 w-3.5" />
+            권리산정기준일
+          </div>
+          <p className="text-lg font-bold text-slate-900 tabular-nums">
+            {data.zone?.rightsCutoffDate ?? '미고시 / 확인 필요'}
+          </p>
+          <p className="text-xs text-slate-500">
+            {data.zone?.cutoffBasisType
+              ? (BASIS_LABELS[data.zone.cutoffBasisType] ?? data.zone.cutoffBasisType)
+              : '서울시보 고시 전 단계'}
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-1">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <ShieldAlert className="h-3.5 w-3.5" />
+            토지거래허가구역
+          </div>
+          {data.zone?.isToheoje ? (
+            <>
+              <p className="text-base font-bold text-red-700">
+                {data.zone.toheojeScope === 'ALL'
+                  ? '실거주 2년 필수 (전면)'
+                  : '도로(사도) 필지 한정'}
+              </p>
+              <p className="text-xs text-slate-500 tabular-nums">
+                {data.zone.toheojeUntil ? `~${data.zone.toheojeUntil} 지정` : '지정 기간 구청 확인'}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-base font-bold text-emerald-700">전면 토허제 미지정</p>
+              <p className="text-xs text-slate-500">단, 사도(도로) 필지는 별도 허가 필요</p>
+            </>
+          )}
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-1">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <Building2 className="h-3.5 w-3.5" />
+            건축HUB 자동 조회
+          </div>
+          <p className="text-base font-bold text-slate-900 tabular-nums">
+            {data.building?.approvalDate
+              ? `${data.building.approvalDate} 준공`
+              : '사용승인일 확인 필요'}
+          </p>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {data.building?.hasViolationFlag ? (
+              <span className="font-semibold text-amber-700">위반건축물 등재</span>
+            ) : (
+              '위반표기 없음'
+            )}
+            {' · '}
+            {data.building?.exclusiveAreaM2 ? `전용 ${data.building.exclusiveAreaM2}㎡` : '면적 확인 필요'}
+            {data.building?.isTopFloor ? ' · 최상층' : ''}
+          </p>
+        </div>
+      </div>
+
+      {/* 전환 Hook & 정밀 검사 CTA */}
+      <div className="border-t border-slate-200 bg-slate-50 p-5 space-y-3">
+        <div className="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
+          <AlertTriangle className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
+          <p>
+            건축물대장만으로는 <strong>지분 쪼개기 · 신탁 · 압류 · 소유권 취득일 · 말소되지 않은 임차권등기</strong>를 확인할 수 없습니다. 등기부등본 PDF 1장으로 14대 물딱지 정밀 검사를 완료하세요.
+          </p>
+        </div>
+        <Link
+          href={inspectHref}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+        >
+          <span>등기부등본 PDF 1장 올리고 14대 정밀 검사 시작하기 (1분)</span>
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+    </section>
+  );
+}
