@@ -2,8 +2,9 @@ name: Seoul Gazette Weekly Sync (Phase 2)
 
 on:
   schedule:
-    # 매주 목요일 14:00 KST (UTC 05:00)
+    # 매주 목요일 14:00 KST (UTC 05:00) 및 평일 18:00 KST (UTC 09:00)
     - cron: '0 5 * * 4'
+    - cron: '0 9 * * 1-5'
   workflow_dispatch:
 
 jobs:
@@ -17,6 +18,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Seoul Gazette Crawler (AI_DRAFT upsert)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/sync-seoul-gazette.mjs
 
       - name: Trigger Daily Law Diff Check (when configured)
         env:

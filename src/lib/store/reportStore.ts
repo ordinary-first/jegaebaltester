@@ -95,6 +95,51 @@ export async function getAuditReportById(reportId: string): Promise<StoredAuditR
   return memoryReports.get(reportId) ?? null;
 }
 
+export async function listAuditReportsByGuestSession(
+  guestSessionHash: string
+): Promise<StoredAuditReport[]> {
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from('audit_reports')
+      .select('*')
+      .eq('guest_session_hash', guestSessionHash)
+      .order('created_at', { ascending: false })
+      .limit(12);
+
+    if (!error && data) {
+      return data as unknown as StoredAuditReport[];
+    }
+  }
+
+  return Array.from(memoryReports.values())
+    .filter((r) => r.guest_session_hash === guestSessionHash)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 12);
+}
+
+export async function getAuditReportsByIds(
+  reportIds: string[]
+): Promise<StoredAuditReport[]> {
+  const uniqueIds = Array.from(new Set(reportIds.filter(Boolean))).slice(0, 3);
+  if (uniqueIds.length === 0) return [];
+
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from('audit_reports')
+      .select('*')
+      .in('report_id', uniqueIds);
+    if (!error && data) {
+      return data as unknown as StoredAuditReport[];
+    }
+  }
+
+  return uniqueIds
+    .map((id) => memoryReports.get(id))
+    .filter((r): r is StoredAuditReport => Boolean(r));
+}
+
 export async function unlockAuditReport(reportId: string): Promise<boolean> {
   const nowIso = new Date().toISOString();
   const admin = getSupabaseAdminClient();

@@ -236,9 +236,12 @@ export async function POST(req: Request) {
     });
 
     if (guestSession.isNew) {
+      const isHttps =
+        req.url.startsWith('https://') ||
+        req.headers.get('x-forwarded-proto') === 'https';
       response.cookies.set(GUEST_SESSION_COOKIE, guestSession.rawToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: isHttps,
         sameSite: 'lax',
         path: '/',
         maxAge: 60 * 60 * 24 * 30,

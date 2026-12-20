@@ -45,6 +45,9 @@ export default function RootLayout({
               <Link href="/inspect/new" className="hover:text-slate-900 transition-colors">
                 정밀 검사
               </Link>
+              <Link href="/compare" className="hover:text-slate-900 transition-colors">
+                3건 비교
+              </Link>
             </nav>
           </div>
         </header>

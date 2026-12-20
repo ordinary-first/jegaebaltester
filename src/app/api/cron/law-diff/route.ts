@@ -1,9 +1,58 @@
 import { NextResponse } from 'next/server';
+import { GoogleGenAI } from '@google/genai';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
   fetchNationalLawSnapshot,
   MONITORED_SEOUL_LAWS,
 } from '@/lib/external/nationalLaw';
+import { sendTelegramAlert } from '@/lib/external/telegram';
+
+async function classifyLawDiffWithGemini(
+  lawQuery: string,
+  prevText: string,
+  nextText: string
+): Promise<{ impactLevel: 'NO_IMPACT' | 'ACTION_REQUIRED'; summary: string }> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return {
+      impactLevel: 'ACTION_REQUIRED',
+      summary: `${lawQuery}의 조문 스냅샷이 변경되었습니다. 운영자 직접 대조가 필요합니다.`,
+    };
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            {
+              text: `법령명: ${lawQuery}\n[변경 전 발췌]\n${prevText.slice(0, 3500)}\n\n[변경 후 발췌]\n${nextText.slice(0, 3500)}\n\n기준일·면적·양도제한·분양자격 조건이 바뀌었으면 ACTION_REQUIRED, 단순 오탈자·인용 조문 정리면 NO_IMPACT로 판단하고 한국어 3줄 이내 요약을 JSON({"impactLevel":"NO_IMPACT"|"ACTION_REQUIRED","summary":"..."})으로 반환하세요.`,
+            },
+          ],
+        },
+      ],
+      config: { responseMimeType: 'application/json', temperature: 0.1 },
+    });
+    const raw = JSON.parse(response.text ?? '{}') as {
+      impactLevel?: string;
+      summary?: string;
+    };
+    return {
+      impactLevel:
+        raw.impactLevel === 'NO_IMPACT' ? 'NO_IMPACT' : 'ACTION_REQUIRED',
+      summary:
+        raw.summary ?? `${lawQuery}의 개정 사항이 감지되었습니다. 어드민 대시보드에서 확인하세요.`,
+    };
+  } catch {
+    return {
+      impactLevel: 'ACTION_REQUIRED',
+      summary: `${lawQuery}의 조문 해시 변경이 감지되었습니다. 어드민 대시보드에서 원문을 확인하세요.`,
+    };
+  }
+}
 
 export async function GET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
@@ -25,17 +74,19 @@ export async function GET(req: Request) {
   }
 
   const admin = getSupabaseAdminClient();
-  const checked: Array<{ lawCode: string; changed: boolean }> = [];
+  const checked: Array<{ lawCode: string; changed: boolean; impactLevel?: string }> = [];
 
   for (const law of MONITORED_SEOUL_LAWS) {
     const snap = await fetchNationalLawSnapshot(law);
     if (!snap) continue;
 
     let changed = false;
+    let impactLevel: 'NO_IMPACT' | 'ACTION_REQUIRED' = 'NO_IMPACT';
+
     if (admin) {
       const { data: latest } = await admin
         .from('legal_provisions')
-        .select('content_hash')
+        .select('content_hash, content_text')
         .eq('law_code', law.lawCode)
         .order('created_at', { ascending: false })
         .limit(1)
@@ -43,7 +94,20 @@ export async function GET(req: Request) {
 
       if (!latest || latest.content_hash !== snap.hash) {
         changed = true;
+        const classified = latest
+          ? await classifyLawDiffWithGemini(
+              law.query,
+              String(latest.content_text ?? ''),
+              snap.text
+            )
+          : {
+              impactLevel: 'NO_IMPACT' as const,
+              summary: `${law.query} 초기 법령 스냅샷이 적재되었습니다.`,
+            };
+
+        impactLevel = classified.impactLevel;
         const today = new Date().toISOString().slice(0, 10);
+
         await admin.from('legal_provisions').upsert({
           law_code: law.lawCode,
           article_no: 'SUMMARY_SNAPSHOT',
@@ -58,15 +122,21 @@ export async function GET(req: Request) {
         await admin.from('admin_sync_logs').insert({
           job_type: 'LAW_DIFF',
           target_ref: law.query,
-          diff_summary: `${law.query}의 법령 스냅샷 해시가 변경되었습니다. 영향 가능 룰: ${law.impactRules.join(', ')}`,
-          ai_impact_level: latest ? 'ACTION_REQUIRED' : 'NO_IMPACT',
-          status: 'OPEN',
+          diff_summary: classified.summary,
+          ai_impact_level: impactLevel,
+          status: impactLevel === 'ACTION_REQUIRED' ? 'OPEN' : 'APPROVED',
           raw_source_url: law.sourceUrl,
         });
+
+        if (impactLevel === 'ACTION_REQUIRED') {
+          await sendTelegramAlert(
+            `🚨 [물딱지검사기 법령 Diff 경보]\n대상: ${law.query}\n영향 룰: ${law.impactRules.join(', ')}\n요약: ${classified.summary}\n/admin/sync 에서 검수해 주세요.`
+          );
+        }
       }
     }
 
-    checked.push({ lawCode: law.lawCode, changed });
+    checked.push({ lawCode: law.lawCode, changed, impactLevel });
   }
 
   return NextResponse.json({
