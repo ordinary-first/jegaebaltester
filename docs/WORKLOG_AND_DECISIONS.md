@@ -22,6 +22,27 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-20 | REMOTE] 로컬 최신 커밋(`a15314e`) 검증(33/33 PASS) 및 마케팅 서브에이전트 6종(`agents.zip`) GitHub 반영
+
+#### 1) 변경사항
+- `git pull --rebase origin main`으로 로컬 에이전트 커밋 4건(`de77f23`, `faf8e18`, `717cfbc`, `a15314e`) 동기화 완료.
+- `docs/marketing/agents/`에 5대 마케팅 서브에이전트 오케스트레이션 가이드 및 에이전트 정의 6종(`00_SUBAGENT_ORCHESTRATION_GUIDE.md`, `agent_01`~`agent_05`) 추가.
+
+#### 2) 진행사항
+- **완료**:
+  - 로컬 PC(Node 미설치)에서 실행하지 못했던 `npm run typecheck && npm run test` 원격 검증 완료 (**TypeScript strict 에러 0건, 8개 테스트 파일 / 33개 테스트 100% PASS**).
+  - 마케팅 서브에이전트 6종 GitHub 공유 완료.
+- **대기 중 (사용자 파일 첨부 필요)**:
+  - 마케팅 본문 문서 6종(`00_MARKETING_OS_MASTER_GUIDE.md` ~ `05_90DAY_EXECUTION_ROADMAP_AND_KPI.md`)은 Windows 로컬 경로 멘션만 전달되어 원격 VM에 아직 업로드되지 않음 → 업로드 즉시 GitHub(`docs/marketing/`) 반영, 웹 UI 카피 및 pSEO(`/zones/[slug]`, `sitemap.ts`, `robots.ts`) 적용, 래피드 판매페이지 업데이트안 작성 예정.
+
+#### 3) 결정 사유 (Why)
+- `03_MASTER_COPYWRITING_KIT.md` 등 실제 마케팅 본문 파일을 읽지 않고 UI 카피를 추측으로 수정하면 브랜드·카피 일관성이 훼손되므로, 먼저 확인된 `agents.zip` 6종만 정확히 반영하고 본문 6종 업로드 직후 원문 기준으로 UI에 적용하기로 함.
+
+#### 4) 주의사항 (Gotchas)
+- 원격 클라우드 환경은 사용자 PC의 `C:\Users\...` 로컬 경로에 직접 접근할 수 없으므로, 로컬 문서 전달 시 반드시 파일 첨부(또는 `.zip` 압축 첨부)로 업로드해야 함.
+
+---
+
 ### [2026-12-20 | LOCAL] 브이월드·건축HUB 폴백 원인 완전 해결 — 서울 리전(`icn1`) 전환 및 실공공 API 100% 라이브 검증
 
 #### 1) 변경사항
