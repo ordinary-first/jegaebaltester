@@ -104,7 +104,11 @@ export function evaluateManualLedgerFallback(approvalDate: string | null): {
 }
 
 async function fetchHubOperation(
-  operation: 'getBrTitleInfo' | 'getBrExposInfo' | 'getBrExposPubuseAreaInfo',
+  operation:
+    | 'getBrTitleInfo'
+    | 'getBrRecapTitleInfo'
+    | 'getBrExposInfo'
+    | 'getBrExposPubuseAreaInfo',
   parts: ParsedPnuParts,
   apiKey: string,
   timeoutMs = 5000
@@ -303,15 +307,37 @@ export async function lookupBuildingHub(
       fetchHubOperation('getBrExposPubuseAreaInfo', parts, apiKey, 5000),
     ]);
 
-    const title = titles[0];
+    let title = titles[0];
     if (!title) {
+      const recapTitles = await fetchHubOperation('getBrRecapTitleInfo', parts, apiKey, 5000);
+      title = recapTitles[0];
+    }
+
+    if (!title) {
+      const cleanUnit = (unitName ?? '').trim();
       return {
         ok: true,
-        data: buildSampleOrFallbackSpec(
+        data: {
           pnu,
-          unitName,
-          '건축HUB에서 해당 지번의 표제부 정보가 조회되지 않았습니다. 건축물대장 PDF 추가 업로드를 권장합니다.'
-        ),
+          dongName: null,
+          hoName: cleanUnit || null,
+          permitDate: null,
+          constructionStartDate: null,
+          approvalDate: null,
+          mainPurposeName: '표제부 미조회 (건축물대장 PDF 확인 필요)',
+          exclusiveUsage: 'RESIDENTIAL_VILLA',
+          exclusiveAreaM2: null,
+          groundFloorCount: null,
+          unitFloorNo: null,
+          isTopFloor: false,
+          householdCount: null,
+          familyCount: null,
+          hasViolationFlag: false,
+          requiresManualBuildingLedger: true,
+          manualBuildingLedgerReason:
+            '건축HUB에서 해당 지번의 표제부 정보가 조회되지 않았습니다(나대지·철거·합필 또는 최신 갱신 전일 수 있음). 건축물대장 PDF 추가 업로드를 권장합니다.',
+          source: 'UNAVAILABLE',
+        },
       };
     }
 

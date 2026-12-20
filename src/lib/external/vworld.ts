@@ -174,45 +174,125 @@ export async function lookupParcelByAddress(
   const vworldDomain = process.env.VWORLD_DOMAIN ?? 'https://jegaebaltester.vercel.app';
   if (apiKey) {
     try {
-      const geoUrl = new URL('https://api.vworld.kr/req/address');
-      geoUrl.searchParams.set('service', 'address');
-      geoUrl.searchParams.set('request', 'getCoord');
-      geoUrl.searchParams.set('version', '2.0');
-      geoUrl.searchParams.set('crs', 'epsg:4326');
-      geoUrl.searchParams.set('address', address);
-      geoUrl.searchParams.set('refine', 'true');
-      geoUrl.searchParams.set('simple', 'false');
-      geoUrl.searchParams.set('format', 'json');
-      geoUrl.searchParams.set('type', address.includes('로') || address.includes('길') ? 'road' : 'parcel');
-      geoUrl.searchParams.set('key', apiKey);
-      geoUrl.searchParams.set('domain', vworldDomain);
+      const looksLikeRoadAddress = /(?:대로|로|길)\s*\d+/.test(address);
+      const tryTypes: Array<'parcel' | 'road'> = looksLikeRoadAddress
+        ? ['road', 'parcel']
+        : ['parcel', 'road'];
 
-      const geoRes = await fetchWithTimeout(geoUrl.toString(), 5000);
-      if (geoRes.ok) {
-        const geoJson = (await geoRes.json()) as {
-          response?: {
-            status?: string;
-            refined?: {
-              text?: string;
-              structure?: {
-                level1?: string;
-                level2?: string;
-                level4L?: string;
-                level4LC?: string;
-                level5?: string;
-              };
-            };
+      type VworldStructure = {
+        level1?: string;
+        level2?: string;
+        level4L?: string;
+        level4LC?: string;
+        level5?: string;
+      };
+
+      type VworldGeoResponse = {
+        response?: {
+          status?: string;
+          refined?: {
+            text?: string;
+            structure?: VworldStructure;
+          };
+          result?: {
+            point?: { x?: string; y?: string };
           };
         };
+      };
 
-        const st = geoJson.response?.refined?.structure;
-        if (geoJson.response?.status === 'OK' && st) {
-          const level1 = st.level1 ?? '';
-          const bjdFull = st.level4LC ?? '';
-          if (
-            (level1 && !level1.includes('서울')) ||
-            (bjdFull && !bjdFull.startsWith('11'))
-          ) {
+      let matchedType: 'parcel' | 'road' | null = null;
+      let matchedGeo: VworldGeoResponse | null = null;
+
+      for (const addrType of tryTypes) {
+        const geoUrl = new URL('https://api.vworld.kr/req/address');
+        geoUrl.searchParams.set('service', 'address');
+        geoUrl.searchParams.set('request', 'getCoord');
+        geoUrl.searchParams.set('version', '2.0');
+        geoUrl.searchParams.set('crs', 'epsg:4326');
+        geoUrl.searchParams.set('address', address);
+        geoUrl.searchParams.set('refine', 'true');
+        geoUrl.searchParams.set('simple', 'false');
+        geoUrl.searchParams.set('format', 'json');
+        geoUrl.searchParams.set('type', addrType);
+        geoUrl.searchParams.set('key', apiKey);
+        geoUrl.searchParams.set('domain', vworldDomain);
+
+        const geoRes = await fetchWithTimeout(geoUrl.toString(), 5000);
+        if (!geoRes.ok) continue;
+        const geoJson = (await geoRes.json()) as VworldGeoResponse;
+        if (geoJson.response?.status === 'OK' && geoJson.response?.refined?.structure) {
+          matchedType = addrType;
+          matchedGeo = geoJson;
+          break;
+        }
+      }
+
+      if (matchedGeo?.response?.refined?.structure) {
+        let st = matchedGeo.response.refined.structure;
+        let fullText = matchedGeo.response.refined.text ?? address;
+
+        // 도로명 주소로 매칭된 경우 좌표로 지번 역지오코딩해 정확한 PNU 확보
+        const pt = matchedGeo.response.result?.point;
+        if (matchedType === 'road' && pt?.x && pt?.y) {
+          try {
+            const revUrl = new URL('https://api.vworld.kr/req/address');
+            revUrl.searchParams.set('service', 'address');
+            revUrl.searchParams.set('request', 'getAddress');
+            revUrl.searchParams.set('version', '2.0');
+            revUrl.searchParams.set('crs', 'epsg:4326');
+            revUrl.searchParams.set('point', `${pt.x},${pt.y}`);
+            revUrl.searchParams.set('format', 'json');
+            revUrl.searchParams.set('type', 'parcel');
+            revUrl.searchParams.set('simple', 'false');
+            revUrl.searchParams.set('key', apiKey);
+            revUrl.searchParams.set('domain', vworldDomain);
+
+            const revRes = await fetchWithTimeout(revUrl.toString(), 5000);
+            if (revRes.ok) {
+              const revJson = (await revRes.json()) as {
+                response?: {
+                  status?: string;
+                  result?: Array<{ text?: string; structure?: VworldStructure }>;
+                };
+              };
+              const firstRev = revJson.response?.result?.[0];
+              if (revJson.response?.status === 'OK' && firstRev?.structure) {
+                st = firstRev.structure;
+                if (firstRev.text) fullText = firstRev.text;
+              }
+            }
+          } catch {
+            // 역지오코딩 실패 시 기존 구조 사용
+          }
+        }
+
+        const level1 = st.level1 ?? '';
+        const bjdFull = (st.level4LC ?? '').trim();
+        if (
+          (level1 && !level1.includes('서울')) ||
+          (bjdFull && !bjdFull.startsWith('11'))
+        ) {
+          return {
+            ok: false,
+            error: {
+              code: 'SEOUL_ONLY_SUPPORTED',
+              message: '현재 서울특별시 25개 자치구 전용 서비스입니다.',
+            },
+          };
+        }
+
+        if (bjdFull.length >= 10) {
+          const guCode = bjdFull.slice(0, 5);
+          const bjdongCode = bjdFull.slice(5, 10);
+          const jibunRaw = (st.level5 ?? '0').trim();
+          const isMountain = jibunRaw.startsWith('산');
+          const [bun = '0', ji = '0'] = jibunRaw.replace(/^산/, '').split('-');
+          // 브이월드 지번 응답의 level4LC가 19자리 PNU 전체인 경우 직접 사용
+          const pnu = isSeoulPnu(bjdFull)
+            ? bjdFull
+            : buildPnu(guCode, bjdongCode, isMountain, bun, ji);
+
+          if (!isSeoulPnu(pnu)) {
             return {
               ok: false,
               error: {
@@ -222,67 +302,53 @@ export async function lookupParcelByAddress(
             };
           }
 
-          if (bjdFull.length >= 10) {
-            const guCode = bjdFull.slice(0, 5);
-            const bjdongCode = bjdFull.slice(5, 10);
-            const jibunRaw = st.level5 ?? '0';
-            const isMountain = jibunRaw.startsWith('산');
-            const [bun = '0', ji = '0'] = jibunRaw.replace(/^산/, '').split('-');
-            const pnu = buildPnu(guCode, bjdongCode, isMountain, bun, ji);
-
-            if (!isSeoulPnu(pnu)) {
-              return {
-                ok: false,
-                error: {
-                  code: 'SEOUL_ONLY_SUPPORTED',
-                  message: '현재 서울특별시 25개 자치구 전용 서비스입니다.',
-                },
-              };
-            }
-
-            // 연속지적도 토지임야 조회로 지목·면적 보강
-            let landCategory = '대';
-            let totalLandAreaM2: number | null = null;
-            try {
-              const landUrl = new URL('https://api.vworld.kr/ned/data/getLadfrlList');
-              landUrl.searchParams.set('pnu', pnu);
-              landUrl.searchParams.set('format', 'json');
-              landUrl.searchParams.set('numOfRows', '1');
-              landUrl.searchParams.set('key', apiKey);
-              landUrl.searchParams.set('domain', vworldDomain);
-              const landRes = await fetchWithTimeout(landUrl.toString(), 5000);
-              if (landRes.ok) {
-                const landJson = (await landRes.json()) as {
-                  ladfrlVOList?: {
-                    ladfrlVOList?: Array<{
-                      lndcgrCodeNm?: string;
-                      lndpclAr?: string | number;
-                    }>;
-                  };
+          // 브이월드 토지임야목록조회(/ned/data/ladfrlList)로 실제 지목·면적 보강
+          let landCategory = '대';
+          let totalLandAreaM2: number | null = null;
+          try {
+            const landUrl = new URL('https://api.vworld.kr/ned/data/ladfrlList');
+            landUrl.searchParams.set('pnu', pnu);
+            landUrl.searchParams.set('format', 'json');
+            landUrl.searchParams.set('numOfRows', '1');
+            landUrl.searchParams.set('key', apiKey);
+            landUrl.searchParams.set('domain', vworldDomain);
+            const landRes = await fetchWithTimeout(landUrl.toString(), 5000);
+            if (landRes.ok) {
+              const landJson = (await landRes.json()) as {
+                ladfrlVOList?: {
+                  ladfrlVOList?: Array<{
+                    lndcgrCodeNm?: string;
+                    lndpclAr?: string | number;
+                  }>;
                 };
-                const row = landJson.ladfrlVOList?.ladfrlVOList?.[0];
-                if (row?.lndcgrCodeNm) landCategory = row.lndcgrCodeNm;
-                if (row?.lndpclAr) totalLandAreaM2 = Number(row.lndpclAr);
+              };
+              const row = landJson.ladfrlVOList?.ladfrlVOList?.[0];
+              if (row?.lndcgrCodeNm) landCategory = row.lndcgrCodeNm;
+              if (row?.lndpclAr) {
+                const parsedArea = Number(row.lndpclAr);
+                if (!Number.isNaN(parsedArea) && parsedArea > 0) {
+                  totalLandAreaM2 = parsedArea;
+                }
               }
-            } catch {
-              // 지목 조회 실패 시 기본값 유지
             }
-
-            const result: VworldParcelInfo = {
-              pnu,
-              fullAddress: geoJson.response.refined?.text ?? address,
-              guCode,
-              guName: st.level2 ?? '',
-              dongName: st.level4L ?? '',
-              jibun: jibunRaw,
-              landCategory,
-              totalLandAreaM2,
-              source: 'VWORLD_LIVE',
-            };
-            await writeCache(normalizedKey, result);
-            await writeCache(`vworld:${pnu}`, result);
-            return { ok: true, data: result };
+          } catch {
+            // 지목 조회 실패 시 기본값 유지
           }
+
+          const result: VworldParcelInfo = {
+            pnu,
+            fullAddress: fullText,
+            guCode,
+            guName: st.level2 ?? '',
+            dongName: st.level4L ?? '',
+            jibun: jibunRaw,
+            landCategory,
+            totalLandAreaM2,
+            source: 'VWORLD_LIVE',
+          };
+          await writeCache(normalizedKey, result);
+          await writeCache(`vworld:${pnu}`, result);
+          return { ok: true, data: result };
         }
       }
     } catch {
@@ -335,7 +401,8 @@ function resolveSeoulFallbackAddress(address: string): Result<VworldParcelInfo> 
     };
   }
 
-  const jibunMatch = address.match(/(산\s*)?(\d{1,4})(?:-(\d{1,4}))?/);
+  const addrForJibun = address.replace(/[가-힣]+(?:동|로)\d+가/g, '');
+  const jibunMatch = addrForJibun.match(/(산\s*)?(\d{1,4})(?:-(\d{1,4}))?(?:\s*$|\s)/);
   const isMountain = Boolean(jibunMatch?.[1]);
   const bun = jibunMatch?.[2] ?? '1';
   const ji = jibunMatch?.[3] ?? '0';
