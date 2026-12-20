@@ -26,12 +26,20 @@ export interface StoredAuditReport {
   created_at: string;
 }
 
+export interface LockedTeaserHighlight {
+  ruleId: string;
+  title: string;
+  severity: Severity;
+  lawRef: string;
+}
+
 export interface LockedReportDTO {
   reportId: string;
   isUnlocked: false;
   overallGrade: Severity;
   counts: RuleCounts;
   lockedRuleHeadlines: string[];
+  teaserHighlight: LockedTeaserHighlight | null;
   meta: {
     address: string;
     unitName: string | null;
@@ -84,9 +92,9 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
 
   if (!report.is_unlocked) {
     const sorted = sortRuleResultsBySeverity(report.rule_results_json);
-    const lockedRuleHeadlines = sorted
-      .filter((r) => r.severity !== 'PASS')
-      .map((r) => `${r.ruleId}: [잠금됨]`);
+    const flagged = sorted.filter((r) => r.severity !== 'PASS');
+    const lockedRuleHeadlines = flagged.map((r) => `${r.ruleId}: [잠금됨]`);
+    const topRule = flagged[0] ?? sorted[0] ?? null;
 
     return {
       reportId: report.report_id,
@@ -97,6 +105,14 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
         lockedRuleHeadlines.length > 0
           ? lockedRuleHeadlines
           : ['R01~R14: [상세 확인 잠금됨]'],
+      teaserHighlight: topRule
+        ? {
+            ruleId: topRule.ruleId,
+            title: topRule.title,
+            severity: topRule.severity,
+            lawRef: topRule.lawRef,
+          }
+        : null,
       meta: {
         address: report.full_address,
         unitName: report.unit_name,

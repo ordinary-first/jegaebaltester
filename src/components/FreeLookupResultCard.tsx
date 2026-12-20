@@ -64,6 +64,12 @@ export default function FreeLookupResultCard({
   const effectiveUnit = unitName.trim() || data.building?.hoName || '';
   const inspectHref = `/inspect/new?address=${encodeURIComponent(data.parcel.fullAddress)}&unitName=${encodeURIComponent(effectiveUnit)}`;
 
+  // P1 치명 버그 수정: 건축물대장 표제부 미조회 상태 판별
+  const isLedgerUnavailable =
+    !data.building ||
+    data.building.source === 'UNAVAILABLE' ||
+    !data.building.approvalDate;
+
   async function handleShareSummary() {
     const cutoffText = data.zone?.rightsCutoffDate ?? '미고시(소급 주의)';
     const toheojeText = data.zone?.isToheoje
@@ -91,19 +97,19 @@ export default function FreeLookupResultCard({
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-      {/* 상단 구역 헤더 */}
-      <div className="border-b border-slate-200 bg-slate-900 px-5 py-4 text-white">
+    <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-md">
+      {/* 상단 다크 인스펙션 헤더 */}
+      <div className="border-b border-slate-800 bg-[#0B1220] px-5 py-4 text-[#F8FAFC]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-slate-300 shrink-0" />
-            <h2 className="text-base font-bold">
+            <MapPin className="h-4 w-4 text-sky-400 shrink-0" />
+            <h2 className="text-base font-extrabold">
               {data.zone ? data.zone.zoneName : `${data.parcel.fullAddress} (공식 구역 미지정)`}
             </h2>
           </div>
           <div className="flex items-center gap-2">
             {data.zone && (
-              <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-slate-100">
+              <span className="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-slate-100">
                 {LAW_LABELS[data.zone.projectLaw] ?? data.zone.projectLaw} ·{' '}
                 {STAGE_LABELS[data.zone.currentStage] ?? data.zone.currentStage}
               </span>
@@ -127,9 +133,10 @@ export default function FreeLookupResultCard({
             </button>
           </div>
         </div>
-        <p className="mt-1 text-xs text-slate-300 tabular-nums">
+        <p className="mt-1.5 text-xs text-slate-300 font-mono-num">
           조회 지번: {data.parcel.fullAddress}
-          {effectiveUnit ? ` ${effectiveUnit}` : ''} · 지목: {data.parcel.landCategory} · PNU{' '}
+          {effectiveUnit ? ` ${effectiveUnit}` : ''} · 지목: {data.parcel.landCategory}
+          {data.parcel.totalLandAreaM2 ? ` · 토지면적 ${data.parcel.totalLandAreaM2}㎡` : ''} · PNU{' '}
           {data.parcel.pnu}
         </p>
       </div>
@@ -137,8 +144,8 @@ export default function FreeLookupResultCard({
       {/* 경고 배너들 */}
       <div className="divide-y divide-slate-100">
         {data.isRoadParcelToheoje && (
-          <div className="bg-red-50 px-5 py-3 text-xs sm:text-sm text-red-700 flex items-start gap-2.5">
-            <ShieldAlert className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+          <div className="bg-red-50 px-5 py-3 text-xs sm:text-sm text-[#DC2626] flex items-start gap-2.5">
+            <ShieldAlert className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
             <p>
               <strong>사도(지목: 도로) 긴급 경보:</strong> 지목상 도로 필지는 서울시 전역 사도 토지거래허가제 및 도로 지분 쪼개기 현금청산 위험(R04 RED) 대상입니다.
             </p>
@@ -146,15 +153,15 @@ export default function FreeLookupResultCard({
         )}
 
         {data.isUnassignedZone && data.unassignedZoneNotice && (
-          <div className="bg-amber-50 px-5 py-3 text-xs sm:text-sm text-amber-800 flex items-start gap-2.5">
+          <div className="bg-amber-50 px-5 py-3 text-xs sm:text-sm text-amber-900 flex items-start gap-2.5">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <p>{data.unassignedZoneNotice}</p>
           </div>
         )}
 
         {data.requiresManualBuildingLedger && data.manualBuildingLedgerReason && (
-          <div className="bg-orange-50 px-5 py-3 text-xs text-orange-800 flex items-start gap-2">
-            <Building2 className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
+          <div className="bg-orange-50 px-5 py-3 text-xs text-orange-900 flex items-start gap-2">
+            <Building2 className="h-4 w-4 text-[#EA580C] shrink-0 mt-0.5" />
             <p>{data.manualBuildingLedgerReason}</p>
           </div>
         )}
@@ -163,11 +170,11 @@ export default function FreeLookupResultCard({
       {/* 3칸 핵심 스펙 그리드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-t border-slate-200">
         <div className="p-4 sm:p-5 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <Calendar className="h-3.5 w-3.5" />
             권리산정기준일
           </div>
-          <p className="text-lg font-bold text-slate-900 tabular-nums">
+          <p className="text-lg font-extrabold text-slate-900 font-mono-num">
             {data.zone?.rightsCutoffDate ?? '미지정(소급 주의)'}
           </p>
           <p className="text-xs text-slate-500">
@@ -178,70 +185,80 @@ export default function FreeLookupResultCard({
         </div>
 
         <div className="p-4 sm:p-5 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <ShieldAlert className="h-3.5 w-3.5" />
             토지거래허가구역
           </div>
           {data.zone?.isToheoje ? (
             <>
-              <p className="text-base font-bold text-red-700">
+              <p className="text-base font-extrabold text-[#DC2626]">
                 {data.zone.toheojeScope === 'ALL'
                   ? '실거주 2년 필수 (전면)'
                   : '도로(사도) 필지 한정'}
               </p>
-              <p className="text-xs text-slate-500 tabular-nums">
+              <p className="text-xs text-slate-500 font-mono-num">
                 {data.zone.toheojeUntil ? `~${data.zone.toheojeUntil} 지정` : '지정 기간 구청 확인'}
               </p>
             </>
           ) : (
             <>
-              <p className="text-base font-bold text-emerald-700">전면 토허제 미지정</p>
+              <p className="text-base font-extrabold text-[#059669]">전면 토허제 미지정</p>
               <p className="text-xs text-slate-500">단, 사도(도로) 필지는 별도 허가 필요</p>
             </>
           )}
         </div>
 
         <div className="p-4 sm:p-5 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <Building2 className="h-3.5 w-3.5" />
             건축HUB 자동 조회
           </div>
-          <p className="text-base font-bold text-slate-900 tabular-nums">
-            {data.building?.approvalDate
-              ? `${data.building.approvalDate} 준공`
-              : '사용승인일 확인 필요'}
-          </p>
-          <p className="text-xs text-slate-500 tabular-nums">
-            {data.building?.hasViolationFlag ? (
-              <span className="font-semibold text-amber-700">위반건축물 등재</span>
-            ) : (
-              '위반표기 없음'
-            )}
-            {' · '}
-            {data.building?.exclusiveAreaM2 ? `전용 ${data.building.exclusiveAreaM2}㎡` : '면적 확인 필요'}
-            {data.building?.isTopFloor ? ' · 최상층' : ''}
-          </p>
+          {isLedgerUnavailable ? (
+            <>
+              <p className="text-sm font-extrabold text-amber-800">
+                표제부 미확인
+              </p>
+              <p className="text-xs font-semibold text-amber-700">
+                등기부·건축물대장 교차 필요
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-base font-extrabold text-slate-900 font-mono-num">
+                {data.building?.approvalDate} 준공
+              </p>
+              <p className="text-xs text-slate-600 font-mono-num">
+                {data.building?.hasViolationFlag ? (
+                  <span className="font-bold text-[#DC2626]">위반건축물 등재</span>
+                ) : (
+                  <span className="text-[#059669] font-semibold">위반표기 없음</span>
+                )}
+                {' · '}
+                {data.building?.exclusiveAreaM2
+                  ? `전용 ${data.building.exclusiveAreaM2}㎡`
+                  : data.building?.mainPurposeName ?? '용도 확인'}
+                {data.building?.isTopFloor ? ' · 최상층' : ''}
+              </p>
+            </>
+          )}
         </div>
       </div>
 
-      {/* 전환 브릿지 & 정밀 검사 CTA (03_MASTER_COPYWRITING_KIT Step 1) */}
-      <div className="border-t border-slate-200 bg-slate-50 p-5 space-y-3">
-        <div className="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
-          <AlertTriangle className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
-          <p>
-            <strong>주의:</strong> 건축물대장만으로는{' '}
-            <strong>
-              소유권 변동일, 필지 분할, 다가구→다세대 전환, 신탁·압류, 말소되지 않은 임차권등기
-            </strong>
-            를 확인할 수 없습니다. 등기부등본 PDF 1장으로 14대 정밀 검사를 완료하세요.
+      {/* P1 강화된 전환 브릿지: 앰버/레드 경고 박스 + 고대비 시그널 에메랄드 풀와이드 CTA */}
+      <div className="border-t border-amber-200 bg-amber-50/80 p-5 space-y-3.5">
+        <div className="rounded-xl border border-red-200/80 bg-white p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-800">
+          <AlertTriangle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong className="text-[#DC2626]">1차 조회만으로 판단 금지:</strong> 건축물대장만으로는{' '}
+            <strong>소유권 변동·다가구 전환·말소 임차권등기·신탁</strong>을 알 수 없습니다. 등기부등본 PDF 1장을 올려 14대 정밀 X-ray를 완료하세요.
           </p>
         </div>
         <Link
           href={inspectHref}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-emerald-700 transition-colors shadow-sm"
         >
-          <span>등기부 PDF 1장 올리고 14대 물딱지 검사하기 (1분)</span>
-          <ArrowRight className="h-4 w-4" />
+          <span>등기부 PDF 1장으로 14대 정밀 X-ray 실행 (결과 요약 무료)</span>
+          <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       </div>
     </section>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  Check,
+  AlertCircle,
+  ArrowRight,
   Gift,
   KeyRound,
   Loader2,
@@ -17,12 +18,44 @@ interface PaywallGateCardProps {
   flaggedCount: number;
 }
 
+const SELECTABLE_PLANS: Array<{
+  planType: PlanType;
+  badge: string;
+  badgePrimary: boolean;
+  title: string;
+  anchorPrice: string;
+  priceText: string;
+  subText: string;
+}> = [
+  {
+    planType: 'PACK3_59K',
+    badge: '★ 추천 · 건당 19,667원',
+    badgePrimary: true,
+    title: '임장 후보 3건 패스 (60일)',
+    anchorPrice: '99,000원',
+    priceText: '59,000원',
+    subText: '60일 내 3개 매물 정밀 X-ray + 3건 나란히 비교표 (VAT 포함)',
+  },
+  {
+    planType: 'SINGLE_29K',
+    badge: '41% 오픈 특가',
+    badgePrimary: false,
+    title: '단건 정밀 X-ray 리포트',
+    anchorPrice: '49,000원',
+    priceText: '29,000원',
+    subText: '1개 물건 14대 정밀 판정 + 방어 특약 + 구청 대본 (VAT 포함)',
+  },
+];
+
 export default function PaywallGateCard({
   reportId,
   flaggedCount,
 }: PaywallGateCardProps) {
+  const [selectedPlan, setSelectedPlan] = useState<PlanType>('PACK3_59K');
   const [agreed, setAgreed] = useState(false);
-  const [loadingPlan, setLoadingPlan] = useState<PlanType | null>(null);
+  const [agreementWarning, setAgreementWarning] = useState(false);
+  const [shakeTick, setShakeTick] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -30,11 +63,29 @@ export default function PaywallGateCard({
   const [redeemCode, setRedeemCode] = useState('');
   const [redeemLoading, setRedeemLoading] = useState(false);
 
-  async function startCheckout(planType: PlanType) {
-    if (!agreed) return;
+  const checkboxRef = useRef<HTMLInputElement | null>(null);
+  const agreementBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const activePlan =
+    SELECTABLE_PLANS.find((p) => p.planType === selectedPlan) ?? SELECTABLE_PLANS[0]!;
+
+  function triggerAgreementShake() {
+    setAgreementWarning(true);
+    setShakeTick((n) => n + 1);
+    agreementBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    checkboxRef.current?.focus();
+  }
+
+  async function handleCheckoutClick() {
+    if (!agreed) {
+      triggerAgreementShake();
+      return;
+    }
+
     setErrorMsg(null);
     setNotice(null);
-    setLoadingPlan(planType);
+    setAgreementWarning(false);
+    setLoading(true);
 
     try {
       const res = await fetch('/api/checkout', {
@@ -42,7 +93,7 @@ export default function PaywallGateCard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           reportId,
-          planType,
+          planType: selectedPlan,
           agreedToDisclaimer: true,
         }),
       });
@@ -72,7 +123,7 @@ export default function PaywallGateCard({
     } catch {
       setErrorMsg('결제 요청 중 네트워크 오류가 발생했습니다.');
     } finally {
-      setLoadingPlan(null);
+      setLoading(false);
     }
   }
 
@@ -101,170 +152,220 @@ export default function PaywallGateCard({
   }
 
   return (
-    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-lg space-y-5">
-      <div className="space-y-2 text-center">
-        <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white">
-          <Lock className="h-5 w-5" />
-        </div>
-        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-          {flaggedCount > 0
-            ? `이미 발견된 위험·확인 신호 ${flaggedCount}건을 확인하지 않고 가계약금을 보내시겠습니까?`
-            : '14대 정밀 X-ray 리포트와 실전 계약 방어 키트를 지금 열어보세요'}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          이미 검출된 위험 신호의 정확한 법령 근거와, 계약서에서 내 보증금을 지킬 방어 특약·구청 30초 전화 대본을 지금 열어보세요.
-        </p>
-      </div>
-
-      {/* 포함 항목 체크리스트 */}
-      <ul className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs sm:text-sm text-slate-700">
-        {[
-          '14대 항목별 상세 판정 사유 및 국가법령정보센터 조항 원문 링크',
-          '1989·2003 부칙 vs 착공일·권리산정기준일 타임라인 충돌 X-ray',
-          '가계약서에 바로 복사해 넣는 맞춤형 계약 방어 특약 전문',
-          '관할 구청 주거정비과 30초 확인 전화 대본 & 매도인 확인서 양식',
-          '평당 공사비·비례율별 예상 추가분담금 인터랙티브 시뮬레이터',
-        ].map((item) => (
-          <li key={item} className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-
-      {/* 필수 면책·청약철회 동의 체크박스 */}
-      <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-700 leading-relaxed cursor-pointer hover:border-slate-400">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-900 shrink-0"
-        />
-        <span>
-          <strong>[필수]</strong> 본 리포트는 사용자가 입력한 정보와 공개된 법령·서울시 고시·공부 자료를 자동 대조하는 참고용 분석 소프트웨어이며, 변호사법상 법률 감정이나 조합원 입주권 배정에 대한 법적 보증이 아님을 이해하고 동의합니다. (전자상거래법 제17조 제2항 제5호에 따라 디지털 리포트 열람 즉시 청약철회가 제한됩니다. 단, 시스템 오파싱 시 100% 환불 보장)
-        </span>
-      </label>
-
-      {notice && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
-          {notice}
-        </div>
-      )}
-
-      {errorMsg && (
-        <p className="text-xs font-semibold text-red-600 text-center" role="alert">
-          {errorMsg}
-        </p>
-      )}
-
-      {/* v1.1 + 03_MASTER_COPYWRITING_KIT 가격 카드 2단 구성 */}
-      <div className="space-y-2.5">
-        <button
-          type="button"
-          disabled={!agreed || loadingPlan !== null}
-          onClick={() => void startCheckout('PACK3_59K')}
-          className="w-full rounded-xl bg-slate-900 px-5 py-3.5 text-white hover:bg-slate-800 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer text-left sm:text-center"
-        >
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {loadingPlan === 'PACK3_59K' && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span className="inline-flex rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
-              추천 · 건당 19,667원
-            </span>
-            <span className="text-sm sm:text-base font-extrabold tabular-nums">
-              임장 후보 3건 패스 (60일) ·{' '}
-              <span className="line-through text-slate-400 font-normal mr-1">99,000원</span>
-              59,000원
-            </span>
+    <>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg space-y-4">
+        {/* 상단 헤더 */}
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+            <Lock className="h-3.5 w-3.5 text-[#1D4ED8]" />
+            상세 14대 판정 · 방어 특약 · 구청 대본 잠금 해제
           </div>
-          <p className="mt-1 text-[11px] text-slate-300 text-center">
-            단건 2번 값에 +1,000원으로 3건 검사 + 3건 나란히 리스크·분담금 비교표 (VAT 포함)
-          </p>
-        </button>
+          <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+            {flaggedCount > 0
+              ? `발견된 위험·확인 신호 ${flaggedCount}건의 근거와 방어 특약을 지금 열어보세요`
+              : '14대 정밀 X-ray 리포트와 실전 계약 방어 키트를 지금 열어보세요'}
+          </h2>
+        </div>
 
-        <button
-          type="button"
-          disabled={!agreed || loadingPlan !== null}
-          onClick={() => void startCheckout('SINGLE_29K')}
-          className="w-full rounded-xl border border-slate-900 bg-white px-5 py-3.5 text-slate-900 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+        {/* 라디오 선택형 2단 가격 카드 (항상 100% 선명한 활성 상태) */}
+        <div className="space-y-2.5" role="radiogroup" aria-label="리포트 이용권 선택">
+          {SELECTABLE_PLANS.map((plan) => {
+            const isSelected = selectedPlan === plan.planType;
+            return (
+              <button
+                key={plan.planType}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => setSelectedPlan(plan.planType)}
+                className={`w-full text-left rounded-xl border-2 p-3.5 transition-all cursor-pointer ${
+                  isSelected
+                    ? 'border-[#1D4ED8] bg-blue-50/40 shadow-xs'
+                    : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span
+                      className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
+                        isSelected ? 'border-[#1D4ED8] bg-[#1D4ED8]' : 'border-slate-300 bg-white'
+                      }`}
+                    >
+                      {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                    </span>
+                    <div className="space-y-0.5">
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                          plan.badgePrimary
+                            ? 'bg-[#1D4ED8] text-white'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {plan.badge}
+                      </span>
+                      <p className="text-sm font-extrabold text-slate-900">{plan.title}</p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0 font-mono-num">
+                    <p className="text-[11px] text-slate-400 line-through">{plan.anchorPrice}</p>
+                    <p
+                      className={`text-base font-extrabold ${
+                        isSelected ? 'text-[#1D4ED8]' : 'text-slate-900'
+                      }`}
+                    >
+                      {plan.priceText}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-1.5 pl-6 text-[11px] text-slate-600 leading-snug">
+                  {plan.subText}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 필수 면책 동의 체크박스 (미체크 클릭 시 shake + 빨간 테두리 + 인라인 안내) */}
+        <div
+          key={shakeTick}
+          ref={agreementBoxRef}
+          className={`rounded-xl border p-3 transition-colors ${
+            agreementWarning
+              ? 'animate-shake border-[#DC2626] bg-red-50/70'
+              : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
+          }`}
         >
-          <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold tabular-nums">
-            {loadingPlan === 'SINGLE_29K' && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-              41% 오픈 특가
-            </span>
-            <span>
-              단건 정밀 X-ray 잠금 해제 ·{' '}
-              <span className="line-through text-slate-400 font-normal mr-1">49,000원</span>
-              29,000원
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] text-slate-500 text-center">
-            7일 내 차액 30,000원만 내고 3건 패스로 업그레이드 가능
-          </p>
-        </button>
-      </div>
-
-      {/* 3대 리스크 리버설 문구 (03_MASTER_COPYWRITING_KIT Step 4, 결제 버튼 바로 하단) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] leading-snug pt-1">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-emerald-900 space-y-1">
-          <p className="font-bold flex items-center gap-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
-            오파싱 100% 환불 보장
-          </p>
-          <p className="text-emerald-800">
-            등기부 날짜·취소선·면적이 실제 서류와 다르게 읽혔다면 24시간 내 전액 환불 + 무료 재검사
-          </p>
-        </div>
-        <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-2.5 text-orange-900 space-y-1">
-          <p className="font-bold flex items-center gap-1">
-            <Gift className="h-3.5 w-3.5 text-orange-700 shrink-0" />
-            물딱지(RED) 적발 보상
-          </p>
-          <p className="text-orange-800">
-            치명적 위험(RED)으로 계약 포기 시 다음 후보 매물 50% 할인 쿠폰 즉시 발급
-          </p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-800 space-y-1">
-          <p className="font-bold flex items-center gap-1">
-            <RefreshCw className="h-3.5 w-3.5 text-slate-700 shrink-0" />
-            부담 없는 차액 전환
-          </p>
-          <p className="text-slate-600">
-            먼저 29,000원으로 1건 써본 뒤 7일 내 차액 30,000원으로 2건 추가 가능
-          </p>
-        </div>
-      </div>
-
-      {/* 리딤 코드 입력 백업 해제 경로 */}
-      <div className="pt-2 border-t border-slate-100 text-center">
-        <button
-          type="button"
-          onClick={() => setRedeemOpen((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
-        >
-          <KeyRound className="h-3.5 w-3.5" />
-          이미 결제하셨나요? 리딤 코드 입력하기
-        </button>
-
-        {redeemOpen && (
-          <form onSubmit={handleRedeem} className="mt-3 flex gap-2">
+          <label className="flex items-start gap-2.5 text-[11px] text-slate-700 leading-relaxed cursor-pointer">
             <input
-              type="text"
-              value={redeemCode}
-              onChange={(e) => setRedeemCode(e.target.value)}
-              placeholder="발급받은 전용 리딤 코드 입력 (예: MTJ-A1B2C3D4)"
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs uppercase"
+              ref={checkboxRef}
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => {
+                setAgreed(e.target.checked);
+                if (e.target.checked) setAgreementWarning(false);
+              }}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#1D4ED8] shrink-0"
             />
-            <button
-              type="submit"
-              disabled={redeemLoading}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+            <span>
+              <strong>[필수]</strong> 본 리포트는 공개 법령·서울시 고시·공부 자료를 자동 대조하는 참고용 분석 소프트웨어이며, 변호사법상 법률 감정이나 입주권 배정 보증이 아님에 동의합니다. (디지털 리포트 열람 즉시 청약철회 제한 · 오파싱 시 100% 환불)
+            </span>
+          </label>
+          {agreementWarning && (
+            <p
+              role="alert"
+              className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-[#DC2626] pl-6"
             >
-              {redeemLoading ? '확인 중...' : '해제'}
-            </button>
-          </form>
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              결제 전 위 면책 항목에 동의해 주세요
+            </p>
+          )}
+        </div>
+
+        {notice && (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            {notice}
+          </div>
         )}
+
+        {errorMsg && (
+          <p className="text-xs font-semibold text-[#DC2626] text-center" role="alert">
+            {errorMsg}
+          </p>
+        )}
+
+        {/* 단일 초대형 고대비 CTA 버튼 — 절대 회색 disabled 처리하지 않음 */}
+        <button
+          type="button"
+          onClick={() => void handleCheckoutClick()}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-[#1E40AF] active:scale-[0.99] transition-all cursor-pointer shadow-md font-mono-num"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              안전 결제 페이지로 이동 중...
+            </>
+          ) : (
+            <>
+              <span>{activePlan.priceText}으로 지금 리포트 + 방어 특약 열기</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
+            </>
+          )}
+        </button>
+
+        {/* 리스크 리버설 3종 — 차분한 중립 톤 3행 컴팩트 리스트 (CTA보다 시선 빼앗지 않음) */}
+        <ul className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 space-y-2 text-[11px] text-slate-700">
+          <li className="flex items-center gap-2">
+            <ShieldCheck className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+            <span>
+              <strong className="text-slate-900">오파싱 24시간 내 100% 환불</strong> — 날짜·취소선·면적 오인식 시 전액 환불
+            </span>
+          </li>
+          <li className="flex items-center gap-2">
+            <Gift className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+            <span>
+              <strong className="text-slate-900">RED 적발 시 다음 매물 50% 할인</strong> — 위험 적발 시 보상 쿠폰 자동 발급
+            </span>
+          </li>
+          <li className="flex items-center gap-2">
+            <RefreshCw className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+            <span>
+              <strong className="text-slate-900">7일 내 3만 원 차액 업그레이드</strong> — 단건 이용 후 2건 추가 전환 가능
+            </span>
+          </li>
+        </ul>
+
+        {/* 리딤 코드 입력 백업 해제 경로 */}
+        <div className="pt-2 border-t border-slate-100 text-center">
+          <button
+            type="button"
+            onClick={() => setRedeemOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            이미 결제하셨나요? 리딤 코드 입력하기
+          </button>
+
+          {redeemOpen && (
+            <form onSubmit={handleRedeem} className="mt-3 flex gap-2">
+              <input
+                type="text"
+                value={redeemCode}
+                onChange={(e) => setRedeemCode(e.target.value)}
+                placeholder="발급받은 전용 리딤 코드 입력 (예: MTJ-A1B2C3D4)"
+                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs uppercase"
+              />
+              <button
+                type="submit"
+                disabled={redeemLoading}
+                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              >
+                {redeemLoading ? '확인 중...' : '해제'}
+              </button>
+            </form>
+          )}
+        </div>
       </div>
-    </div>
+
+      {/* 모바일(390px) 하단 고정 Sticky 결제 바 */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.1)] no-print">
+        <button
+          type="button"
+          onClick={() => void handleCheckoutClick()}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#1E40AF] transition-colors cursor-pointer shadow-sm font-mono-num"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              결제 페이지 이동 중...
+            </>
+          ) : (
+            <>
+              <span>{activePlan.priceText} 리포트 + 방어 특약 열기</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
+            </>
+          )}
+        </button>
+      </div>
+    </>
   );
 }

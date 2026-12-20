@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
+import FooterLegalLinks from '@/components/FooterLegalLinks';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -36,24 +37,24 @@ export default function RootLayout({
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+      <body className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900">
+        <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
             <div className="flex items-center gap-2.5">
               <Link
                 href="/"
-                className="flex items-center gap-2 font-bold tracking-tight text-slate-900"
+                className="flex items-center gap-2 font-extrabold tracking-tight text-slate-900 shrink-0"
               >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 text-white">
-                  <ShieldCheck className="h-4 w-4" />
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#0B1220] text-white">
+                  <ShieldCheck className="h-4 w-4 text-sky-400" />
                 </span>
-                <span className="text-base">물딱지검사기</span>
+                <span className="text-[15px] sm:text-base">물딱지검사기</span>
               </Link>
-              <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+              <span className="hidden md:inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
                 서울 25개구 계약 직전 X-ray
               </span>
             </div>
-            <nav className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-medium text-slate-600">
+            <nav className="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-semibold text-slate-600">
               <Link href="/" className="hover:text-slate-900 transition-colors">
                 무료 조회
               </Link>
@@ -73,8 +74,8 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
 
         <footer className="mt-16 border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-4xl px-4 py-8 text-xs leading-relaxed text-slate-500 space-y-2">
-            <p className="font-semibold text-slate-700">
+          <div className="mx-auto max-w-6xl px-4 py-8 text-xs leading-relaxed text-slate-500 space-y-2">
+            <p className="font-bold text-slate-800">
               물딱지검사기 서울정비사업 리서치팀 — 서울특별시 25개 자치구 정비사업 공부 대조 소프트웨어
             </p>
             <p>
@@ -83,6 +84,7 @@ export default function RootLayout({
             <p className="text-slate-400">
               Zero-PII 원칙: 업로드된 등기부등본 PDF의 소유자 성명·주민번호는 브라우저에서 즉시 검정 박스로 로컬 마스킹되며 원본 파일은 서버에 단 1초도 저장되지 않습니다.
             </p>
+            <FooterLegalLinks />
           </div>
         </footer>
       </body>

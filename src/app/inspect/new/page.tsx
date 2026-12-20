@@ -155,7 +155,7 @@ function InspectNewContent() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+    <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:py-8 space-y-6">
       {/* 상단 대상 물건 요약 바 */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-start gap-2.5">
@@ -237,12 +237,12 @@ function InspectNewContent() {
       )}
 
       {/* Step 3: 정밀 검사 실행 CTA */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
         <button
           type="button"
           disabled={submitting}
           onClick={() => void submitInspection()}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-4 text-sm sm:text-base font-bold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
         >
           {submitting ? (
             <>
@@ -252,13 +252,35 @@ function InspectNewContent() {
           ) : (
             <>
               <ShieldCheck className="h-5 w-5" />
-              14대 물딱지 정밀 검사 실행하기
+              14대 정밀 X-ray 실행하기 (요약 무료)
             </>
           )}
         </button>
         <p className="text-center text-xs text-slate-500">
           검사 실행 및 종합 위험 등급·적발 건수 요약 확인까지는 무료입니다.
         </p>
+      </div>
+
+      {/* 모바일(390px) 하단 고정 Sticky Bottom CTA 바 */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={() => void submitInspection()}
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              14대 X-ray 분석 중...
+            </>
+          ) : (
+            <>
+              <ShieldCheck className="h-4 w-4" />
+              14대 정밀 X-ray 실행하기 (요약 무료)
+            </>
+          )}
+        </button>
       </div>
 
       {/* 3단계 진행 오버레이 */}

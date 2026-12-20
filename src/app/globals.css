@@ -2,21 +2,67 @@
 
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --color-xray-bg: #0B1220;
+  --color-xray-surface: #111B2E;
+  --color-cta-blue: #1D4ED8;
+  --color-cta-blue-hover: #1E40AF;
+  --color-signal-emerald: #059669;
+  --color-signal-red: #DC2626;
+  --color-signal-orange: #EA580C;
 }
 
 :root {
   color-scheme: light;
+  --bg-canvas: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-xray: #0B1220;
+  --text-xray: #F8FAFC;
+  --cta-primary: #1D4ED8;
+  --cta-primary-hover: #1E40AF;
+  --signal-emerald: #059669;
+  --signal-red: #DC2626;
+  --signal-orange: #EA580C;
 }
 
+html,
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #F4F6F9;
+  color: #0F172A;
   font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
-.tabular-nums {
+.tabular-nums,
+.font-mono-num {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+@keyframes shakeX {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-6px);
+  }
+  36% {
+    transform: translateX(6px);
+  }
+  54% {
+    transform: translateX(-4px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+  88% {
+    transform: translateX(-2px);
+  }
+}
+
+.animate-shake {
+  animation: shakeX 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 @media print {
@@ -26,7 +72,7 @@ body {
     display: none !important;
   }
   body {
-    background-color: #ffffff !important;
+    background-color: #FFFFFF !important;
   }
   .print-break-inside-avoid {
     break-inside: avoid;

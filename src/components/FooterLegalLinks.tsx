@@ -1,0 +1,125 @@
+'use client';
+
+import { useState } from 'react';
+import { X } from 'lucide-react';
+
+type LegalModalType = 'terms' | 'privacy' | 'business' | 'contact' | null;
+
+const MODAL_CONTENT: Record<
+  Exclude<LegalModalType, null>,
+  { title: string; items: string[] }
+> = {
+  terms: {
+    title: '이용약관 및 서비스 고지',
+    items: [
+      '1. 서비스 성격: 《물딱지검사기》는 사용자가 입력한 서울 지번·공부 자료와 공개된 국가법령·서울시보 고시를 자동 대조해 위험 신호를 표시하는 참고용 분석 소프트웨어(SaaS)입니다.',
+      '2. 법적 한계: 본 리포트는 변호사법상 법률 감정이나 조합원 입주권 배정에 대한 법적 보증이 아니며, 최종 분양자격은 반드시 관할 구청 주거정비과 및 조합 정관을 통해 확인하셔야 합니다.',
+      '3. 청약철회 및 환불: 전자상거래법 제17조 제2항 제5호에 따라 디지털 리포트 열람 개시 후 단순 변심 환불은 제한됩니다. 단, 등기부 날짜·취소선·면적 오파싱 발생 시 24시간 내 100% 전액 환불 및 재검사를 보장합니다.',
+    ],
+  },
+  privacy: {
+    title: '개인정보처리방침 (Zero-PII 원칙)',
+    items: [
+      '1. 등기부등본 원본 비저장: 사용자가 업로드하는 등기부등본 PDF의 소유자 성명 및 주민등록번호는 브라우저(클라이언트) 메모리 내 Canvas에서 즉시 검정 박스로 마스킹되며, 원본 PDF 파일은 서버에 저장되지 않습니다.',
+      '2. 수집 정보 최소화: 무료 1차 조회는 로그인 없이 이용 가능하며, 결제 및 CS 처리를 위해 결제 대행사(래피드)를 통해 최소한의 연락처·이메일 및 리포트 ID만 처리합니다.',
+      '3. 비식별 분석 데이터: 리포트 조회 링크 유지와 3건 비교표 제공을 위해 비식별 처리된 지번·판정 결과만 암호화 DB에 보관합니다.',
+    ],
+  },
+  business: {
+    title: '사업자 및 운영 정보',
+    items: [
+      '서비스명: 물딱지검사기 (서울정비사업 리서치팀)',
+      '서비스 범위: 대한민국 서울특별시 25개 자치구 정비사업 전용',
+      '운영 형태: 매물 알선·중개 수수료·분양 광고를 일절 받지 않는 독립 공부 대조 소프트웨어',
+      '결제 처리: 래피드(Latpeed) 원화 결제 연동 (VAT 포함가 표시)',
+      '문의 이메일: ordinaryindividuality@gmail.com',
+    ],
+  },
+  contact: {
+    title: '고객 문의 · 오파싱 100% 환불 접수',
+    items: [
+      '이메일 문의: ordinaryindividuality@gmail.com',
+      '오파싱 환불·재검사 신청 시 검사하신 리포트 ID(예: #59fd96d7)와 오인식된 항목을 함께 보내주시면 영업일 기준 24시간 내 처리해 드립니다.',
+      '결제 후 잠금 해제 또는 3건 패스 리딤 코드 발급 문의도 동일 이메일로 접수하시면 빠르게 도와드립니다.',
+    ],
+  },
+};
+
+export default function FooterLegalLinks() {
+  const [openModal, setOpenModal] = useState<LegalModalType>(null);
+
+  return (
+    <>
+      <div className="pt-3 mt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-slate-600">
+        <button
+          type="button"
+          onClick={() => setOpenModal('terms')}
+          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer"
+        >
+          이용약관
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpenModal('privacy')}
+          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer font-semibold text-slate-800"
+        >
+          개인정보처리방침
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpenModal('business')}
+          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer"
+        >
+          사업자 정보
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpenModal('contact')}
+          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer"
+        >
+          고객 문의 (이메일 · 오파싱 환불)
+        </button>
+      </div>
+
+      {openModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+          onClick={() => setOpenModal(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">
+                {MODAL_CONTENT[openModal].title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOpenModal(null)}
+                aria-label="닫기"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <ul className="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+              {MODAL_CONTENT[openModal].items.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setOpenModal(null)}
+                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+              >
+                확인
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
