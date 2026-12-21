@@ -296,7 +296,7 @@ export default function PaywallGateCard({
               className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] accent-[#0F172A] shrink-0"
             />
             <span>
-              <strong>[필수]</strong> 본 리포트는 공개 법령·서울시 고시·공부 자료를 자동 대조하는 참고용 분석 소프트웨어이며, 변호사법상 법률 감정이나 입주권 배정 보증이 아님에 동의합니다. (디지털 리포트 열람 즉시 청약철회 제한 · 오파싱 시 100% 환불)
+              <strong>[필수]</strong> 본 리포트는 공개 법령·서울시 고시·공부 자료를 자동 대조하는 참고용 분석 소프트웨어이며, 변호사법상 법률 감정이나 입주권 배정 보증이 아님에 동의합니다. (리포트 열람 전 7일 내 환불 가능 · 열람 후 단순 변심 제한 · 인식·대조 오류 시 100% 환불)
             </span>
           </label>
           {agreementWarning && (
@@ -346,7 +346,7 @@ export default function PaywallGateCard({
           <li className="flex items-center gap-2">
             <ShieldCheck className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
             <span>
-              <strong className="text-[#111827]">오파싱 24시간 내 100% 환불:</strong> 날짜·취소선·면적 오인식 시 전액 환불
+              <strong className="text-[#111827]">인식·대조 오류 24시간 내 100% 환불:</strong> 날짜·취소선·면적·기준일 오류 시 무료 재검사 또는 전액 환불
             </span>
           </li>
           <li className="flex items-center gap-2">

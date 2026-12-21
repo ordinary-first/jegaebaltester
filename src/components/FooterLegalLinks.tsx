@@ -64,7 +64,7 @@ const MODAL_CONTENT: Record<
     items: [
       '1. 서비스 성격: 《물딱지검사기》는 사용자가 입력한 서울 지번·공부 자료와 공개된 국가법령·서울시보 고시를 자동 대조해 위험 신호를 표시하는 참고용 분석 소프트웨어(SaaS)입니다.',
       '2. 법적 한계: 본 리포트는 변호사법상 법률 감정이나 조합원 입주권 배정에 대한 법적 보증이 아니며, 최종 분양자격은 반드시 관할 구청 주거정비과 및 조합 정관을 통해 확인하셔야 합니다.',
-      '3. 청약철회 및 환불: 전자상거래법 제17조 제2항 제5호에 따라 디지털 리포트 열람 개시 후 단순 변심 환불은 제한됩니다. 단, 등기부 날짜·취소선·면적 오파싱 발생 시 24시간 내 100% 전액 환불 및 재검사를 보장합니다.',
+      '3. 청약철회 및 환불: 리포트 열람 전에는 결제일로부터 7일 이내 전액 환불이 가능합니다. 열람 후에는 디지털 콘텐츠 특성상 단순 변심 환불이 제한되며, 등기부 날짜·취소선·면적·기준일 등 인식·대조 오류가 확인된 경우 24시간 이내 무료 재검사 또는 100% 전액 환불해 드립니다.',
     ],
   },
   privacy: {
@@ -76,11 +76,11 @@ const MODAL_CONTENT: Record<
     ],
   },
   contact: {
-    title: '고객 문의 · 오파싱 100% 환불 접수',
+    title: '고객 문의 · 오류 환불 및 재검사 접수',
     items: [
       `이메일 문의: ${SUPPORT_EMAIL}`,
-      '오파싱 환불·재검사 신청 시 검사하신 리포트 ID(예: #59fd96d7)와 오인식된 항목을 함께 보내주시면 영업일 기준 24시간 내 처리해 드립니다.',
-      '결제 후 잠금 해제 또는 3건 패스 리딤 코드 발급 문의도 동일 이메일로 접수하시면 빠르게 도와드립니다.',
+      '환불 기준: 리포트 열람 전에는 결제일로부터 7일 이내 전액 환불이 가능합니다. 열람 후에는 디지털 콘텐츠 특성상 단순 변심 환불이 제한되며, 등기부 날짜·취소선·면적·기준일 등 인식·대조 오류가 확인된 경우 24시간 이내 무료 재검사 또는 100% 전액 환불해 드립니다.',
+      '인식·대조 오류 환불 및 재검사 신청 시 리포트 번호(예: #59fd96d7)와 오류가 발생한 항목을 함께 보내주시면 영업일 기준 24시간 내 처리해 드립니다.',
     ],
   },
 };
@@ -93,7 +93,7 @@ export default function FooterLegalLinks() {
       {/* 실존 운영자 문의·환불 창구 직접 표기 */}
       <div className="pt-2.5 mt-2.5 border-t border-[#E2E8F0] space-y-2 text-[11.5px] text-[#475569]">
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <strong className="font-bold text-[#111827]">문의 · 7일 환불 창구</strong>
+          <strong className="font-bold text-[#111827]">문의 · 오류 환불 창구</strong>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
             className="font-semibold text-[#111827] underline underline-offset-4 hover:text-[#475569] font-mono-num"
@@ -132,7 +132,7 @@ export default function FooterLegalLinks() {
             onClick={() => setOpenModal('contact')}
             className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
           >
-            고객 문의 · 7일 환불 접수
+            고객 문의 · 오류 환불 접수
           </button>
         </div>
       </div>

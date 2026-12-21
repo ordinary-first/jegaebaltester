@@ -22,6 +22,42 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 24번(원본 23번) 정식 런칭 전 최종 핫픽스 6건 완료
+
+#### 1) 변경사항
+- **문서 보관 (`docs/24_FINAL_HOTFIX_SPEC.md`)**: 정식 런칭 전 최종 핫픽스 명세서 GitHub 동기화.
+- **[P0] 환불 정책 4곳 단일화 및 `오파싱` 전수 제거**:
+  - `src/app/page.tsx`, `src/components/FooterLegalLinks.tsx`, `src/components/home/LandingInteractiveSections.tsx`, `src/components/PaywallGateCard.tsx`, `src/app/inspect/new/page.tsx`:
+  - 랜딩 섹션 05 요금제 하단 안내(`결제 후 열람 전 7일 이내 환불 가능 · 기준일 및 공부 인식·대조 오류 시 무료 재검사 또는 100% 환불`), 푸터 버튼명(`고객 문의 · 오류 환불 접수`), `이용약관` 3항 및 `고객 문의` 모달 제목·본문을 디지털 콘텐츠 기본 환불 기준으로 100% 단일화.
+  - 사용자 노출 텍스트 전체에서 `오파싱` → `인식 오류` / `인식·대조 오류`로 전수 치환 (노출 0건).
+- **[P0] 히어로 샘플 체험 칩과 실제 무료 조회 결과 일치 (`src/components/AddressSearchForm.tsx`)**:
+  - 첫 번째 칩을 DB 정식 등록·검증 완료 구역인 `사당17구역 소급 사례` (`서울특별시 동작구 사당동 1044-1 101호`, 기준일 `2022-01-28`, 준공 `2024-02-07`)로 교체해 클릭 시 공식 구역·기준일이 정확히 매칭되도록 수정.
+- **[P1] `/zones/[slug]` 전 12개 구역 상세 내부 코드 및 한국어 조사 오타 일괄 수정 (`src/lib/seo/zones.ts`)**:
+  - `buildZoneFaqs` 답변의 `현금청산 위험(R01·R04)` → `현금청산 위험`으로 수정해 전 구역 상세 페이지 내부 룰 코드 노출 0건.
+  - 받침 판별 헬퍼 `withKoreanParticle(word, '은/는' | '이/가')` 추가해 `천호동 모아타운 관리지역 일대은` → `천호동 모아타운 관리지역 일대는` 등 전 구역명 조사를 정확히 자동 보정.
+- **[P1] `/sample-report` 최종 3건 마감 (`src/lib/reports/sampleReportData.ts`, `src/lib/reports/reportModel.ts`, `src/components/report/PrecisionXrayReport.tsx`)**:
+  - 2단 첫 카드 근거 대조표 최상단에 `건축허가일` 행(`2022.02.04` | `2022.01.28 이전 허가` | `+7일 초과`) 추가해 4시점 4행 완성.
+  - 4단 중개사 카톡 `표준` 탭의 `"상도15구역 구역은"` → `"상도15구역은"` 교정.
+  - 5단 PDF 저장 버튼 바로 아래(법적 고지 직전)에 샘플 완독 전환 CTA 바(`이 샘플과 똑같은 리포트를 내 매물로 받아보세요` + `[내 매물 1분 만에 검사하기 (29,000원)]` → `/inspect/new`) 배치.
+- **[P2] 서브 페이지 미세 표기·레이아웃 정리 (`src/components/BlindSpotQuestions.tsx`, `src/app/compare/page.tsx`)**:
+  - `/inspect/new` 사각지대 섹션 `Step 2` → `2단계 · 3대 사각지대 확인`으로 상단(`1단계`)과 통일.
+  - `/compare` 열 헤더에서 `비교 우위` 배지를 주소 위 별도 줄로 분리하고 주소 `truncate` 제거해 `401호 · 서울특별시 영등포구 신길동 113-5` 말줄임 해소.
+
+#### 2) 진행사항
+- **완료**:
+  - 전수 스캔 검증: UI 노출 텍스트 `오파싱` 0건, `불만족 시 전액 환불` 0건, `Step 2` 0건, `/zones/[slug]` `R01~R17` 및 `일대은` 0건
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 47/47 PASS / Next.js 36/36 빌드 통과**
+  - 라이브 배포 후 `사당동 1044-1` `/api/lookup` 매칭, `/zones/gangdong-cheonho-moatown`, `/sample-report`, `/compare`, `/inspect/new` HTTP 200 및 문구 검증 완료
+
+#### 3) 결정 사유 (Why)
+- `withKoreanParticle`이 괄호 `)`로 끝나는 구역명(`사당17구역 (사당동 63-1 일대)` 등)에서도 마지막 한글 음절의 종성을 정확히 판별하도록 구현해 향후 신규 구역이 추가되어도 조사 오타가 재발하지 않도록 원천 방지했다.
+- 환불 정책은 전자상거래법 제17조 제2항 제5호(디지털 콘텐츠 열람 개시 시 청약철회 제한)와 실질적 인식·대조 오류 24시간 전액 환불·무료 재검사 원칙이 랜딩·푸터·약관·문의 모달·페이월 5곳에서 100% 일치하도록 단일화했다.
+
+#### 4) 주의사항 (Gotchas)
+- `src/lib/seo/zones.ts`의 `ZoneRiskPattern.ruleCode` 필드는 내부 분류 키로 `src/lib/seo/zones.test.ts`가 검증하므로 유지하되, 사용자 화면(`zones/[slug]/page.tsx`, `buildZoneFaqs`)에는 절대 노출하지 말 것.
+
+---
+
 ### [2026-12-21 | REMOTE] 23번(원본 22번) UI 경량화 · 신뢰 아키텍처 7종 통합 마스터 패치 완료
 
 #### 1) 변경사항

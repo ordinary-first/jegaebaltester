@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
+  ArrowRight,
   Check,
   ChevronDown,
   Copy,
@@ -791,6 +793,21 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
             <Printer className="h-4 w-4 shrink-0" />
             A4 종합 진단서 + 도정법 제122조 매도인 확인서 PDF 저장
           </button>
+
+          {data.isSample && (
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className="text-sm font-bold text-[#111827]">
+                이 샘플과 똑같은 리포트를 내 매물로 받아보세요
+              </p>
+              <Link
+                href="/inspect/new"
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+              >
+                <span>내 매물 1분 만에 검사하기 (29,000원)</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </Link>
+            </div>
+          )}
 
           <p className="border-t border-[#F1F5F9] pt-4 text-xs leading-relaxed text-[#64748B]">
             본 리포트는 공개 법령·서울시보 고시 및 제출된 공부를 규칙 기반으로 대조한 참고 자료이며, 변호사법상 법률 감정이나 입주권 취득의 법적 확정을 보장하지 않습니다. 최종 계약 및 권리 판단은 관할 구청과 법률 전문가 확인을 거쳐 진행하시기 바랍니다.

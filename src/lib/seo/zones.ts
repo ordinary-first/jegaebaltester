@@ -399,6 +399,19 @@ export function buildZoneTopRisks(zone: VerifiedZone): ZoneRiskPattern[] {
   ];
 }
 
+/**
+ * 한국어 받침 유무에 따라 자연스러운 조사(은/는, 이/가)를 붙여 반환한다.
+ * 구역명이 괄호로 끝나는 경우 괄호 안의 마지막 한글 음절을 기준으로 판단한다.
+ */
+export function withKoreanParticle(word: string, particlePair: '은/는' | '이/가'): string {
+  const [withBatchim, withoutBatchim] = particlePair === '은/는' ? ['은', '는'] : ['이', '가'];
+  const chars = Array.from(word.trim());
+  const lastHangul = [...chars].reverse().find((ch) => /[가-힣]/.test(ch));
+  if (!lastHangul) return `${word}${withBatchim}`;
+  const hasBatchim = (lastHangul.charCodeAt(0) - 0xac00) % 28 !== 0;
+  return `${word}${hasBatchim ? withBatchim : withoutBatchim}`;
+}
+
 export function buildZoneFaqs(zone: VerifiedZone): ZoneFaqItem[] {
   const cutoffText = formatCutoffDate(zone.rights_cutoff_date);
   const toheojeText = formatToheojeLabel(zone.is_toheoje, zone.toheoje_scope, zone.toheoje_until);
@@ -406,10 +419,10 @@ export function buildZoneFaqs(zone: VerifiedZone): ZoneFaqItem[] {
   return [
     {
       question: `${zone.zone_name}의 권리산정기준일은 언제인가요?`,
-      answer: `${zone.zone_name}의 검수된 권리산정기준일은 ${cutoffText}입니다. 근거 유형은 '${formatCutoffBasisLabel(zone.cutoff_basis_type)}'이며${zone.source_notice_no ? ` (${zone.source_notice_no})` : ''}, 착공일·필지분할일·전환일이 기준일 이후라면 현금청산 위험(R01·R04)을 정밀 확인해야 합니다.`,
+      answer: `${zone.zone_name}의 검수된 권리산정기준일은 ${cutoffText}입니다. 근거 유형은 '${formatCutoffBasisLabel(zone.cutoff_basis_type)}'이며${zone.source_notice_no ? ` (${zone.source_notice_no})` : ''}, 착공일·필지분할일·전환일이 기준일 이후라면 현금청산 위험을 정밀 확인해야 합니다.`,
     },
     {
-      question: `${zone.zone_name}은 토지거래허가구역(토허제)이 적용되나요?`,
+      question: `${withKoreanParticle(zone.zone_name, '은/는')} 토지거래허가구역(토허제)이 적용되나요?`,
       answer: `${toheojeText} 상태입니다. 토지거래허가구역 내 주거용 빌라는 계약 전 관할 ${zone.gu_name}청의 토지거래허가 및 2년 실거주 요건 적용 여부를 반드시 확인한 뒤 가계약금을 송금해야 합니다.`,
     },
     {

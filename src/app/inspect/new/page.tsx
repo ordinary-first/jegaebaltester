@@ -325,7 +325,7 @@ function InspectNewContent() {
         )}
       </div>
 
-      {/* Step 1: 로컬 PII 마스킹 업로더 */}
+      {/* 1단계: 로컬 PII 마스킹 업로더 */}
       <LocalPdfMaskUploader
         onMaskedReady={setMaskedPdf}
         useSampleDemo={useSampleDemo}
@@ -338,7 +338,7 @@ function InspectNewContent() {
         submitting={submitting}
       />
 
-      {/* Step 2: 사각지대 3~5문항 */}
+      {/* 2단계: 사각지대 3~5문항 */}
       <BlindSpotQuestions
         value={answers}
         onChange={setAnswers}
@@ -356,7 +356,7 @@ function InspectNewContent() {
         </div>
       )}
 
-      {/* Step 3: 정밀 검사 실행 CTA */}
+      {/* 3단계: 정밀 검사 실행 CTA */}
       <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
         <button
           type="button"
@@ -462,7 +462,7 @@ function InspectNewContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
             <h3 className="text-base font-bold text-slate-900">
-              등기부 추출 수치 1초 확인 (오파싱 방지)
+              등기부 추출 수치 1초 확인 (인식 오류 방지)
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               등기부등본 원문 스캔 상태에 따라 아래 수치를 확인해 주세요. 수정 후 확정하시면 17대 룰셋 판정에 정확히 반영됩니다.

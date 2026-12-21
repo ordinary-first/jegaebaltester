@@ -6,9 +6,9 @@ import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResult
 
 const SAMPLE_PRESETS = [
   {
-    label: '상도15구역 소급 사례',
-    address: '서울특별시 동작구 상도동 279',
-    unitName: '201호',
+    label: '사당17구역 소급 사례',
+    address: '서울특별시 동작구 사당동 1044-1',
+    unitName: '101호',
   },
   {
     label: '신길동 근생빌라 사례',

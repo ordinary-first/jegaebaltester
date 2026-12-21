@@ -51,6 +51,13 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
       },
       comparisonRows: [
         {
+          label: '건축허가일',
+          propertyValue: '2022.02.04',
+          legalStandard: '2022.01.28 이전 허가',
+          verdict: '+7일 초과',
+          status: 'DANGER',
+        },
+        {
           label: '신축 착공일',
           propertyValue: '2022.02.18',
           legalStandard: '2022.01.28 이전 착공',

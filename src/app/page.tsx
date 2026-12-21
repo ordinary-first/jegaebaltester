@@ -588,18 +588,18 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* [신뢰 장치 5] 리스크 역전 · 7일 100% 환불 보장 박스 */}
+          {/* 환불 정책 안내 박스 (약관·문의 모달과 100% 단일화) */}
           <div className="rounded-[14px] border border-[#CBD5E1] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm sm:text-[15px] font-bold text-[#111827]">
-                결제 리스크는 저희가 100% 떠안겠습니다
+                결제 후 열람 전 7일 이내 환불 가능 · 기준일 및 공부 인식·대조 오류 시 무료 재검사 또는 100% 환불
               </p>
               <span className="text-xs font-semibold text-[#64748B] font-mono-num">
-                7일 100% 환불 보장 · 7일 차액 업그레이드 · 위험 적발 시 다음 후보 50% 할인
+                7일 차액 업그레이드 · 위험 적발 시 다음 후보 50% 할인
               </span>
             </div>
             <p className="text-[13px] text-[#334155] leading-[1.6]">
-              리포트에 기재된 구역 권리산정기준일이나 공부 대조 결과에 사실 오류가 있거나, 포털 무료 검색만으로도 충분히 알 수 있는 내용이었다고 느끼셨다면 결제일로부터 7일 이내에 문의 창구로 말씀해 주세요. 까다로운 절차 없이 결제 금액을 전액 환불해 드립니다.
+              리포트 열람 전에는 결제일로부터 7일 이내 전액 환불이 가능합니다. 열람 후에는 디지털 콘텐츠 특성상 단순 변심 환불이 제한되며, 등기부 날짜·취소선·면적·기준일 등 인식·대조 오류가 확인된 경우 24시간 이내 무료 재검사 또는 100% 전액 환불해 드립니다.
             </p>
           </div>
         </div>

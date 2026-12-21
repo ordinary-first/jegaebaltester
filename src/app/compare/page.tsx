@@ -443,18 +443,18 @@ export default function ComparePage() {
                             isSafest ? 'bg-[#F8FAFC]' : 'bg-white'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="font-bold text-[#111827] leading-snug truncate">
-                              {c.unitName ? `${c.unitName} · ` : ''}
-                              {c.address}
-                            </p>
-                            {isSafest && (
-                              <span className="shrink-0 rounded-full bg-[#0F172A] px-2 py-0.5 text-[10px] font-bold text-white">
+                          {isSafest && (
+                            <div className="mb-1">
+                              <span className="inline-flex rounded-full bg-[#0F172A] px-2 py-0.5 text-[10px] font-bold text-white">
                                 비교 우위
                               </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 text-[11px] font-medium text-[#64748B] truncate">
+                            </div>
+                          )}
+                          <p className="font-bold text-[#111827] leading-snug break-keep">
+                            {c.unitName ? `${c.unitName} · ` : ''}
+                            {c.address}
+                          </p>
+                          <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
                             {c.zoneName}
                           </p>
                           {/* 열 헤더 1줄 위험·주의 요약 바 (영문 제거 · 6px 상태 점) */}

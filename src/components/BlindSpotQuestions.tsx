@@ -28,12 +28,12 @@ export default function BlindSpotQuestions({
   showPriorOwnerApplicationQ5,
 }: BlindSpotQuestionsProps) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
-      <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-          Step 2
-        </span>
-        <h2 className="text-base font-bold text-slate-900">
+    <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-5">
+      <div className="space-y-1">
+        <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+          2단계 · 3대 사각지대 확인
+        </p>
+        <h2 className="text-base font-bold text-[#111827]">
           등기부에 안 나오는 &lsquo;집주인의 숨은 집&rsquo; 등 3대 사각지대 확인
         </h2>
         <p className="mt-1 text-xs text-slate-500">
