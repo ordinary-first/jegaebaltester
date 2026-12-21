@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CalendarClock, FileCheck2, FileText, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, CalendarClock, FileCheck2, FileText, ShieldAlert } from 'lucide-react';
 import XrayTimelinePreview from './XrayTimelinePreview';
 import RegistryStrikethroughMock from './RegistryStrikethroughMock';
 
@@ -11,7 +11,15 @@ export default function XrayReportMockCard() {
   const [tab, setTab] = useState<MockTab>('timeline');
 
   return (
-    <div className="rounded-2xl border border-slate-700/60 bg-[#0B1220] p-4 sm:p-5 text-[#F8FAFC] shadow-xl space-y-4">
+    <div className="rounded-2xl border border-slate-700/60 bg-[#0B1220] p-4 sm:p-5 text-[#F8FAFC] shadow-xl space-y-3.5">
+      {/* 최상단 한 줄 적발 배너 */}
+      <div className="rounded-xl border border-red-500/40 bg-red-950/50 px-3 py-2 flex items-start gap-2 text-[11px] font-bold text-red-200 leading-snug">
+        <AlertTriangle className="h-3.5 w-3.5 text-red-400 shrink-0 mt-0.5" />
+        <span>
+          등기부는 깨끗했지만 2004년 지분 쪼개기(R02)로 현금청산 고위험 포착
+        </span>
+      </div>
+
       {/* 다크 인스펙션 상단 바 */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div className="space-y-0.5">
@@ -24,16 +32,16 @@ export default function XrayReportMockCard() {
           </p>
         </div>
 
-        {/* 요약 신호등 칩 */}
-        <div className="flex items-center gap-1.5 text-[10px] font-extrabold font-mono-num">
+        {/* 요약 신호등 칩 (PASS 12 영구 삭제 → 1단계 미검출 15 교정) */}
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold font-mono-num">
           <span className="rounded-md bg-red-600/20 border border-red-500/40 px-2 py-0.5 text-red-300">
             RED 1
           </span>
           <span className="rounded-md bg-orange-600/20 border border-orange-500/40 px-2 py-0.5 text-orange-300">
             ORANGE 1
           </span>
-          <span className="rounded-md bg-emerald-600/20 border border-emerald-500/40 px-2 py-0.5 text-emerald-300">
-            PASS 12
+          <span className="rounded-md bg-blue-500/20 border border-blue-400/40 px-2 py-0.5 text-sky-200">
+            1단계 미검출 15
           </span>
         </div>
       </div>
@@ -43,7 +51,7 @@ export default function XrayReportMockCard() {
         {[
           { id: 'timeline' as const, label: '타임라인 충돌', icon: CalendarClock },
           { id: 'strikethrough' as const, label: '등기부 취소선', icon: FileText },
-          { id: 'clause' as const, label: '방어 특약', icon: FileCheck2 },
+          { id: 'clause' as const, label: '복붙 방어 특약', icon: FileCheck2 },
         ].map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -68,12 +76,12 @@ export default function XrayReportMockCard() {
       {/* 탭 본문 */}
       {tab === 'timeline' && (
         <XrayTimelinePreview
-          cutoffDate="2026-04-24"
-          cutoffLabel="구역 권리산정기준일"
-          eventDate="2026-04-25"
-          eventLabel="착공 / 전환일"
-          deltaBadge="+1일 초과 · RED"
-          lawChip="도정법 제77조"
+          cutoffDate="2003-12-30"
+          cutoffLabel="서울 조례 부칙 기준"
+          eventDate="2004-06-15"
+          eventLabel="다가구→다세대 전환"
+          deltaBadge="부칙 경과 · R02 RED"
+          lawChip="서울시 도시정비조례 부칙"
           theme="dark"
           compact
         />

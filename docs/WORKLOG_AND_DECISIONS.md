@@ -22,6 +22,45 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 13번 CRO 고전환 랜딩 UI/UX 전면 개편(7섹션 직선 퍼널 · 모바일 스티키 바) & 4대 퍼널 전환 접점 구현
+
+#### 1) 변경사항
+- **문서 보관 (`docs/13_CRO_LANDING_UI_UX_SPEC.md`)**: 자청·이상한마케팅 선별 전환 이론 기반 고전환 랜딩 UI/UX 및 실전 카피 명세서 GitHub 동기화.
+- **Section 1 히어로 · X-ray 미리보기 · 조회창 개편**:
+  - `src/components/home/HeroSplitSection.tsx`: 3초 후킹 H1(`중개사의 "입주권 무조건 나와요", 가계약금 쏘기 전 1분만 검증하세요`), `17대 함정` 서브카피, 녹색 펄스 동기화 배지, 모바일(375×812) 첫 화면 압축 레이아웃 및 `#hero-lookup-section` 앵커 부여.
+  - `src/components/xray/XrayReportMockCard.tsx`: 잔존 `PASS 12` 삭제 → **`RED 1` · `ORANGE 1` · `1단계 미검출 15`** 교정, 최상단 한 줄 적발 배너(`등기부는 깨끗했지만 2004년 지분 쪼개기(R02)로 현금청산 고위험 포착`) 추가.
+  - `src/components/AddressSearchForm.tsx`: 단일 포커스 플레이스홀더, Primary CTA(`내 매물 구역 · 권리산정기준일 무료 조회하기`), CTA 직하단 Zero-PII 1줄 안심 마이크로카피, 원클릭 실조회 예시 칩 2종(`신길동 116-1`, `사당동 1044-1`) 반영.
+- **Section 2~7 직선 설득 퍼널 & 인터랙티브 컴포넌트 (`src/app/page.tsx`, `src/components/home/LandingInteractiveSections.tsx`)**:
+  - **Section 2**: 중앙 정렬 H2 + 좌측 4px 네이비 보더 **역설적 신뢰 고백 콜아웃 박스** + 화살표 2단 연결 카드 + 하단 초보자 5초 이해 아코디언(`MultiOwnerStoryCard`).
+  - **Section 3**: **Before/After 2분할 적발 카드 3선**(상단 회색 '현장에서 듣는 말' / 하단 레드·오렌지 '1분 X-ray 적발 결과') + 3자 비교 매트릭스(`ContrastTableSection`).
+  - **Section 4**: **4대 방어 무기 인터랙티브 데모 + 17대 룰셋 통합(`WeaponDemoAndRulesSection`)** — 특히 Tab 2에서 `[순한맛]` / `[표준]` / `[단호한맛]` 토글 클릭 시 카카오톡 말풍선 스타일 데모 문구가 실시간 전환.
+  - **Section 5**: 가격 비교 앵커 스트립(`29,000원 = 매수가의 0.007%`) + 주력 `PACK3_59K` 시나리오 콜아웃 박스 강조 2단 요금제 + **3중 리스크 리버설 바**.
+  - **Section 6**: 구역 디렉토리 리프레이밍(`12곳` 숫자 노출 완전 삭제 → `서울 25개구 전수 조회 지원 · 주요 핵심 정비구역 고시문 집중 검수 완료`) + **5대 핵심 의심 격파 FAQ 아코디언(`LandingFaqSection`)**.
+  - **Section 7**: 다크 네이비 마감 CTA 배너 + `IntersectionObserver` 기반 **모바일 전용 하단 스티키 CTA 바(`FinalCtaAndStickyBar`)** (클릭 시 `#seoul-address` Smooth Scroll + 자동 Focus).
+- **핵심 전환 퍼널 UX 4대 접점 & 전역 정합성 통일**:
+  - `src/components/FreeLookupResultCard.tsx`: 하단 **Open Loop `2단계 정밀 X-ray 대기 중`** 카드 및 CTA(`등기부 PDF 올리고 17대 정밀 X-ray 시작하기`) 적용.
+  - `src/components/LocalPdfMaskUploader.tsx`: 업로드 처리 중 최소 1초간 **Zero-PII 검은 블록 실시간 마스킹 시각화 피드백** + 드롭존 하단 **`등기부 PDF가 아직 없으신가요? 중개사에게 요청하는 카톡 문구 1초 복사`** 이탈 구제 버튼 추가.
+  - `src/components/PaywallGateCard.tsx`, `src/app/report/[id]/page.tsx`: `redCount >= 1` 검출 시 결제 게이트 최상단에 **동적 3건 패스(59,000원) 업셀 배너** 자동 노출.
+  - `src/components/RuleResultAccordion.tsx`, `src/lib/payment/adapter.ts`, `src/app/zones/[slug]/page.tsx`: 잔존 `14대`·`PASS`·`법률 자문` 문자열 전수 정리 (전역 UI 노출 0건 달성).
+
+#### 2) 진행사항
+- **완료**:
+  - 전역 UI QA 문자열 감사(`14대`, `PASS`, `12곳`, `법률 자문`, `100% 보장`): 렌더링 UI 기준 **0건 (PASS)**
+  - `npm run typecheck`: TypeScript `strict` 에러 **0건**
+  - `npm run test`: **9개 파일 / 47개 테스트 100% PASS**
+  - `npm run build`: Next.js 15 프로덕션 빌드 및 31개 정적/ISR 페이지 생성 통과
+- **남은 항목 (운영자 직접 확인 사항만 남음)**:
+  - 유료 결제 실제 개시 전 래피드 입금 계좌·판매자 정보 등록
+
+#### 3) 결정 사유 (Why)
+- Stage 1 무명 초기 단계에서 가짜 마감 타이머·가짜 후기 같은 다크 패턴을 배제하고, **역설적 신뢰 고백("전산만으로 100% 확정 못 합니다")**, **시스템 권위(목요일 서울시보·23대 경계값 테스트)**, **체험형 카톡 3톤 데모**로 전환 신뢰를 극대화했다.
+- 단위 경제학상 `PACK3_59K` 순이익(+24,330원)이 `SINGLE_29K`(+2,010원) 대비 12배이므로, Section 5 내부 시나리오 콜아웃과 티저 페이월 `RED >= 1` 동적 업셀 배너로 자연스러운 3건 패스 선택을 유도했다.
+
+#### 4) 주의사항 (Gotchas)
+- 모바일 스티키 CTA 바와 Section 7 마감 CTA는 `#hero-lookup-section`과 `#seoul-address` DOM ID에 의존하므로, 추후 `HeroSplitSection`이나 `AddressSearchForm` 수정 시 두 ID를 반드시 유지할 것.
+
+---
+
 ### [2026-12-21 | REMOTE] v2.1 제품 재설계 — 인적 리스크 '듀얼 실드(Dual-Shield)' & 초보자 UX 풀스택 구현 및 Supabase `0003`·`0004` 원격 적용 완료
 
 #### 1) 변경사항

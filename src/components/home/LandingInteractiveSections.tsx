@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
-  CalendarClock,
+  ArrowUp,
   CheckCircle2,
   ChevronDown,
   FileCheck2,
+  HelpCircle,
+  MessageCircle,
   PhoneCall,
+  Radar,
   Scale,
   ShieldCheck,
 } from 'lucide-react';
@@ -16,56 +18,33 @@ import XrayTimelinePreview from '@/components/xray/XrayTimelinePreview';
 const CONTRAST_ROWS = [
   {
     criteria: '이해충돌 여부',
-    agent: '계약 성사 시 수수료 수취 (매수 권유 편향)',
-    chatgpt: '중립적이나 책임 구조 부재',
-    ours: '이해충돌 0% (매물 알선·분양 광고 없음)',
+    agent: '거래 성사 수수료 이해관계 존재',
+    chatgpt: '없음 (단, 법령 환각 위험)',
+    ours: '이해충돌 0% · 매물 알선 금지',
   },
   {
-    criteria: '서울시보 최신 고시',
-    agent: '소급 추천일·사도 토허제 누락 빈번',
-    chatgpt: '지난주 목요일 서울시보 고시 데이터 없음',
-    ours: '매주 목요일 서울시보 검수 DB 반영',
+    criteria: '최신 서울시보 기준일',
+    agent: '수동 확인 (누락 가능)',
+    chatgpt: '최신 고시문 DB 부재',
+    ours: '매주 목요일 서울시보 자동 동기화',
   },
   {
     criteria: '등기부 취소선 판독',
-    agent: '육안 확인 (말소 이력 누락 위험)',
-    chatgpt: '텍스트 추출 시 취소선(말소) 오인식 잦음',
-    ours: '로컬 PII 마스킹 + Vision 취소선 전용 파싱',
+    agent: '육안 확인 (과거 이력 누락 위험)',
+    chatgpt: '말소 취소선 오인식 잦음',
+    ours: 'Vision 취소선 전용 파싱',
   },
   {
     criteria: '서울 조례 5대 부칙',
-    agent: '1989·2003·2008·2010 경과규정 혼동',
-    chatgpt: '날짜 경계값·예외에서 환각 발생',
-    ours: '100% 결정론적 코드 (v2.1 · 23대 경계값 검증)',
+    agent: '경험 의존',
+    chatgpt: '조문·부칙 환각 발생',
+    ours: '환각 0% 결정론적 17대 룰셋',
   },
   {
     criteria: '계약 직전 실행 무기',
-    agent: '구두 설명 위주 (집주인 숨은 집 조회 불가)',
-    chatgpt: '일반론 조언',
-    ours: '중개사 카톡 3종 + 거짓말 탐지기 + 안전 특약·확인서 PDF + 구청 30초 대본',
-  },
-];
-
-const TOP_4_TRAPS = [
-  {
-    code: 'R01 · RED',
-    title: '권리산정기준일 +1일 착공·지분쪼개기',
-    desc: '자치구 추천일 소급 고시 기준일 당일·이후 신축 및 분할을 1일 단위로 대조합니다.',
-  },
-  {
-    code: 'R02 · RED',
-    title: '2003.12.30 부칙 다가구→다세대 전환',
-    desc: '건축물대장 위반 표기가 없어도 부칙 이후 전환된 빌라의 분양자격 제한을 점검합니다.',
-  },
-  {
-    code: 'R04 · RED',
-    title: '서울 전역 사도(지목: 도로) 토허제 함정',
-    desc: '브이월드 토지대장 지목 조회로 도로 필지 지분 쪼개기 및 토허제 대상 여부를 포착합니다.',
-  },
-  {
-    code: 'R13 · ORANGE',
-    title: '등기부 말소 취소선·가처분·신탁·임차권',
-    desc: '취소선이 그어진 과거 말소 이력과 현재 유효한 권리 하자를 Vision으로 정밀 분리합니다.',
+    agent: '구두 설명 위주',
+    chatgpt: '일반적 조언 텍스트',
+    ours: '복붙 특약 · 카톡 3톤 · 구청 전화 대본',
   },
 ];
 
@@ -89,204 +68,192 @@ const ALL_17_RULES = [
   'R17. 전 소유자 분양신청 미신청 · 민간도심복합 · 점선 구역 좌초',
 ];
 
-type WeaponTab = 'rules' | 'timeline' | 'clause' | 'script';
+const KAKAO_DEMO_TONES = {
+  mild: {
+    label: '순한맛',
+    badge: '가계약 전 탐색용',
+    message:
+      '"소장님, 매물 너무 마음에 드는데요! 요즘 가족들이 다물권자 이슈를 너무 걱정해서, 매도인분 재산세 과세증명서만 한 장 확인하고 바로 가계약금 입금드려도 될까요?"',
+  },
+  standard: {
+    label: '표준',
+    badge: '본계약 24시간 전',
+    message:
+      '"소장님, 가계약 전 확인 절차로 매도인분 동일 구역 내 타 물건 보유 여부 확인을 위해 재산세 과세증명서 확인 및 계약서 특약 기재 가능하실까요?"',
+  },
+  firm: {
+    label: '단호한맛',
+    badge: '얼버무릴 때 선 긋기',
+    message:
+      '"소장님, 도정법상 다물권자 현금청산 리스크가 있어서 매도인 재산세 과세증명서 확인 및 미고지 시 계약 해제·배액배상 특약이 들어가야 가계약 진행 가능합니다."',
+  },
+} as const;
 
-export function ContrastAndRulesSection() {
+const LANDING_FAQS = [
+  {
+    q: '등기부등본 PDF를 올리면 집주인이나 내 개인정보가 유출되지 않나요?',
+    a: '걱정하지 않으셔도 됩니다. PDF를 올리는 즉시 사용자 브라우저 안에서 주민등록번호·성명 등 개인정보가 자동으로 마스킹(Zero-PII)되며, 원본 파일은 서버에 저장되지 않습니다.',
+  },
+  {
+    q: '지금 당장 등기부등본 PDF 파일이 없는데 어떻게 구하나요?',
+    a: '현장 중개사에게 카톡으로 등기부 PDF를 요청하시거나, 대한민국 법원 인터넷등기소에서 700원·1분 만에 발급받아 그대로 올리시면 됩니다. 정밀 검사 화면에 중개사 요청 카톡 1초 복사 버튼도 준비되어 있습니다.',
+  },
+  {
+    q: '중개사에게 매도인 재산세 서류를 달라고 하면 기분 나빠하지 않을까요?',
+    a: "그래서 상황별 '중개사 카톡 3톤 생성기(순한맛/표준/단호한맛)'와 중개사가 거절할 때 쓰는 '거부 멘트 4대 대응 대본(거짓말 탐지기)'을 함께 제공합니다.",
+  },
+  {
+    q: '이 리포트만으로 법적 효력이나 입주권이 최종 확정되나요?',
+    a: '《물딱지검사기》는 변호사법을 준수하는 공개 법령·공부 대조 소프트웨어이며 법률 감정이 아닙니다. 최종 확정 전 리스크를 1분 만에 걸러내고, 구청 확인 대본과 계약서 특약으로 매수자를 보호하는 도구입니다.',
+  },
+  {
+    q: '결제했는데 내 등기부 PDF가 잘못 읽히면(오파싱) 어쩌죠?',
+    a: '등기부 날짜·취소선·면적 오파싱 발생 시 24시간 이내 100% 전액 환불과 무료 재검사를 보장합니다.',
+  },
+];
+
+type WeaponTab = 'xray' | 'kakao' | 'lie_clause' | 'script';
+type KakaoTone = keyof typeof KAKAO_DEMO_TONES;
+
+function scrollToHeroLookupInput() {
+  const input = document.getElementById('seoul-address') as HTMLInputElement | null;
+  const hero = document.getElementById('hero-lookup-section');
+  if (hero) {
+    hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (input) {
+    setTimeout(() => {
+      input.focus({ preventScroll: true });
+    }, 450);
+  }
+}
+
+export function ContrastTableSection() {
   const [mobileCompare, setMobileCompare] = useState<'agent' | 'chatgpt'>('agent');
-  const [showAll14, setShowAll14] = useState(false);
 
   return (
-    <div className="space-y-8">
-      {/* 섹션 2: 3자 대립 비교 (데스크톱 4열 표 / 모바일 2열 탭 카드) */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
-            왜 일반 앱이나 ChatGPT가 아닌가요?
-          </span>
-          <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
-            ChatGPT는 지난주 목요일 서울시보 권리산정기준일을 모릅니다
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            매물을 알선하지 않기에, 가계약 전 확인해야 할 위험 신호만 가장 냉정하게 대조합니다.
-          </p>
-        </div>
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="space-y-1">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+          3자 비교 매트릭스
+        </span>
+        <h3 className="text-base sm:text-xl font-extrabold text-slate-900 leading-snug">
+          ChatGPT는 지난주 목요일 서울시보를 모르고, 중개사는 계약이 돼야 수수료를 받습니다
+        </h3>
+      </div>
 
-        {/* 데스크톱 4열 표 */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-left">
-                <th className="py-3 px-3.5 font-bold text-slate-600 w-36">비교 기준</th>
-                <th className="py-3 px-3.5 font-semibold text-slate-500">현장 중개사 브리핑</th>
-                <th className="py-3 px-3.5 font-semibold text-slate-500">무료 ChatGPT / 범용 AI</th>
-                <th className="py-3 px-3.5 font-extrabold text-slate-900 bg-blue-50/80 border-x border-t border-blue-200 rounded-t-lg">
-                  《물딱지검사기》
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {CONTRAST_ROWS.map((row) => (
-                <tr key={row.criteria}>
-                  <td className="py-3 px-3.5 font-bold text-slate-800">{row.criteria}</td>
-                  <td className="py-3 px-3.5 text-slate-600">{row.agent}</td>
-                  <td className="py-3 px-3.5 text-slate-600">{row.chatgpt}</td>
-                  <td className="py-3 px-3.5 font-bold text-slate-900 bg-blue-50/40 border-x border-blue-100">
-                    {row.ours}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* 모바일(390px) 2열 탭 전환 카드 */}
-        <div className="md:hidden space-y-3">
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
-            <button
-              type="button"
-              onClick={() => setMobileCompare('agent')}
-              className={`rounded-lg py-2 text-xs font-bold transition-colors cursor-pointer ${
-                mobileCompare === 'agent'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500'
-              }`}
-            >
-              중개사 vs 물딱지
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileCompare('chatgpt')}
-              className={`rounded-lg py-2 text-xs font-bold transition-colors cursor-pointer ${
-                mobileCompare === 'chatgpt'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500'
-              }`}
-            >
-              ChatGPT vs 물딱지
-            </button>
-          </div>
-
-          <div className="space-y-2">
+      {/* 데스크톱 4열 표 */}
+      <div className="hidden md:block overflow-x-auto">
+        <table className="w-full border-collapse text-xs">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-left">
+              <th className="py-3 px-3.5 font-bold text-slate-600 w-36">비교 항목</th>
+              <th className="py-3 px-3.5 font-semibold text-slate-500">현장 중개사 브리핑</th>
+              <th className="py-3 px-3.5 font-semibold text-slate-500">무료 ChatGPT · 범용 AI</th>
+              <th className="py-3 px-3.5 font-extrabold text-slate-900 bg-blue-50/90 border-x border-t border-blue-200 rounded-t-lg">
+                《물딱지검사기》
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
             {CONTRAST_ROWS.map((row) => (
-              <div
-                key={row.criteria}
-                className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2"
-              >
-                <p className="text-xs font-extrabold text-slate-900">{row.criteria}</p>
-                <div className="grid grid-cols-2 gap-2 text-[11px] leading-snug">
-                  <div className="rounded-lg bg-white border border-slate-200 p-2.5 text-slate-600">
-                    <span className="block text-[10px] font-bold text-slate-400 mb-1">
-                      {mobileCompare === 'agent' ? '현장 중개사' : '무료 ChatGPT'}
-                    </span>
-                    {mobileCompare === 'agent' ? row.agent : row.chatgpt}
-                  </div>
-                  <div className="rounded-lg bg-blue-50/70 border border-blue-200 p-2.5 text-slate-900 font-semibold">
-                    <span className="block text-[10px] font-extrabold text-[#1D4ED8] mb-1">
-                      물딱지검사기
-                    </span>
-                    {row.ours}
-                  </div>
+              <tr key={row.criteria}>
+                <td className="py-3 px-3.5 font-bold text-slate-800">{row.criteria}</td>
+                <td className="py-3 px-3.5 text-slate-600">{row.agent}</td>
+                <td className="py-3 px-3.5 text-slate-600">{row.chatgpt}</td>
+                <td className="py-3 px-3.5 font-extrabold text-slate-900 bg-blue-50/40 border-x border-blue-100">
+                  {row.ours}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* 모바일 2열 탭 전환 카드 */}
+      <div className="md:hidden space-y-3">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => setMobileCompare('agent')}
+            className={`rounded-lg py-2 text-xs font-bold transition-colors cursor-pointer ${
+              mobileCompare === 'agent'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-500'
+            }`}
+          >
+            중개사 vs 물딱지
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileCompare('chatgpt')}
+            className={`rounded-lg py-2 text-xs font-bold transition-colors cursor-pointer ${
+              mobileCompare === 'chatgpt'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-500'
+            }`}
+          >
+            ChatGPT vs 물딱지
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {CONTRAST_ROWS.map((row) => (
+            <div
+              key={row.criteria}
+              className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2"
+            >
+              <p className="text-xs font-extrabold text-slate-900">{row.criteria}</p>
+              <div className="grid grid-cols-2 gap-2 text-[11px] leading-snug">
+                <div className="rounded-lg bg-white border border-slate-200 p-2.5 text-slate-600">
+                  <span className="block text-[10px] font-bold text-slate-400 mb-1">
+                    {mobileCompare === 'agent' ? '현장 중개사' : '무료 ChatGPT'}
+                  </span>
+                  {mobileCompare === 'agent' ? row.agent : row.chatgpt}
+                </div>
+                <div className="rounded-lg bg-blue-50/70 border border-blue-200 p-2.5 text-slate-900 font-bold">
+                  <span className="block text-[10px] font-extrabold text-[#1D4ED8] mb-1">
+                    물딱지검사기
+                  </span>
+                  {row.ours}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 대표 4대 치명 함정 + 14대 전체 보기 아코디언 */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              결정론적 법령 룰셋 엔진
-            </span>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-              서울 재개발 대표 4대 치명 함정 + 17대 정밀 대조 범위 (v2.1)
-            </h2>
-          </div>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 font-mono-num">
-            23대 경계값 테스트 검증
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {TOP_4_TRAPS.map((trap) => (
-            <div
-              key={trap.code}
-              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5"
-            >
-              <span
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold font-mono-num ${
-                  trap.code.includes('RED')
-                    ? 'bg-red-50 text-[#DC2626] border border-red-200'
-                    : 'bg-orange-50 text-[#EA580C] border border-orange-200'
-                }`}
-              >
-                <AlertTriangle className="h-3 w-3" />
-                {trap.code}
-              </span>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-                {trap.title}
-              </h3>
-              <p className="text-[11px] text-slate-600 leading-relaxed">{trap.desc}</p>
             </div>
           ))}
         </div>
-
-        <div className="border-t border-slate-100 pt-3">
-          <button
-            type="button"
-            onClick={() => setShowAll14((v) => !v)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
-          >
-            <span>{showAll14 ? '17대 항목 접기' : '17대 전체 점검 항목 보기 (R01~R17)'}</span>
-            <ChevronDown
-              className={`h-4 w-4 text-slate-500 transition-transform ${
-                showAll14 ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          {showAll14 && (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700 pt-2">
-              {ALL_17_RULES.map((item) => (
-                <div key={item} className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#059669] shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+      </div>
     </div>
   );
 }
 
-export function WeaponPreviewSection() {
-  const [tab, setTab] = useState<WeaponTab>('rules');
+export function WeaponDemoAndRulesSection() {
+  const [tab, setTab] = useState<WeaponTab>('kakao');
+  const [kakaoTone, setKakaoTone] = useState<KakaoTone>('mild');
+  const [showAll17, setShowAll17] = useState(false);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
       <div className="space-y-1">
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
-          결제 즉시 확보하는 실전 산출물
+          결제 즉시 받는 4대 방어 무기 (인터랙티브 데모)
         </span>
-        <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
-          결제 시 바로 받아보는 4가지 계약 방어 무기
+        <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+          결제 후 1분, 계약 테이블 위에서 바로 꺼내 쓰는 4가지 방어 무기
         </h2>
-        <p className="text-xs sm:text-sm text-slate-600">
-          단순 위험 표시로 끝나지 않고, 가계약 현장에서 바로 복사해 쓰는 실전 도구를 제공합니다.
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          어려운 법률 보고서가 아닙니다. 중개사에게 그대로 보내는 카톡, 계약서에 그대로 넣는 특약, 구청에 그대로 읽는 대본까지 완성본으로 드립니다.
         </p>
       </div>
 
-      {/* 4개 무기 탭 */}
+      {/* 4개 무기 인터랙티브 탭 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {[
-          { id: 'rules' as const, label: '17대 법령 판정표', icon: Scale },
-          { id: 'timeline' as const, label: '타임라인 X-ray', icon: CalendarClock },
-          { id: 'clause' as const, label: '계약서 복붙 특약', icon: FileCheck2 },
-          { id: 'script' as const, label: '구청 30초 전화 대본', icon: PhoneCall },
+          { id: 'xray' as const, label: '17대 법령 X-ray', icon: Scale },
+          { id: 'kakao' as const, label: '중개사 카톡 3톤', icon: MessageCircle },
+          { id: 'lie_clause' as const, label: '거짓말 탐지기·특약', icon: Radar },
+          { id: 'script' as const, label: '구청 30초 대본', icon: PhoneCall },
         ].map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -302,80 +269,116 @@ export function WeaponPreviewSection() {
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* 무기별 실제 산출물 샘플 UI */}
+      {/* 탭별 인터랙티브 프리뷰 */}
       <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-        {tab === 'rules' && (
-          <div className="space-y-2 text-xs">
-            {[
-              {
-                id: 'R01',
-                grade: 'RED',
-                style: 'bg-red-100 text-[#DC2626]',
-                title: '권리산정기준일 이후 착공·지분쪼개기 경계 대조',
-                law: '도시 및 주거환경정비법 제77조',
-              },
-              {
-                id: 'R13',
-                grade: 'ORANGE',
-                style: 'bg-orange-100 text-[#EA580C]',
-                title: '과거 말소 임차권등기명령 이력 감지 (잔금 동시말소 점검)',
-                law: '주택임대차보호법 제3조의3',
-              },
-              {
-                id: 'R02',
-                grade: '미검출',
-                style: 'bg-blue-100 text-[#1D4ED8]',
-                title: '2003.12.30 부칙 다가구→다세대 전환 해당 신호 미검출',
-                law: '서울시 도시정비조례 부칙',
-              },
-            ].map((r) => (
-              <div
-                key={r.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-3"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={`rounded px-2 py-0.5 text-[10px] font-extrabold font-mono-num ${r.style}`}>
-                    {r.id} · {r.grade}
-                  </span>
-                  <span className="font-bold text-slate-900">{r.title}</span>
-                </div>
-                <span className="text-[11px] font-semibold text-slate-500">{r.law}</span>
+        {tab === 'xray' && (
+          <div className="space-y-3">
+            <XrayTimelinePreview
+              cutoffDate="2026-04-24"
+              cutoffLabel="신길동 구역 권리산정기준일"
+              eventDate="2026-04-25"
+              eventLabel="착공 / 전환 기준일"
+              deltaBadge="+1일 초과 · RED"
+              lawChip="도정법 제77조 · 서울시보 고시"
+              theme="dark"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div className="rounded-lg border border-red-200 bg-white px-3 py-2.5 flex items-center justify-between">
+                <span className="font-bold text-slate-800">R01 · 기준일 4시점 대조</span>
+                <span className="rounded bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-[#DC2626]">
+                  RED
+                </span>
               </div>
-            ))}
+              <div className="rounded-lg border border-orange-200 bg-white px-3 py-2.5 flex items-center justify-between">
+                <span className="font-bold text-slate-800">R13 · 말소 임차권등기</span>
+                <span className="rounded bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold text-[#EA580C]">
+                  ORANGE
+                </span>
+              </div>
+              <div className="rounded-lg border border-blue-200 bg-white px-3 py-2.5 flex items-center justify-between">
+                <span className="font-bold text-slate-800">나머지 15개 항목</span>
+                <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold text-[#1D4ED8]">
+                  1단계 미검출
+                </span>
+              </div>
+            </div>
           </div>
         )}
 
-        {tab === 'timeline' && (
-          <XrayTimelinePreview
-            cutoffDate="2026-04-24"
-            cutoffLabel="신길동 구역 권리산정기준일"
-            eventDate="2026-04-25"
-            eventLabel="착공 / 전환 기준일"
-            deltaBadge="+1일 초과 · RED"
-            lawChip="도정법 제77조 · 서울시보 고시"
-            theme="dark"
-          />
+        {tab === 'kakao' && (
+          <div className="space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold text-slate-900">
+                톤을 눌러보세요 — 내 매물 주소·자치구가 자동 입력된 카톡 문구가 생성됩니다
+              </p>
+              <div className="inline-flex rounded-xl bg-slate-200/80 p-1 gap-1">
+                {(['mild', 'standard', 'firm'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setKakaoTone(t)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer ${
+                      kakaoTone === t
+                        ? t === 'mild'
+                          ? 'bg-[#059669] text-white'
+                          : t === 'standard'
+                            ? 'bg-amber-600 text-white'
+                            : 'bg-[#DC2626] text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {KAKAO_DEMO_TONES[t].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 카카오톡 말풍선 스타일 데모 */}
+            <div className="rounded-2xl bg-[#BACEE0] p-4 sm:p-5 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                <span>중개사님께 바로 보내는 카톡 미리보기</span>
+                <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-800">
+                  {KAKAO_DEMO_TONES[kakaoTone].label} · {KAKAO_DEMO_TONES[kakaoTone].badge}
+                </span>
+              </div>
+              <div className="ml-auto max-w-xl rounded-2xl rounded-tr-sm bg-[#FEE500] px-4 py-3.5 text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed shadow-xs">
+                {KAKAO_DEMO_TONES[kakaoTone].message}
+              </div>
+            </div>
+          </div>
         )}
 
-        {tab === 'clause' && (
-          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5 text-xs leading-relaxed">
-            <div className="flex items-center justify-between">
-              <span className="font-extrabold text-slate-900">
-                제1특약 · 입주권(분양자격) 결격 사유 발생 시 계약 해제 및 반환
+        {tab === 'lie_clause' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="rounded-xl border border-red-200 bg-white p-4 space-y-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-[10px] font-extrabold text-[#DC2626]">
+                거짓말 탐지기 · 4대 거부 멘트 대응
               </span>
-              <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
-                원클릭 복사 지원
-              </span>
+              <p className="font-extrabold text-slate-900">
+                &ldquo;뭘 그렇게 까다롭게 굴어? 싫으면 딴 사람한테 팔게&rdquo;
+              </p>
+              <p className="text-slate-600 leading-relaxed">
+                <strong className="text-[#DC2626]">🔴 즉시 손절:</strong> 떳떳한 1물권자는 1분짜리 재산세 서류 때문에 수억 원 매도를 포기하지 않습니다. 즉시 대처 멘트 4종을 함께 제공합니다.
+              </p>
             </div>
-            <p className="text-slate-700 bg-slate-50 rounded-lg p-3 border border-slate-100">
-              &ldquo;본 계약 체결 후 잔금일 전까지 관할 구청 주거정비과 확인 결과, 매도인의 동일 구역 내 다물권 보유·권리산정기준일 위반·다가구→다세대 전환 등 공부상 확인되지 않은 사유로 조합원 분양대상에서 제외될 위험이 판명될 경우, 매수인은 위약금 없이 본 계약을 해제할 수 있으며 매도인은 기 수령 금원 전액을 즉시 반환한다.&rdquo;
-            </p>
+            <div className="rounded-xl border border-blue-200 bg-white p-4 space-y-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-extrabold text-[#1D4ED8]">
+                <FileCheck2 className="h-3 w-3" />
+                계약서 복붙 특약 &amp; 도정법 제122조 확인서
+              </span>
+              <p className="text-slate-700 leading-relaxed">
+                &ldquo;매도인(배우자·동일 세대원 포함)의 구역 내 타 물권 보유로 단독 입주권이 제한될 경우, 매수인은 위약금 없이 계약을 해제하며 매도인은 기 수령 금원 전액을 즉시 반환한다.&rdquo;
+              </p>
+              <p className="text-[11px] font-semibold text-slate-500">
+                ※ A4 PDF 인쇄용 매도인 날인 확인서 서식 포함
+              </p>
+            </div>
           </div>
         )}
 
@@ -383,16 +386,161 @@ export function WeaponPreviewSection() {
           <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5 text-xs leading-relaxed">
             <div className="flex items-center gap-2 font-extrabold text-slate-900">
               <ShieldCheck className="h-4 w-4 text-[#059669]" />
-              관할 구청 주거정비과 30초 확인 전화 대본 (자동 맞춤 생성)
+              관할 구청 주거정비과 · 조합 30초 확인 전화 대본 (자동 맞춤 생성)
             </div>
             <ol className="list-decimal list-inside space-y-1.5 text-slate-700 bg-slate-50 rounded-lg p-3 border border-slate-100">
-              <li>&ldquo;안녕하세요, 영등포구 신길동 ○○번지 매수 검토 중입니다. 해당 필지가 구역 경계 내부에 정확히 포함되는지 확인 부탁드립니다.&rdquo;</li>
-              <li>&ldquo;해당 구역의 권리산정기준일이 자치구 추천일로 소급 적용되었는지, 2003년 이전 다가구 전환 이력 확인이 필요한지 여쭙고 싶습니다.&rdquo;</li>
-              <li>&ldquo;사도(도로) 지분 포함 여부 및 토지거래허가 실거주 요건 적용 대상인지 최종 확인 부탁드립니다.&rdquo;</li>
+              <li>
+                &ldquo;안녕하세요, 영등포구 신길동 ○○번지 매수 검토 중입니다. 해당 필지가 구역 경계 내부에 정확히 포함되는지 확인 부탁드립니다.&rdquo;
+              </li>
+              <li>
+                &ldquo;해당 구역의 권리산정기준일이 자치구 추천일로 소급 적용되었는지, 2003년 이전 다가구 전환 이력 확인이 필요한지 여쭙고 싶습니다.&rdquo;
+              </li>
+              <li>
+                &ldquo;전 소유자 조합원 분양신청 접수 여부 및 토지거래허가 실거주 요건 적용 대상인지 최종 확인 부탁드립니다.&rdquo;
+              </li>
             </ol>
           </div>
         )}
       </div>
+
+      {/* 하단 17대 전체 점검 항목 접이식 드로어 */}
+      <div className="border-t border-slate-100 pt-3">
+        <button
+          type="button"
+          onClick={() => setShowAll17((v) => !v)}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
+        >
+          <span>
+            {showAll17
+              ? '17대 점검 항목 접기'
+              : '17대 전체 점검 항목 보기 (R01~R17 · 23대 경계값 테스트 검증)'}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 text-slate-500 transition-transform ${
+              showAll17 ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showAll17 && (
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+            {ALL_17_RULES.map((item) => (
+              <div key={item} className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#059669] shrink-0 mt-0.5" />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
+  );
+}
+
+export function LandingFaqSection() {
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="space-y-1">
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <HelpCircle className="h-3.5 w-3.5 text-[#1D4ED8]" />
+          자주 묻는 질문 (5대 핵심 의심 해소)
+        </span>
+        <h3 className="text-base sm:text-xl font-extrabold text-slate-900">
+          결제 전 가장 많이 물어보시는 5가지
+        </h3>
+      </div>
+
+      <div className="divide-y divide-slate-200 border-t border-slate-200">
+        {LANDING_FAQS.map((faq, idx) => {
+          const isOpen = openIdx === idx;
+          return (
+            <div key={faq.q}>
+              <button
+                type="button"
+                onClick={() => setOpenIdx(isOpen ? null : idx)}
+                className="w-full py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:text-[#1D4ED8] transition-colors"
+              >
+                <span className="text-xs sm:text-sm font-extrabold text-slate-900">
+                  Q. {faq.q}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-slate-500 shrink-0 transition-transform ${
+                    isOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {isOpen && (
+                <p className="pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {faq.a}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function FinalCtaAndStickyBar() {
+  const [showSticky, setShowSticky] = useState(false);
+
+  useEffect(() => {
+    const hero = document.getElementById('hero-lookup-section');
+    if (!hero || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setShowSticky(!entry.isIntersecting);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      {/* Section 7: 다크 네이비 풀-와이드 손실회피 마감 CTA 배너 */}
+      <section className="rounded-2xl bg-[#0B1220] px-6 py-8 sm:px-10 sm:py-10 text-center text-white shadow-lg space-y-4">
+        <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+          오늘 밤 가계약금 넣기 전, 딱 1분만 의심하세요
+        </h2>
+        <p className="text-xs sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
+          확신을 갖고 결정하거나, 3억의 손실을 피하거나 — 둘 중 하나입니다.
+        </p>
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={scrollToHeroLookupInput}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-blue-600 transition-colors cursor-pointer shadow-md"
+          >
+            <span>로그인 없이 내 매물 무료 1차 조회하기</span>
+            <ArrowUp className="h-4 w-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* 모바일 전용 하단 스티키 CTA 바 (Hero 이탈 시 슬라이드 업) */}
+      <div
+        className={`md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.12)] transition-transform duration-200 ${
+          showSticky ? 'translate-y-0' : 'translate-y-full pointer-events-none'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={scrollToHeroLookupInput}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-extrabold text-white active:bg-[#1E40AF] cursor-pointer shadow-sm"
+        >
+          <span>내 매물 10초 무료 조회하기</span>
+          <ArrowUp className="h-4 w-4" />
+        </button>
+      </div>
+    </>
   );
 }

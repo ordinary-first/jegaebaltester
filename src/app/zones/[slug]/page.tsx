@@ -290,7 +290,7 @@ export default async function ZoneDetailPage({
       <p className="text-[11px] text-slate-500 leading-relaxed flex items-start gap-1.5">
         <CheckCircle2 className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
         <span>
-          본 페이지 정보는 서울시보 고시 및 공개 법령을 바탕으로 <strong>물딱지검사기 서울정비사업 리서치팀</strong>이 정리한 참고 자료이며 법률·중개 자문이 아닙니다. 실제 매수 계약 전 등기부등본 14대 정밀 검사와 {zone.gu_name}청 주거정비과 최종 확인을 권장합니다.
+          본 페이지 정보는 서울시보 고시 및 공개 법령을 바탕으로 <strong>물딱지검사기 서울정비사업 리서치팀</strong>이 정리한 참고 자료이며 법률 감정이나 중개 행위가 아닙니다. 실제 매수 계약 전 등기부등본 17대 정밀 검사와 {zone.gu_name}청 주거정비과 최종 확인을 권장합니다.
         </span>
       </p>
     </div>

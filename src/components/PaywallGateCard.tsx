@@ -16,6 +16,7 @@ import type { PlanType } from '@/lib/payment/adapter';
 interface PaywallGateCardProps {
   reportId: string;
   flaggedCount: number;
+  redCount?: number;
 }
 
 const SELECTABLE_PLANS: Array<{
@@ -50,6 +51,7 @@ const SELECTABLE_PLANS: Array<{
 export default function PaywallGateCard({
   reportId,
   flaggedCount,
+  redCount = 0,
 }: PaywallGateCardProps) {
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('PACK3_59K');
   const [agreed, setAgreed] = useState(false);
@@ -154,6 +156,17 @@ export default function PaywallGateCard({
   return (
     <>
       <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg space-y-4">
+        {/* Section 4.4 RED 적발 시 동적 3건 패스 업셀 배너 */}
+        {redCount >= 1 && (
+          <div className="rounded-xl border border-red-200 bg-red-50/80 px-3.5 py-3 flex items-start gap-2.5 text-xs text-red-950">
+            <AlertCircle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              이 매물에서 <strong className="text-[#DC2626]">현금청산 고위험(RED)</strong> 신호가 포착되었습니다. 계약 포기 후 다른 후보를 보실 가능성이 높다면{' '}
+              <strong className="text-[#1D4ED8]">3건 패스(59,000원)</strong>가 훨씬 유리합니다.
+            </p>
+          </div>
+        )}
+
         {/* 상단 헤더 + v2.1 2단계 가치 스태킹 */}
         <div className="space-y-2.5">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">

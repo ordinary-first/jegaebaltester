@@ -245,20 +245,24 @@ export default function FreeLookupResultCard({
         </div>
       </div>
 
-      {/* P1 강화된 전환 브릿지: 앰버/레드 경고 박스 + 고대비 시그널 에메랄드 풀와이드 CTA */}
-      <div className="border-t border-amber-200 bg-amber-50/80 p-5 space-y-3.5">
-        <div className="rounded-xl border border-red-200/80 bg-white p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-800">
-          <AlertTriangle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            <strong className="text-[#DC2626]">1차 조회만으로 판단 금지:</strong> 건축물대장만으로는{' '}
-            <strong>소유권 변동·다가구 전환·말소 임차권등기·신탁·분리취득</strong>을 알 수 없습니다. 등기부등본 PDF 1장을 올려 17대 정밀 X-ray를 완료하세요.
-          </p>
+      {/* Section 4.1 Open Loop 2단계 정밀 X-ray 대기 유도 카드 */}
+      <div className="border-t border-slate-200 bg-slate-900 p-5 space-y-3.5 text-white">
+        <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 flex items-start gap-3 text-xs sm:text-sm">
+          <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <span className="inline-flex items-center rounded-md bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
+              2단계 정밀 X-ray 대기 중
+            </span>
+            <p className="text-slate-100 leading-relaxed">
+              <strong>등기부 취소선·지분 쪼개기·과거 임차권/가압류 이력</strong>은 건축물대장만으로 알 수 없으며, 등기부 PDF 1장 업로드 시 1분 내 확인됩니다.
+            </p>
+          </div>
         </div>
         <Link
           href={inspectHref}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-emerald-700 transition-colors shadow-sm"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-emerald-600 transition-colors shadow-sm"
         >
-          <span>등기부 PDF 1장으로 17대 정밀 X-ray 실행 (결과 요약 무료)</span>
+          <span>등기부 PDF 올리고 17대 정밀 X-ray 시작하기</span>
           <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       </div>

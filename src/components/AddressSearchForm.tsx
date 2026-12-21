@@ -1,21 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
+import { Search, AlertCircle, Lock, Sparkles, Loader2 } from 'lucide-react';
 import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResultCard';
 
 const SAMPLE_PRESETS = [
   {
-    label: '영등포구 신길동 116-1',
+    label: '예시 10초 체험 · 영등포구 신길동 116-1 (신통기획)',
     address: '서울특별시 영등포구 신길동 116-1',
     unitName: '101호',
-    tag: '신통기획 · 실조회',
   },
   {
-    label: '동작구 사당동 1044-1',
+    label: '예시 10초 체험 · 동작구 사당동 1044-1 (건축HUB 실데이터)',
     address: '서울특별시 동작구 사당동 1044-1',
     unitName: '101호',
-    tag: '건축HUB 실데이터',
   },
 ];
 
@@ -90,18 +88,15 @@ export default function AddressSearchForm({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3.5"
+        className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-sm space-y-3"
       >
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div className="sm:col-span-8">
-            <label
-              htmlFor="seoul-address"
-              className="block text-xs font-bold text-slate-700 mb-1.5"
-            >
-              서울 지번 또는 도로명 주소 (로그인 없이 10초 무료)
+            <label htmlFor="seoul-address" className="sr-only">
+              서울 지번 또는 도로명 주소
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -110,26 +105,23 @@ export default function AddressSearchForm({
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="예: 영등포구 신길동 113-5 또는 강남구 테헤란로 152"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+                placeholder="서울 지번 또는 도로명 주소 입력 (예: 영등포구 신길동 116-1)"
+                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 sm:py-3 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
               />
             </div>
           </div>
 
           <div className="sm:col-span-4">
-            <label
-              htmlFor="unit-name"
-              className="block text-xs font-bold text-slate-700 mb-1.5"
-            >
-              동 / 호수 (선택)
+            <label htmlFor="unit-name" className="sr-only">
+              동 · 호수 (선택)
             </label>
             <input
               id="unit-name"
               type="text"
               value={unitName}
               onChange={(e) => setUnitName(e.target.value)}
-              placeholder="예: 401호"
-              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+              placeholder="동 · 호수 (선택)"
+              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 sm:py-3 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
             />
           </div>
         </div>
@@ -137,7 +129,7 @@ export default function AddressSearchForm({
         <button
           type="submit"
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-3.5 text-sm font-extrabold text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-3.5 text-sm sm:text-[15px] font-extrabold text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
         >
           {loading ? (
             <>
@@ -145,25 +137,30 @@ export default function AddressSearchForm({
               서울시보 DB · 브이월드 · 건축HUB 실시간 대조 중...
             </>
           ) : (
-            '무료로 구역 · 권리산정기준일 조회하기'
+            '내 매물 구역 · 권리산정기준일 무료 조회하기'
           )}
         </button>
 
+        {/* Zero-PII 안심 마이크로카피 */}
+        <p className="flex items-start sm:items-center gap-1.5 text-[11px] font-medium text-slate-500 leading-snug">
+          <Lock className="h-3.5 w-3.5 text-[#059669] shrink-0 mt-0.5 sm:mt-0" />
+          <span>
+            로그인 없이 10초 완료 · 등기부 업로드 시 개인정보는 내 브라우저 안에서 자동 마스킹(서버 미저장)
+          </span>
+        </p>
+
         {!hideSamples && (
-          <div className="pt-0.5 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-              <Sparkles className="h-3.5 w-3.5 text-[#1D4ED8]" />
-              원클릭 샘플:
-            </span>
+          <div className="pt-1 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+            <span className="sr-only">원클릭 실조회 예시</span>
             {SAMPLE_PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 type="button"
                 onClick={() => handleSampleClick(preset)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#1D4ED8]/40 hover:bg-blue-50/50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#1D4ED8]/40 hover:bg-blue-50/50 transition-colors cursor-pointer"
               >
+                <Sparkles className="h-3 w-3 text-[#1D4ED8] shrink-0" />
                 <span>{preset.label}</span>
-                <span className="text-[10px] text-slate-400">({preset.tag})</span>
               </button>
             ))}
           </div>

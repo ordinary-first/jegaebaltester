@@ -19,7 +19,7 @@ export const PLAN_CATALOG: Record<PlanType, PlanSpec> = {
     validityDays: 365,
     badge: '오픈 특가',
     description:
-      '1개 물건 14대 정밀 X-ray + 타임라인 + 방어 특약 + 구청 대본 + 분담금 시뮬레이터',
+      '1개 물건 17대 정밀 X-ray + 타임라인 + 방어 특약 + 구청 대본 + 분담금 시뮬레이터',
   },
   PACK3_59K: {
     name: '임장 후보 3건 60일 패스',

@@ -60,11 +60,11 @@ const SEVERITY_STYLE: Record<
     label: 'YELLOW · 조건·하자 주의',
   },
   PASS: {
-    badgeBg: 'bg-emerald-600 text-white',
+    badgeBg: 'bg-[#1D4ED8] text-white',
     cardBorder: 'border-slate-200',
     cardBg: 'bg-white',
-    text: 'text-emerald-700',
-    label: 'PASS · 위험 미검출',
+    text: 'text-[#1D4ED8]',
+    label: '1단계 미검출',
   },
 };
 

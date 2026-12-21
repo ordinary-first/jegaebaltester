@@ -307,7 +307,11 @@ export default async function ReportDetailPage({
 
           {/* 우측 40% (5/12): 데스크톱 sticky 결제 박스 */}
           <div className="lg:col-span-5 lg:sticky lg:top-20">
-            <PaywallGateCard reportId={dto.reportId} flaggedCount={flaggedCount} />
+            <PaywallGateCard
+              reportId={dto.reportId}
+              flaggedCount={flaggedCount}
+              redCount={dto.counts.red}
+            />
           </div>
         </div>
       ) : (

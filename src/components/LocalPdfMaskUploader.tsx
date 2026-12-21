@@ -2,9 +2,13 @@
 
 import { useState, useRef } from 'react';
 import {
+  Check,
   CheckCircle2,
+  Copy,
   FileUp,
   Loader2,
+  Lock,
+  MessageCircle,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -13,6 +17,9 @@ import {
   type LocalPdfMaskResult,
 } from '@/lib/parsers/maskPiiClient';
 import LocalMaskingVisual from '@/components/xray/LocalMaskingVisual';
+
+const PDF_REQUEST_KAKAO_TEXT =
+  '소장님, 오늘 본 매물 긍정적으로 검토 중입니다. 가족들과 같이 확인해보려고 하는데, 최신 등기부등본 PDF 파일 하나만 카톡으로 보내주실 수 있을까요?';
 
 interface LocalPdfMaskUploaderProps {
   onMaskedReady: (result: LocalPdfMaskResult | null) => void;
@@ -53,6 +60,17 @@ export default function LocalPdfMaskUploader({
   const [maskResult, setMaskResult] = useState<LocalPdfMaskResult | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pdfRequestCopied, setPdfRequestCopied] = useState(false);
+
+  async function handleCopyPdfRequest() {
+    try {
+      await navigator.clipboard.writeText(PDF_REQUEST_KAKAO_TEXT);
+      setPdfRequestCopied(true);
+      setTimeout(() => setPdfRequestCopied(false), 2500);
+    } catch {
+      // 클립보드 미지원 환경 무시
+    }
+  }
 
   async function handleFileSelect(file: File) {
     if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
@@ -62,13 +80,21 @@ export default function LocalPdfMaskUploader({
 
     setErrorMsg(null);
     setProcessing(true);
+    setProgressText('내 브라우저에서 주민번호·성명 자동 마스킹 중...');
     setFileName(file.name);
     onToggleSampleDemo(false);
 
+    const startedAt = Date.now();
     try {
       const masked = await maskPdfLocallyInBrowser(file, (curr, total) => {
-        setProgressText(`브라우저 내 로컬 PII 마스킹 중 (${curr}/${total} 페이지)...`);
+        setProgressText(
+          `내 브라우저에서 주민번호·성명 자동 마스킹 중... (${curr}/${total} 페이지)`
+        );
       });
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 1000) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 - elapsed));
+      }
       setMaskResult(masked);
       onMaskedReady(masked);
     } catch (err) {
@@ -163,12 +189,24 @@ export default function LocalPdfMaskUploader({
               />
 
               {processing ? (
-                <div className="flex flex-col items-center gap-2 py-4">
+                <div className="w-full max-w-xs flex flex-col items-center gap-3 py-3">
                   <Loader2 className="h-7 w-7 animate-spin text-[#1D4ED8]" />
-                  <p className="text-sm font-bold text-slate-900">{progressText}</p>
-                  <p className="text-xs text-slate-500">
-                    모든 마스킹 처리는 내 기기 메모리에서만 이루어집니다.
-                  </p>
+                  <p className="text-sm font-extrabold text-slate-900">{progressText}</p>
+                  {/* Zero-PII 실시간 검은 블록 가림 처리 시각화 피드백 */}
+                  <div className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left space-y-2 shadow-xs">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-500 font-semibold">소유자 성명</span>
+                      <span className="inline-block h-3.5 w-20 rounded bg-slate-900 animate-pulse" />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-500 font-semibold">주민등록번호</span>
+                      <span className="inline-block h-3.5 w-28 rounded bg-slate-900 animate-pulse" />
+                    </div>
+                    <p className="text-[10px] font-bold text-[#059669] flex items-center gap-1 pt-0.5">
+                      <Lock className="h-3 w-3" />
+                      원본 PDF는 서버에 전송되지 않습니다
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-3">
@@ -233,6 +271,33 @@ export default function LocalPdfMaskUploader({
             </div>
           )}
         </div>
+      </div>
+
+      {/* Section 4.3 'PDF 아직 없음' 유저 이탈 구제 버튼 */}
+      <div className="rounded-xl border border-yellow-300 bg-[#FEFCE8] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-start gap-2 text-xs text-slate-800">
+          <MessageCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+          <p className="leading-snug">
+            <strong>등기부 PDF가 아직 없으신가요?</strong> 현장 중개사에게 바로 요청할 수 있는 카톡 문구를 1초 만에 복사해 드립니다.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void handleCopyPdfRequest()}
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-slate-800 shrink-0 cursor-pointer"
+        >
+          {pdfRequestCopied ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              요청 카톡 문구 복사됨!
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" />
+              중개사에게 요청하는 카톡 문구 1초 복사
+            </>
+          )}
+        </button>
       </div>
 
       {/* 인터넷등기소 PDF 발급 30초 가이드 — 모바일/PC 3단계 넘버링 카드 */}
