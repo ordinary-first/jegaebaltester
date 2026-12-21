@@ -185,7 +185,7 @@ export default function PaywallGateCard({
           <div className="rounded-[12px] border border-red-200 bg-[#FEF2F2] px-3.5 py-3 flex items-start gap-2.5 text-xs text-red-950">
             <AlertCircle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              이 매물에서 <strong className="text-[#DC2626]">현금청산 고위험</strong> 신호가 포착되었습니다. 계약 포기 후 다른 후보를 보실 가능성이 높다면{' '}
+              이 매물에서 <strong className="text-[#DC2626]">입주권 탈락 사유</strong>가 확인되었습니다. 계약 보류 후 다른 후보를 보실 가능성이 높다면{' '}
               <strong className="text-[#111827] underline underline-offset-2">3건 패스(59,000원)</strong>가 훨씬 유리합니다.
             </p>
           </div>
@@ -202,7 +202,7 @@ export default function PaywallGateCard({
           </h2>
           {flaggedCount > 0 && (
             <p className="text-xs font-semibold text-[#B45309]">
-              이미 감지된 주의 신호 {flaggedCount}건의 상세 근거와 계약 현장 방어 무기가 준비되었습니다.
+              이미 확인된 점검 필요 항목 {flaggedCount}건의 상세 근거와 계약 현장 방어 무기가 준비되었습니다.
             </p>
           )}
 

@@ -22,6 +22,44 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 26번 명세 — 모바일 첫 화면 다이어트 · 사업유형별 법정 기준 시점 정확화 · 4단계 행동 판정 전면 개편
+
+#### 1) 변경사항
+- **명세 보관**: `docs/26_MOBILE_AND_VERDICT_CLARITY_SPEC.md` 추가.
+- **[P0] 4단계 행동 판정 체계 및 3대 종합 판정 전면 통일 (전 페이지 공통)**:
+  - `src/lib/reports/reportModel.ts`, `src/lib/reports/sampleReportData.ts`:
+    - `PrecisionReportStatus`를 4단계(`DISQUALIFIED`: **입주권 탈락 사유**, `FIELD_VERIFY`: **현장 확인 필수**, `CONDITION_NOTE`: **매수 조건 유의**, `CLEAR`: **공부 결격 없음**)로 개편하고 `OVERALL_VERDICT_META` 및 `resolveOverallVerdict()`로 3대 종합 판정(**계약 보류 권고** / **확인 후 진행 가능** / **조건 충족 시 진행**)과 확정 1줄 결론을 단일화.
+  - `src/components/report/PrecisionXrayReport.tsx`, `src/app/report/[id]/page.tsx`, `src/components/PaywallGateCard.tsx`, `src/components/FreeLookupResultCard.tsx`, `src/app/compare/page.tsx`, `src/app/zones/[slug]/page.tsx`, `src/components/RuleResultAccordion.tsx`, `src/app/opengraph-image.tsx`:
+    - 전 페이지에서 모호한 `위험`, `주의`, `1단계 미검출`, `현금청산 고위험`을 완전 제거(전수 스캔 0건).
+    - 17대 전수 점검표 필터 탭을 5종(`전체 17` / `탈락 사유 N` / `현장 확인 N` / `조건 유의 N` / `공부 결격 없음 N`)으로 확장하고, 표 하단과 잠금 리포트에 2단계 집주인 다물권 확인 법적 안전선 문구를 유지(`PASS`·`입주권 100% 확정` UI 표기 0건).
+    - A4 2장 인쇄용 레이아웃(1페이지 요약·17대 표)도 4단계 판정 언어로 동기화.
+- **[P0] 사업유형별 법정 기준 시점 정확화 (샘플 카드 · 리포트 · OG 이미지)**:
+  - `src/lib/reports/reportModel.ts`, `src/lib/reports/sampleReportData.ts`, `src/components/xray/XrayReportMockCard.tsx`, `src/app/opengraph-image.tsx`:
+    - `신축 준공일` 단일 표기를 폐기하고 사업·패턴별 실제 법정 기준 시점(`착공신고일`, `다세대 전환일`, `토지 분할일`, `소유권 취득일`, `조합설립인가일/관리처분인가일`)을 대조·표기하도록 개편.
+    - 히어로 샘플 카드·`/sample-report`·OG 이미지에 `사업유형별 법정 기준 시점(착공·전환·분할) 자동 대조`, `이 집 법정 기준 시점 (착공일) 2022.02.18`, 보조 1줄 `착공 +21일 · 준공 2022.07.15 (+168일)` 반영.
+- **[P0] 모바일(`390px`) 첫 화면 다이어트 및 섹션 교차 밴드 재설계**:
+  - `src/app/layout.tsx`: 모바일(`md` 미만) 헤더에서 로고와 중복되는 `무료 조회` 메뉴를 숨겨 3개 핵심 메뉴(`구역 기준일`, `정밀 검사`, `3건 비교`)의 가로 여백을 확보하고, 푸터에 `대조 기준` 출처 1줄 추가.
+  - `src/components/AddressSearchForm.tsx`, `src/components/home/LandingInteractiveSections.tsx`: 히어로 검색창 하단의 `대조 기준` 네모 박스를 제거해 섹션 04 `17대 법령 근거 표` 상단으로 이동하고, Zero-PII 보안 캡션을 1줄(`로그인 없이 10초 조회 · 개인정보 서버 미저장`)로 경량화.
+  - `src/components/home/HeroSplitSection.tsx`, `src/app/page.tsx`: 모바일 동기화 배지(`서울시보 반영 · 2026.12.21`)·서브카피 1~2줄 압축, 모바일 전용 샘플 진단서 카드 `#F1F5F9` 밴드 분리(`lg:hidden`), 전 랜딩 섹션에 모바일·데스크톱 양쪽 모두 인접 섹션 배경이 겹치지 않는 교차 톤(`#FFFFFF` ↔ `#F8FAFC`) + `py-12 lg:py-8` 여백 적용.
+
+#### 2) 진행사항
+- **완료**:
+  - 레거시 판정 문구(`1단계 미검출`, `현금청산 고위험`, `정밀 확인 필요`, `위험 ·`, `주의 ·`, `신축 준공일`, `입주권 100% 확정`) 및 UI `PASS` 전수 스캔 **0건** 확인
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 10파일 53/53 PASS / Next.js 75/75 SSG 빌드 통과**
+  - GitHub `main` 푸시 및 Vercel 프로덕션 배포 `READY` + 라이브 페이지 확인
+- **다음 남은 항목 (운영자 직접 실행)**:
+  - `docs/content/seo_footprint_10_articles/` 원고 10편 순차 발행 및 서치어드바이저·서치콘솔 사이트맵 제출
+  - 사업자등록번호·통신판매업신고번호 푸터 실입력
+
+#### 3) 결정 사유 (Why)
+- 모바일(`lg` 미만)에서는 히어로(`#FFFFFF`) 바로 아래에 샘플 진단서 카드가 별도의 연쿨그레이 밴드(`#F1F5F9`)로 분리되어 섹션 01이 `#FFFFFF`로 시작해야 맺고 끊음이 선명한 반면, 데스크톱(`lg` 이상)에서는 샘플 카드가 히어로 우측 컬럼에 병렬 배치되므로 섹션 01이 `#F8FAFC`로 시작해야 히어로(`#FFFFFF`)와 대비가 살아난다. 이에 섹션 01~FAQ에 `bg-[#FFFFFF] lg:bg-[#F8FAFC]` / `bg-[#F8FAFC] lg:bg-[#FFFFFF]` 반응형 교차 패턴을 적용해 모바일과 데스크톱 양쪽 모두에서 인접 섹션 배경 중복을 0건으로 통제했다.
+
+#### 4) 주의사항 (Gotchas)
+- `RuleInput.landSplitDates`는 단수(`landSplitDate`)가 아닌 문자열 배열(`string[]`)이므로 `reportModel.ts`에서 R04(토지 분할) 기준 시점 추출 시 항상 배열 길이 확인 후 정렬·가드(`if (!latestSplit)`)를 유지해야 한다.
+- `PrecisionReportStatus` 4단계(`DISQUALIFIED | FIELD_VERIFY | CONDITION_NOTE | CLEAR`)가 리포트 화면·A4 인쇄·잠금 요약·샘플 데이터에 공유되므로, 새 판정 표시 추가 시 반드시 `STATUS_META`와 `OVERALL_VERDICT_META`를 단일 진실 원천으로 참조한다.
+
+---
+
 ### [2026-12-21 | REMOTE] 서울 정비구역 DB 2·3단계 확장 (`26곳 → 50곳`, 24개 자치구 96%) 및 오프사이트 검색 발자국 10편 완성 원고 구축
 
 #### 1) 변경사항

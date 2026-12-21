@@ -15,6 +15,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import {
+  OVERALL_VERDICT_META,
   STATUS_META,
   type PrecisionReportData,
   type PrecisionReportStatus,
@@ -48,7 +49,7 @@ function HorizontalTimelineBar({ timeline }: { timeline: TimelineComparison }) {
   return (
     <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 sm:p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-bold text-[#111827]">권리산정기준일 시점 비교 타임라인</span>
+        <span className="font-bold text-[#111827]">사업유형별 법정 기준 시점 대조 타임라인</span>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold font-mono-num ${
             timeline.isExceeded
@@ -69,7 +70,7 @@ function HorizontalTimelineBar({ timeline }: { timeline: TimelineComparison }) {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px] font-semibold">
           <span className="text-[#475569]">안전 구간 (기준일 이전)</span>
-          <span className="text-[#DC2626]">현금청산 위험 구간 (기준일 이후)</span>
+          <span className="text-[#DC2626]">입주권 탈락 구간 (기준일 이후)</span>
         </div>
         <div className="relative h-2.5 w-full rounded-full bg-[#E2E8F0] overflow-hidden flex">
           <div className="h-full w-1/2 bg-[#94A3B8]" />
@@ -119,6 +120,11 @@ function HorizontalTimelineBar({ timeline }: { timeline: TimelineComparison }) {
             {timeline.eventDate}{' '}
             <span className="text-xs font-bold">({timeline.deltaText})</span>
           </p>
+          {timeline.subDetail && (
+            <p className="mt-0.5 text-[11px] font-medium text-[#64748B] font-mono-num">
+              {timeline.subDetail}
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -201,8 +207,9 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
   }
 
   async function handleShareReport() {
+    const shareVerdict = OVERALL_VERDICT_META[data.overallVerdict];
     const shareTitle = `물딱지 X-ray 정밀 진단서 · ${data.address}`;
-    const shareText = `[물딱지 X-ray 정밀 진단서]\n대상 매물: ${data.address}${data.unitName ? ` ${data.unitName}` : ''} (${data.zoneName})\n종합 판정: ${STATUS_META[data.overallStatus].overallBadge} (위험 ${data.counts.danger}건 · 주의 ${data.counts.caution}건 · 1단계 미검출 ${data.counts.clear}건)\n핵심 결론: ${data.headlineConclusion}`;
+    const shareText = `[물딱지 X-ray 정밀 진단서]\n대상 매물: ${data.address}${data.unitName ? ` ${data.unitName}` : ''} (${data.zoneName})\n종합 판정: ${shareVerdict.badge} (탈락 사유 ${data.counts.disqualified}건 · 현장 확인 ${data.counts.fieldVerify}건 · 조건 유의 ${data.counts.conditionNote}건 · 공부 결격 없음 ${data.counts.clear}건)\n핵심 결론: ${data.headlineConclusion}`;
     const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://jegaebaltester.vercel.app';
 
     try {
@@ -249,7 +256,7 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
     .map((c, idx) => `${idx + 1}. ${c.title}\n${c.body}`)
     .join('\n\n');
 
-  const overallMeta = STATUS_META[data.overallStatus];
+  const verdictMeta = OVERALL_VERDICT_META[data.overallVerdict];
   const fullPropertyTitle = `${data.address}${data.unitName ? ` ${data.unitName}` : ''}`;
   const completedChecks = Object.values(checklistState).filter(Boolean).length;
 
@@ -320,16 +327,17 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
             </span>
           </div>
 
-          {/* 종합 판정 배지(좌) + 3칸 미니 상태 필(우) */}
+          {/* 종합 판정 배지(좌) + 4칸 행동 판정 필(우) */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5">
             <div className="flex items-center gap-2.5">
               <span className="text-xs font-semibold text-[#64748B]">종합 판정</span>
-              <StatusDotPill status={data.overallStatus} label={overallMeta.overallBadge} />
+              <StatusDotPill status={verdictMeta.status} label={verdictMeta.badge} />
             </div>
             <div className="flex flex-wrap items-center gap-2 font-mono-num">
-              <StatusDotPill status="DANGER" label={`위험 ${data.counts.danger}건`} />
-              <StatusDotPill status="CAUTION" label={`주의 ${data.counts.caution}건`} />
-              <StatusDotPill status="CLEAR" label={`1단계 미검출 ${data.counts.clear}건`} />
+              <StatusDotPill status="DISQUALIFIED" label={`탈락 사유 ${data.counts.disqualified}건`} />
+              <StatusDotPill status="FIELD_VERIFY" label={`현장 확인 ${data.counts.fieldVerify}건`} />
+              <StatusDotPill status="CONDITION_NOTE" label={`조건 유의 ${data.counts.conditionNote}건`} />
+              <StatusDotPill status="CLEAR" label={`공부 결격 없음 ${data.counts.clear}건`} />
             </div>
           </div>
 
@@ -340,10 +348,10 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
 
           {/* 지금 당장 해야 할 행동 1가지 */}
           <div
-            className={`rounded-[12px] border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${overallMeta.tintBoxClass}`}
+            className={`rounded-[12px] border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${verdictMeta.tintBoxClass}`}
           >
             <div className="space-y-1">
-              <p className={`text-xs font-bold ${overallMeta.textClass}`}>
+              <p className={`text-xs font-bold ${verdictMeta.textClass}`}>
                 지금 당장 해야 할 행동 1가지
               </p>
               <p className="text-sm font-bold text-[#111827]">{data.immediateAction.title}</p>
@@ -359,27 +367,27 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
           </div>
         </section>
 
-        {/* [2단] 치명 리스크 정밀 해부 카드 (위험·주의 항목만 상단 집중) */}
+        {/* [2단] 치명 리스크 정밀 해부 카드 (탈락 사유·현장 확인·조건 유의 항목만 상단 집중) */}
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <div className="space-y-0.5">
               <h2 className="text-[17px] sm:text-[18px] font-bold text-[#111827]">
-                핵심 위험·주의 정밀 해부
+                핵심 탈락 사유 · 확인 항목 정밀 해부
               </h2>
               <p className="text-xs text-[#64748B]">
-                확인된 위험 {data.counts.danger}건과 주의 {data.counts.caution}건만 상단에 집중 정리했습니다. 나머지 항목은 아래 17대 전수 점검표에서 확인하세요.
+                확인된 탈락 사유 {data.counts.disqualified}건 · 현장 확인 {data.counts.fieldVerify}건 · 조건 유의 {data.counts.conditionNote}건만 상단에 집중 정리했습니다. 나머지 항목은 아래 17대 전수 점검표에서 확인하세요.
               </p>
             </div>
           </div>
 
           {data.criticalItems.length === 0 ? (
             <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
-              <StatusDotPill status="CLEAR" label="1단계 공부상 위험·주의 미검출" />
+              <StatusDotPill status="CLEAR" label="공부 결격 없음 (17개 항목)" />
               <p className="text-sm font-bold text-[#111827]">
-                17대 법령·공부 대조에서 즉시 결격 신호가 감지되지 않았습니다.
+                17대 법령·공부 대조에서 입주권 탈락 사유가 확인되지 않았습니다.
               </p>
               <p className="text-xs text-[#334155] leading-relaxed">
-                다만 등기부등본에 나타나지 않는 매도인·배우자의 구역 내 추가 주택 보유 여부(다물권 합산)는 아래 4단 계약 현장 방어 키트로 반드시 확인하셔야 합니다.
+                등기부에 나타나지 않는 집주인 다물권 여부는 2단계 현장 확인서로 최종 확인해야 합니다.
               </p>
             </div>
           ) : (
@@ -462,9 +470,10 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
             {(
               [
                 { key: 'ALL', label: `전체 ${data.all17Items.length}` },
-                { key: 'DANGER', label: `위험 ${data.counts.danger}` },
-                { key: 'CAUTION', label: `주의 ${data.counts.caution}` },
-                { key: 'CLEAR', label: `1단계 미검출 ${data.counts.clear}` },
+                { key: 'DISQUALIFIED', label: `탈락 사유 ${data.counts.disqualified}` },
+                { key: 'FIELD_VERIFY', label: `현장 확인 ${data.counts.fieldVerify}` },
+                { key: 'CONDITION_NOTE', label: `조건 유의 ${data.counts.conditionNote}` },
+                { key: 'CLEAR', label: `공부 결격 없음 ${data.counts.clear}` },
               ] as Array<{ key: FilterKey; label: string }>
             ).map((tab) => {
               const active = tableFilter === tab.key;
@@ -502,11 +511,13 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
                   <tr
                     key={row.id}
                     className={
-                      row.status === 'DANGER'
+                      row.status === 'DISQUALIFIED'
                         ? 'bg-[#FEF2F2]/45'
-                        : row.status === 'CAUTION'
+                        : row.status === 'FIELD_VERIFY'
                           ? 'bg-[#FFFBEB]/45'
-                          : ''
+                          : row.status === 'CONDITION_NOTE'
+                            ? 'bg-[#F1F5F9]/60'
+                            : ''
                     }
                   >
                     <td className="px-3.5 py-3 font-bold text-[#111827]">{row.area}</td>
@@ -523,6 +534,10 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
               </tbody>
             </table>
           </div>
+
+          <p className="text-[11px] leading-relaxed text-[#64748B]">
+            ※ &lsquo;공부 결격 없음&rsquo;은 해당 공부 항목에 입주권 결격 사유가 없다는 객관적 사실 표기이며, 등기부에 나타나지 않는 집주인 다물권 여부는 2단계 현장 확인서로 최종 확인해야 합니다.
+          </p>
         </section>
 
         {/* [4단] 결과 자동 연동 '계약 현장 방어 키트 4종' */}
@@ -856,11 +871,11 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
             <div className="col-span-5 border-l border-[#CBD5E1] pl-2.5 space-y-0.5">
               <p className="text-[9.5px] font-bold text-[#475569]">종합 판정 결과</p>
               <p className="text-[12px] font-extrabold text-[#111827]">
-                [{overallMeta.overallBadge}]
+                [{verdictMeta.badge}]
               </p>
-              <p className="text-[9.5px] font-bold font-mono-num">
-                위험 {data.counts.danger}건 · 주의 {data.counts.caution}건 · 1단계 미검출{' '}
-                {data.counts.clear}건
+              <p className="text-[9px] font-bold font-mono-num">
+                탈락 사유 {data.counts.disqualified}건 · 현장 확인 {data.counts.fieldVerify}건 · 조건 유의{' '}
+                {data.counts.conditionNote}건 · 공부 결격 없음 {data.counts.clear}건
               </p>
             </div>
           </div>
@@ -873,7 +888,7 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
           {data.criticalItems.length > 0 && (
             <div className="space-y-1">
               <h2 className="text-[11px] font-extrabold border-b border-[#CBD5E1] pb-0.5">
-                1. 핵심 위험·주의 근거 대조 요약
+                1. 핵심 탈락 사유 · 확인 항목 근거 대조 요약
               </h2>
               <table className="w-full border-collapse border border-[#94A3B8] text-[9px]">
                 <thead>
@@ -936,7 +951,7 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
                     <td className="border border-[#CBD5E1] px-1.5 py-0.5">{row.lawRef}</td>
                     <td className="border border-[#CBD5E1] px-1.5 py-0.5 text-right font-extrabold whitespace-nowrap">
                       {row.status === 'CLEAR'
-                        ? '1단계 미검출'
+                        ? '공부 결격 없음'
                         : `[${STATUS_META[row.status].shortLabel}]`}
                     </td>
                   </tr>

@@ -371,8 +371,8 @@ export function WeaponDemoAndRulesSection() {
               cutoffDate="2026-04-24"
               cutoffLabel="신길동 구역 권리산정기준일"
               eventDate="2026-04-25"
-              eventLabel="착공 / 전환 기준일"
-              deltaBadge="+1일 초과 · 위험"
+              eventLabel="이 집 착공·전환 기준일"
+              deltaBadge="+1일 초과 · 탈락 사유"
               lawChip="도정법 제77조 · 서울시보 고시"
               theme="light"
             />
@@ -381,21 +381,21 @@ export function WeaponDemoAndRulesSection() {
                 <span className="font-semibold text-[#111827]">기준일 4시점 대조</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-bold text-[#DC2626]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-                  위험
+                  입주권 탈락 사유
                 </span>
               </div>
               <div className="py-1.5 sm:px-4 flex items-center justify-between">
                 <span className="font-semibold text-[#111827]">말소 임차권등기</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-bold text-[#B45309]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-                  주의
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-bold text-[#334155]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
+                  매수 조건 유의
                 </span>
               </div>
               <div className="py-1.5 sm:pl-4 flex items-center justify-between">
                 <span className="font-semibold text-[#111827]">나머지 15개 항목</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-bold text-[#334155]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
-                  1단계 미검출
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-bold text-[#475569]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" />
+                  공부 결격 없음
                 </span>
               </div>
             </div>
@@ -548,6 +548,16 @@ export function WeaponDemoAndRulesSection() {
 
       {/* [신뢰 장치 3] 블랙박스 → 화이트박스 17대 법령 근거 투명성 표 */}
       <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
+        {/* 히어로에서 이동한 공공 1차 대조 기준 바 */}
+        <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] leading-snug">
+          <p className="text-[#475569]">
+            <strong className="font-semibold text-[#111827]">대조 기준:</strong> 서울시보 정비구역 고시 · 서울시 도시정비조례 · 국토부 건축HUB · 대법원 등기부 항목
+          </p>
+          <span className="text-[11px] font-semibold text-[#64748B] font-mono-num shrink-0">
+            2026.12.21 검수
+          </span>
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <p className="text-[13px] text-[#334155] leading-[1.6] max-w-3xl">
             AI가 느낌으로 추측하지 않습니다. 1단계 검사는 도시정비법과 서울시 도시정비조례, 구역별 권리산정기준일 고시에 따른 17개 고정 규칙으로 공부를 기계적으로 대조합니다.

@@ -88,21 +88,21 @@ const SELF_DECEPTION_REBUTTALS = [
 
 const BEFORE_AFTER_CASES = [
   {
-    tag: '근생빌라 위반 · 위험',
+    tag: '근생빌라 위반 · 입주권 탈락 사유',
     source: '용산·동작 ○○동 · 2026',
     tone: 'red' as const,
     fieldQuote: '"1층이지만 집처럼 쓰고 있고, 신통기획이라 입주권 문제없어요."',
     verdict: '건축물대장 근린생활시설 포착 · 서울시 개정 규정상 원칙적 현금청산 대상',
   },
   {
-    tag: '사도 지분 분할 · 위험',
+    tag: '사도 지분 분할 · 입주권 탈락 사유',
     source: '강동·광진 ○○동 · 2025',
     tone: 'red' as const,
     fieldQuote: '"대지지분도 포함돼 있고 급매로 싸게 나온 알짜 매물입니다."',
     verdict: '지목 도로(사도) 혼입 및 토허제 충돌 포착 · 기준일 이후 분할 시 입주권 박탈',
   },
   {
-    tag: '1세대 다물권 · 2단계 방어',
+    tag: '1세대 다물권 · 현장 확인 필수',
     source: '대법원 판례 · 2023',
     tone: 'navy' as const,
     fieldQuote: '"등기부 보세요. 집주인 이름으로 된 집이 딱 이 한 채뿐입니다."',
@@ -117,12 +117,12 @@ export default async function HomePage() {
   return (
     <div className="bg-[#FFFFFF]">
       <PageEventTracker eventName="landing_view" />
-      {/* Hero (순백 #FFFFFF · 모눈 제거) */}
+      {/* Hero (순백 #FFFFFF · 모바일에서는 샘플 카드 #F1F5F9 밴드 분리) */}
       <HeroSplitSection />
 
-      {/* Section 01. 왜 현금청산이 흔한가 (#F8FAFC) */}
-      <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-3">
+      {/* Section 01. 왜 현금청산이 흔한가 (모바일 #FFFFFF / 데스크톱 #F8FAFC) */}
+      <section className="bg-[#FFFFFF] lg:bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8 space-y-4">
           {/* 1) 상단 헤더 */}
           <div className="text-center space-y-2 max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
@@ -299,9 +299,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Section 02. 2단계 안전 프로토콜 (#FFFFFF) */}
-      <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
+      {/* Section 02. 2단계 안전 프로토콜 (모바일 #F8FAFC / 데스크톱 #FFFFFF) */}
+      <section className="bg-[#F8FAFC] lg:bg-[#FFFFFF] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8 space-y-5">
           <div className="text-center space-y-2 max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
               02 · 2단계 안전 프로토콜
@@ -317,8 +317,8 @@ export default async function HomePage() {
           </div>
 
           {/* 역설적 신뢰 고백 콜아웃 (좌측 4px 바 제거 · 상단 상태 필 + 1px 보더) */}
-          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-bold text-[#334155]">
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-white lg:bg-[#F8FAFC] px-5 py-4 space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] lg:bg-white border border-[#E2E8F0] px-2.5 py-0.5 text-[11px] font-bold text-[#334155]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0F172A]" />
               솔직한 안내
             </span>
@@ -342,7 +342,7 @@ export default async function HomePage() {
               </h3>
               <p className="text-[14px] text-[#334155] leading-[1.6]">
                 서울시보 기준일·건축물대장·등기부 취소선까지 17대 룰로 교차 대조합니다. 모두 통과해도 과신을 막기 위해{' '}
-                <strong className="text-[#111827]">&lsquo;1단계 미검출&rsquo;</strong>로 표기합니다.
+                <strong className="text-[#111827]">&lsquo;공부 결격 없음&rsquo;</strong>으로 객관 표기합니다.
               </p>
             </div>
 
@@ -351,7 +351,7 @@ export default async function HomePage() {
               <ArrowDown className="md:hidden h-4 w-4" />
             </div>
 
-            <div className="flex-1 rounded-[14px] border border-[#CBD5E1] bg-[#F8FAFC] p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
+            <div className="flex-1 rounded-[14px] border border-[#CBD5E1] bg-white lg:bg-[#F8FAFC] p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-2.5 py-0.5 text-[11px] font-bold text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
                 2단계 핵심 방어
@@ -367,9 +367,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Section 03. 실제 적발 사례 최신 3선 (단일 화이트 카드 3단 구조 · 좌측 세로 바·영문 코드 제거) */}
-      <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-5">
+      {/* Section 03. 실제 적발 사례 최신 3선 (모바일 #FFFFFF / 데스크톱 #F8FAFC) */}
+      <section className="bg-[#FFFFFF] lg:bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8 space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div className="space-y-1.5">
               <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
@@ -431,23 +431,23 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 비교표. 기존 대안과의 비교 (#FFFFFF) */}
-      <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6">
+      {/* 비교표. 기존 대안과의 비교 (모바일 #F8FAFC / 데스크톱 #FFFFFF) */}
+      <section className="bg-[#F8FAFC] lg:bg-[#FFFFFF] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8">
           <ContrastTableSection />
         </div>
       </section>
 
-      {/* Section 04. 계약 현장 방어 무기 (#F8FAFC) */}
-      <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6">
+      {/* Section 04. 계약 현장 방어 무기 (모바일 #FFFFFF / 데스크톱 #F8FAFC) */}
+      <section className="bg-[#FFFFFF] lg:bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8">
           <WeaponDemoAndRulesSection />
         </div>
       </section>
 
-      {/* Section 05. 오픈 특가 요금제 (#FFFFFF · 가격 앵커 다크 제거 · 1.5px 추천 카드) */}
-      <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
+      {/* Section 05. 오픈 특가 요금제 (모바일 #F8FAFC / 데스크톱 #FFFFFF) */}
+      <section className="bg-[#F8FAFC] lg:bg-[#FFFFFF] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8 space-y-5">
           <div className="text-center space-y-1.5 max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
               05 · 오픈 특가 요금제
@@ -458,7 +458,7 @@ export default async function HomePage() {
           </div>
 
           {/* 경량 라이트 가격 비교 요약 바 (다크 네이비 제거) */}
-          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 text-center text-xs sm:text-sm text-[#475569] font-mono-num">
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-white lg:bg-[#F8FAFC] px-5 py-3 text-center text-xs sm:text-sm text-[#475569] font-mono-num">
             <span>가계약금 3,000만 원 · 변호사 사전 검증 50~200만 원</span>
             <span className="mx-2 text-[#94A3B8]">→</span>
             <strong className="font-bold text-[#111827]">
@@ -467,7 +467,7 @@ export default async function HomePage() {
           </div>
 
           {/* [신뢰 장치 4] 한계 선공개 & 역설적 거절 블록 */}
-          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-white lg:bg-[#F8FAFC] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div className="lg:col-span-7 space-y-1.5">
               <p className="text-sm font-bold text-[#111827]">
                 결제 전에 먼저 솔직하게 말씀드립니다
@@ -555,7 +555,7 @@ export default async function HomePage() {
 
                 {/* 경량 시나리오 안내 박스 */}
                 <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[13px] text-[#334155] leading-relaxed">
-                  첫 후보에서 <strong className="text-[#DC2626]">현금청산 위험</strong>이 뜨면 다음 후보 2곳을 더 봐야 합니다. 단건 2번(58,000원)에{' '}
+                  첫 후보에서 <strong className="text-[#DC2626]">입주권 탈락 사유</strong>가 확인되면 다음 후보 2곳을 더 봐야 합니다. 단건 2번(58,000원)에{' '}
                   <strong className="font-mono-num text-[#111827]">1,000원</strong>만 더하면 3건 검사 + 비교표까지 열립니다.
                 </div>
 
@@ -597,7 +597,7 @@ export default async function HomePage() {
                 결제 후 열람 전 7일 이내 환불 가능 · 기준일 및 공부 인식·대조 오류 시 무료 재검사 또는 100% 환불
               </p>
               <span className="text-xs font-semibold text-[#64748B] font-mono-num">
-                7일 차액 업그레이드 · 위험 적발 시 다음 후보 50% 할인
+                7일 차액 업그레이드 · 탈락 사유 적발 시 다음 후보 50% 할인
               </span>
             </div>
             <p className="text-[13px] text-[#334155] leading-[1.6]">
@@ -607,23 +607,23 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Section 06. 서울시보 검수 구역 (#F8FAFC) */}
-      <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
+      {/* Section 06. 서울시보 검수 구역 (모바일 #FFFFFF / 데스크톱 #F8FAFC) */}
+      <section className="bg-[#FFFFFF] lg:bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8 space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div className="space-y-1">
               <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
                 06 · 서울시보 검수 구역
               </p>
               <h2 className="text-[22px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#111827] leading-[1.3]">
-                서울 25개구 전수 조회 지원 · 주요 정비구역 고시문 검수 완료
+                서울 25개구 전수 조회 · 50개 핵심 구역 고시문 검수 완료
               </h2>
             </div>
             <Link
               href="/zones"
               className="inline-flex items-center gap-1 text-xs font-bold text-[#111827] underline underline-offset-4 hover:text-[#475569] shrink-0"
             >
-              검수 구역 디렉토리 보기
+              50개 검수 구역 디렉토리 보기
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -658,9 +658,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* FAQ + [신뢰 장치 6] 제작자 진정성 노트 (#FFFFFF) */}
-      <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
+      {/* FAQ + [신뢰 장치 6] 제작자 진정성 노트 (모바일 #F8FAFC / 데스크톱 #FFFFFF) */}
+      <section className="bg-[#F8FAFC] lg:bg-[#FFFFFF] border-b border-[#E2E8F0]">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8 space-y-5">
           <LandingFaqSection />
 
           {/* [신뢰 장치 6] 제작자 진정성 노트 (최하단 다크 CTA 바로 위 · max-w 760px) */}

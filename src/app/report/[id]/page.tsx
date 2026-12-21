@@ -12,11 +12,13 @@ import {
 import { getAuditReportById } from '@/lib/store/reportStore';
 import { buildReportResponseDTO, type StoredAuditReport } from '@/lib/reports/paywallDto';
 import {
+  OVERALL_VERDICT_META,
   STATUS_META,
   adaptUnlockedReportToPrecisionData,
-  mapOverallGradeToStatus,
   mapSeverityToStatus,
+  resolveOverallVerdict,
   sanitizeDisplayText,
+  type OverallVerdictKey,
   type PrecisionReportStatus,
 } from '@/lib/reports/reportModel';
 import PaywallGateCard from '@/components/PaywallGateCard';
@@ -83,18 +85,8 @@ function LockedStatusPill({
   );
 }
 
-function buildLockedHeadline(
-  status: PrecisionReportStatus,
-  dangerCount: number,
-  cautionCount: number
-): string {
-  if (status === 'DANGER') {
-    return `가계약 보류 권고: 치명적 현금청산 위험 ${dangerCount}건을 포함해 총 ${dangerCount + cautionCount}건의 확인 신호가 감지되었습니다.`;
-  }
-  if (status === 'CAUTION') {
-    return `계약 전 구청·서류 확인 필요: 정밀 확인이 필요한 주의 신호 ${cautionCount}건이 감지되었습니다.`;
-  }
-  return '1단계 공부 대조에서 결격 신호는 미검출이나, 등기부에 나오지 않는 매도인 다물권 확인이 반드시 필요합니다.';
+function buildLockedHeadline(verdictKey: OverallVerdictKey): string {
+  return OVERALL_VERDICT_META[verdictKey].headline;
 }
 
 export default async function ReportDetailPage({
@@ -142,13 +134,18 @@ export default async function ReportDetailPage({
   }
 
   // 상태 A: 결제 전 요약(잠금) → 데스크톱 60:40 2컬럼 + 우측 sticky 결제 박스
-  const overallStatus = mapOverallGradeToStatus(dto.overallGrade);
-  const overallMeta = STATUS_META[overallStatus];
-  const dangerCount = dto.counts.red;
-  const cautionCount = dto.counts.orange + dto.counts.yellow;
+  const disqualifiedCount = dto.counts.red;
+  const fieldVerifyCount = dto.counts.orange;
+  const conditionNoteCount = dto.counts.yellow;
   const clearCount = dto.counts.pass;
-  const flaggedCount = dangerCount + cautionCount;
-  const lockedHeadline = buildLockedHeadline(overallStatus, dangerCount, cautionCount);
+  const flaggedCount = disqualifiedCount + fieldVerifyCount + conditionNoteCount;
+  const overallVerdict = resolveOverallVerdict({
+    disqualified: disqualifiedCount,
+    fieldVerify: fieldVerifyCount,
+    conditionNote: conditionNoteCount,
+  });
+  const verdictMeta = OVERALL_VERDICT_META[overallVerdict];
+  const lockedHeadline = buildLockedHeadline(overallVerdict);
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen">
@@ -176,43 +173,55 @@ export default async function ReportDetailPage({
                 <p className="text-xs font-semibold text-[#475569]">
                   {dto.meta.address} {dto.meta.unitName ?? ''} · {dto.meta.zoneName}
                 </p>
-                <LockedStatusPill status={overallStatus} label={overallMeta.overallBadge} />
+                <LockedStatusPill status={verdictMeta.status} label={verdictMeta.badge} />
               </div>
 
               <h1 className="text-[18px] sm:text-[20px] font-bold leading-snug text-[#111827]">
                 {lockedHeadline}
               </h1>
 
-              {/* 3칸 미니 상태 요약 */}
-              <div className="grid grid-cols-3 gap-2.5 font-mono-num">
+              {/* 4칸 행동 판정 요약 */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-num">
                 <div className="rounded-[12px] border border-[#E2E8F0] bg-[#FEF2F2]/60 p-3 text-center">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#DC2626]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-                    위험
+                    탈락 사유
                   </div>
                   <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#DC2626]">
-                    {dangerCount}
+                    {disqualifiedCount}
                   </p>
                 </div>
                 <div className="rounded-[12px] border border-[#E2E8F0] bg-[#FFFBEB]/70 p-3 text-center">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#B45309]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-                    주의
+                    현장 확인
                   </div>
                   <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#B45309]">
-                    {cautionCount}
+                    {fieldVerifyCount}
+                  </p>
+                </div>
+                <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F1F5F9]/80 p-3 text-center">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#334155]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
+                    조건 유의
+                  </div>
+                  <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#334155]">
+                    {conditionNoteCount}
                   </p>
                 </div>
                 <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-center">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#475569]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" />
-                    1단계 미검출
+                    공부 결격 없음
                   </div>
                   <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#111827]">
                     {clearCount}
                   </p>
                 </div>
               </div>
+              <p className="text-[11px] text-[#64748B] leading-relaxed">
+                등기부에 나타나지 않는 집주인 다물권 여부는 2단계 현장 확인서로 최종 확인해야 합니다.
+              </p>
             </section>
 
             {/* 실제 검출 항목 1건 맛보기 */}
@@ -322,7 +331,7 @@ export default async function ReportDetailPage({
             <PaywallGateCard
               reportId={dto.reportId}
               flaggedCount={flaggedCount}
-              redCount={dangerCount}
+              redCount={disqualifiedCount}
             />
           </div>
         </div>

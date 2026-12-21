@@ -208,7 +208,7 @@ export default async function OpenGraphImage() {
                 padding: '4px 10px',
               }}
             >
-              현금청산 고위험
+              계약 보류 권고
             </div>
           </div>
 
@@ -237,21 +237,21 @@ export default async function OpenGraphImage() {
                   color: '#0F172A',
                 }}
               >
-                <span>등기부는 깨끗하지만,</span>
+                <span>입주권 탈락 사유가 확인되었습니다.</span>
                 <div style={{ display: 'flex', flexDirection: 'row', gap: '5px' }}>
-                  <span>기준일 이후 신축이라</span>
-                  <span style={{ color: '#DC2626' }}>입주권이 안 나옵니다</span>
+                  <span>가계약금 송금을</span>
+                  <span style={{ color: '#DC2626' }}>보류하세요.</span>
                 </div>
               </div>
             </div>
 
-            {/* 3칸 미니 상태 필 (영문 RED/ORANGE 제거) */}
+            {/* 3칸 미니 상태 필 */}
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: '8px',
+                gap: '6px',
                 fontSize: '11px',
                 fontWeight: 700,
                 paddingBottom: '12px',
@@ -266,25 +266,11 @@ export default async function OpenGraphImage() {
                   backgroundColor: '#FEF2F2',
                   color: '#DC2626',
                   borderRadius: '9999px',
-                  padding: '3px 9px',
+                  padding: '3px 8px',
                 }}
               >
                 <div style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#DC2626' }} />
-                <span>위험 1</span>
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  backgroundColor: '#FFFBEB',
-                  color: '#B45309',
-                  borderRadius: '9999px',
-                  padding: '3px 9px',
-                }}
-              >
-                <div style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#D97706' }} />
-                <span>주의 1</span>
+                <span>탈락 사유 1</span>
               </div>
               <div
                 style={{
@@ -294,11 +280,25 @@ export default async function OpenGraphImage() {
                   backgroundColor: '#F1F5F9',
                   color: '#334155',
                   borderRadius: '9999px',
-                  padding: '3px 9px',
+                  padding: '3px 8px',
                 }}
               >
                 <div style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#64748B' }} />
-                <span>1단계 미검출 15</span>
+                <span>조건 유의 1</span>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#F8FAFC',
+                  color: '#475569',
+                  borderRadius: '9999px',
+                  padding: '3px 8px',
+                }}
+              >
+                <div style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#94A3B8' }} />
+                <span>공부 결격 없음 15</span>
               </div>
             </div>
 
@@ -313,8 +313,8 @@ export default async function OpenGraphImage() {
                   fontWeight: 700,
                 }}
               >
-                <span style={{ color: '#64748B' }}>서울시 신통기획 소급 기준일 대조</span>
-                <span style={{ color: '#DC2626' }}>+168일 초과</span>
+                <span style={{ color: '#64748B' }}>사업유형별 법정 기준 시점 대조</span>
+                <span style={{ color: '#DC2626' }}>착공 +21일 초과</span>
               </div>
 
               <div
@@ -349,7 +349,7 @@ export default async function OpenGraphImage() {
                   </span>
                 </div>
 
-                {/* 우측 현금청산 위험 구간 */}
+                {/* 우측 입주권 탈락 구간 */}
                 <div
                   style={{
                     width: '191px',
@@ -363,7 +363,7 @@ export default async function OpenGraphImage() {
                   }}
                 >
                   <span style={{ fontSize: '11px', fontWeight: 700, color: '#DC2626' }}>
-                    현금청산 위험 구간
+                    입주권 탈락 구간
                   </span>
                 </div>
 
@@ -410,7 +410,7 @@ export default async function OpenGraphImage() {
                   입주권 마지노선
                 </div>
 
-                {/* 우측 신축 준공 핀 라벨 */}
+                {/* 우측 착공신고일 핀 라벨 */}
                 <div
                   style={{
                     position: 'absolute',
@@ -428,7 +428,7 @@ export default async function OpenGraphImage() {
                     borderRadius: '4px',
                   }}
                 >
-                  2022.07.15 준공 (+168일)
+                  2022.02.18 착공 (+21일)
                 </div>
               </div>
             </div>
@@ -461,10 +461,10 @@ export default async function OpenGraphImage() {
                 }}
               >
                 <span style={{ fontSize: '11px', fontWeight: 400, color: '#64748B' }}>
-                  이 집 신축 준공일
+                  이 집 법정 기준 시점 (착공일)
                 </span>
                 <span style={{ fontSize: '16px', fontWeight: 700, color: '#DC2626' }}>
-                  2022.07.15
+                  2022.02.18
                 </span>
               </div>
             </div>

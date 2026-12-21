@@ -1,7 +1,16 @@
 import type { UnlockedReportDTO } from '@/lib/reports/paywallDto';
 import type { OverallGrade, RuleId, RuleInput, RuleResult, Severity } from '@/lib/rules/types';
 
-export type PrecisionReportStatus = 'DANGER' | 'CAUTION' | 'CLEAR';
+export type PrecisionReportStatus =
+  | 'DISQUALIFIED'
+  | 'FIELD_VERIFY'
+  | 'CONDITION_NOTE'
+  | 'CLEAR';
+
+export type OverallVerdictKey =
+  | 'HOLD_CONTRACT'
+  | 'PROCEED_AFTER_VERIFY'
+  | 'PROCEED_WITH_CONDITION';
 
 export interface TimelineComparison {
   cutoffDate: string;
@@ -9,6 +18,7 @@ export interface TimelineComparison {
   eventDate: string;
   eventLabel: string;
   deltaText: string;
+  subDetail?: string;
   isExceeded: boolean;
 }
 
@@ -22,7 +32,7 @@ export interface FactComparisonRow {
 
 export interface CriticalRiskItem {
   id: string;
-  status: 'DANGER' | 'CAUTION';
+  status: Exclude<PrecisionReportStatus, 'CLEAR'>;
   title: string;
   lawRef: string;
   timeline?: TimelineComparison;
@@ -69,9 +79,11 @@ export interface PrecisionReportData {
   projectTypeLabel: string;
   rightsCutoffDate: string | null;
   overallStatus: PrecisionReportStatus;
+  overallVerdict: OverallVerdictKey;
   counts: {
-    danger: number;
-    caution: number;
+    disqualified: number;
+    fieldVerify: number;
+    conditionNote: number;
     clear: number;
   };
   headlineConclusion: string;
@@ -112,32 +124,40 @@ export const STATUS_META: Record<
   PrecisionReportStatus,
   {
     shortLabel: string;
-    overallBadge: string;
+    filterLabel: string;
     dotColor: string;
     pillClass: string;
     tintBoxClass: string;
     textClass: string;
   }
 > = {
-  DANGER: {
-    shortLabel: '위험',
-    overallBadge: '현금청산 고위험',
+  DISQUALIFIED: {
+    shortLabel: '입주권 탈락 사유',
+    filterLabel: '탈락 사유',
     dotColor: 'bg-[#DC2626]',
     pillClass: 'border-red-200 bg-[#FEF2F2] text-[#DC2626]',
     tintBoxClass: 'border-red-200/80 bg-[#FEF2F2]',
     textClass: 'text-[#DC2626]',
   },
-  CAUTION: {
-    shortLabel: '주의',
-    overallBadge: '정밀 확인 필요',
+  FIELD_VERIFY: {
+    shortLabel: '현장 확인 필수',
+    filterLabel: '현장 확인',
     dotColor: 'bg-[#D97706]',
     pillClass: 'border-amber-200 bg-[#FFFBEB] text-[#B45309]',
     tintBoxClass: 'border-amber-200/80 bg-[#FFFBEB]',
     textClass: 'text-[#B45309]',
   },
+  CONDITION_NOTE: {
+    shortLabel: '매수 조건 유의',
+    filterLabel: '조건 유의',
+    dotColor: 'bg-[#64748B]',
+    pillClass: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]',
+    tintBoxClass: 'border-[#CBD5E1] bg-[#F1F5F9]',
+    textClass: 'text-[#334155]',
+  },
   CLEAR: {
-    shortLabel: '1단계 미검출',
-    overallBadge: '1단계 미검출',
+    shortLabel: '공부 결격 없음',
+    filterLabel: '공부 결격 없음',
     dotColor: 'bg-[#94A3B8]',
     pillClass: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
     tintBoxClass: 'border-[#E2E8F0] bg-[#F8FAFC]',
@@ -145,16 +165,88 @@ export const STATUS_META: Record<
   },
 };
 
-export function mapSeverityToStatus(severity: Severity): PrecisionReportStatus {
-  if (severity === 'RED') return 'DANGER';
-  if (severity === 'ORANGE' || severity === 'YELLOW') return 'CAUTION';
-  return 'CLEAR';
+export const OVERALL_VERDICT_META: Record<
+  OverallVerdictKey,
+  {
+    badge: string;
+    headline: string;
+    status: PrecisionReportStatus;
+    dotColor: string;
+    pillClass: string;
+    tintBoxClass: string;
+    textClass: string;
+  }
+> = {
+  HOLD_CONTRACT: {
+    badge: '계약 보류 권고',
+    headline: '입주권 탈락 사유가 확인되었습니다. 가계약금 송금을 보류하세요.',
+    status: 'DISQUALIFIED',
+    dotColor: 'bg-[#DC2626]',
+    pillClass: 'border-red-200 bg-[#FEF2F2] text-[#DC2626]',
+    tintBoxClass: 'border-red-200/80 bg-[#FEF2F2]',
+    textClass: 'text-[#DC2626]',
+  },
+  PROCEED_AFTER_VERIFY: {
+    badge: '확인 후 진행 가능',
+    headline:
+      '집 자체에는 입주권 결격 사유가 없습니다. 집주인 다물권 등 필수 확인 항목만 통과하면 진행 가능합니다.',
+    status: 'FIELD_VERIFY',
+    dotColor: 'bg-[#D97706]',
+    pillClass: 'border-amber-200 bg-[#FFFBEB] text-[#B45309]',
+    tintBoxClass: 'border-amber-200/80 bg-[#FFFBEB]',
+    textClass: 'text-[#B45309]',
+  },
+  PROCEED_WITH_CONDITION: {
+    badge: '조건 충족 시 진행',
+    headline:
+      '집 자체에는 입주권 결격 사유가 없습니다. 단, 2년 실거주 등 매수 조건을 충족할 수 있을 때만 계약하세요.',
+    status: 'CONDITION_NOTE',
+    dotColor: 'bg-[#64748B]',
+    pillClass: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]',
+    tintBoxClass: 'border-[#CBD5E1] bg-[#F1F5F9]',
+    textClass: 'text-[#334155]',
+  },
+};
+
+export function resolveOverallVerdict(counts: {
+  disqualified: number;
+  fieldVerify: number;
+  conditionNote: number;
+}): OverallVerdictKey {
+  if (counts.disqualified > 0) return 'HOLD_CONTRACT';
+  if (counts.fieldVerify > 0) return 'PROCEED_AFTER_VERIFY';
+  if (counts.conditionNote > 0) return 'PROCEED_WITH_CONDITION';
+  return 'PROCEED_AFTER_VERIFY';
+}
+
+export function mapSeverityToStatus(
+  severity: Severity,
+  ruleId?: RuleId,
+  input?: RuleInput
+): PrecisionReportStatus {
+  if (severity === 'RED') return 'DISQUALIFIED';
+  if (severity === 'PASS') return 'CLEAR';
+
+  // 토허제 2년 실거주·과거 말소 임차권 정산 등 매수 조건 성격은 CONDITION_NOTE로 명확히 분리
+  if (ruleId === 'R14') return 'CONDITION_NOTE';
+  if (ruleId === 'R13' && input && input.activeEncumbrances.length === 0) {
+    return 'CONDITION_NOTE';
+  }
+  if (severity === 'YELLOW') return 'CONDITION_NOTE';
+  return 'FIELD_VERIFY';
 }
 
 export function mapOverallGradeToStatus(grade: OverallGrade): PrecisionReportStatus {
-  if (grade === 'RED') return 'DANGER';
-  if (grade === 'ORANGE' || grade === 'YELLOW') return 'CAUTION';
+  if (grade === 'RED') return 'DISQUALIFIED';
+  if (grade === 'ORANGE') return 'FIELD_VERIFY';
+  if (grade === 'YELLOW') return 'CONDITION_NOTE';
   return 'CLEAR';
+}
+
+export function mapOverallGradeToVerdict(grade: OverallGrade): OverallVerdictKey {
+  if (grade === 'RED') return 'HOLD_CONTRACT';
+  if (grade === 'YELLOW') return 'PROCEED_WITH_CONDITION';
+  return 'PROCEED_AFTER_VERIFY';
 }
 
 /**
@@ -165,14 +257,15 @@ export function sanitizeDisplayText(text: string): string {
   return text
     .replace(/\[?R(?:0[1-9]|1[0-7])(?:\s*[·,/]\s*R(?:0[1-9]|1[0-7]))*\s*(?:확인|적발|위험|주의)?\]?/g, '')
     .replace(/\((?:RED|ORANGE|YELLOW|PASS|R(?:0[1-9]|1[0-7])[^)]*)\)/g, '')
-    .replace(/\bRED\b/g, '위험')
-    .replace(/\bORANGE\b/g, '주의')
-    .replace(/\bYELLOW\b/g, '주의')
-    .replace(/\bPASS\b/g, '1단계 미검출')
+    .replace(/\bRED\b/g, '입주권 탈락 사유')
+    .replace(/\bORANGE\b/g, '현장 확인 필수')
+    .replace(/\bYELLOW\b/g, '매수 조건 유의')
+    .replace(/\bPASS\b/g, '공부 결격 없음')
     .replace(/NEXT STEP/gi, '다음 단계')
     .replace(/14대/g, '17대')
     .replace(/—/g, ' · ')
     .replace(/판독하기/g, '확인하기')
+    .replace(/오파싱/g, '인식 오류')
     .replace(/경우 다수/g, '사례가 적지 않습니다')
     .replace(/뒤집지 못함/g, '번복하기 어렵습니다')
     .replace(/[🔴🟠🟡🔵🟢📍🏷️📅🛡️👉]/g, '')
@@ -250,25 +343,25 @@ const RULE_META_MAP: Record<
   { area: string; sourceDoc: string; defaultClearValue: string; defaultLawRef: string }
 > = {
   R01: {
-    area: '권리산정기준일 4시점 대조',
+    area: '사업별 법정 기준 시점 대조 (착공·허가·준공·등기)',
     sourceDoc: '건축물대장·등기부·서울시보',
-    defaultClearValue: '기준일 이전 건축·등기 확인',
+    defaultClearValue: '기준일 이전 착공·등기 확인',
     defaultLawRef: '도시정비법 제77조 · 서울시보 고시',
   },
   R02: {
-    area: '다가구→다세대 전환 이력',
+    area: '다가구→다세대 전환일 대조',
     sourceDoc: '건축물대장·등기부 표제부',
-    defaultClearValue: '다가구→다세대 전환 이력 미검출',
+    defaultClearValue: '다가구→다세대 전환 이력 없음',
     defaultLawRef: '서울시 도시정비조례 부칙',
   },
   R03: {
-    area: '도심공공주택복합 우선공급기준일',
+    area: '도심공공주택복합 우선공급기준일 (취득일)',
     sourceDoc: '등기부 갑구·국토부 고시',
     defaultClearValue: '해당 사업유형 비대상',
     defaultLawRef: '공공주택특별법 제40조의10',
   },
   R04: {
-    area: '필지 분할 및 사도(도로) 지분 여부',
+    area: '필지 분할 등기일 및 사도(도로) 지분 여부',
     sourceDoc: '토지대장·등기부 표제부',
     defaultClearValue: '지목 대지 · 기준일 이후 분할 없음',
     defaultLawRef: '도시정비법 제77조 · 부동산거래신고법',
@@ -282,7 +375,7 @@ const RULE_META_MAP: Record<
   R06: {
     area: '매도인 다물권·세대 합산 여부',
     sourceDoc: '매도인 확인·과세증명서 대조',
-    defaultClearValue: '1단계 공부상 다물권 정황 미검출',
+    defaultClearValue: '공부상 다물권 정황 없음 (2단계 확인서 필수)',
     defaultLawRef: '도시정비법 제39조 제1항 제3호',
   },
   R07: {
@@ -324,13 +417,13 @@ const RULE_META_MAP: Record<
   R13: {
     area: '등기부 갑·을구 권리제한·임차권 이력',
     sourceDoc: '등기부등본 갑구·을구(말소 포함)',
-    defaultClearValue: '압류·가압류·임차권 이력 미검출',
+    defaultClearValue: '압류·가압류·임차권 이력 없음',
     defaultLawRef: '민법 · 주택임대차보호법',
   },
   R14: {
     area: '토지거래허가구역·구역 경계·최상층 점검',
     sourceDoc: '서울시 고시·건축물대장',
-    defaultClearValue: '구역 경계·토허제 충돌 미검출',
+    defaultClearValue: '구역 경계·토허제 충돌 없음',
     defaultLawRef: '부동산거래신고법 제11조',
   },
   R15: {
@@ -379,22 +472,39 @@ function formatDotDate(iso: string | null | undefined): string {
 }
 
 function extractValueForRule(rule: RuleResult, input: RuleInput): string {
+  // 사업유형·패턴별 실제 법정 기준 시점 우선 표기 (착공일 > 전환일 > 분할일 > 취득일 > 준공일)
   if (rule.ruleId === 'R01') {
-    const eventIso =
-      input.approvalDate ?? input.constructionStartDate ?? input.preservationRegDate ?? input.permitDate;
-    if (input.rightsCutoffDate && eventIso) {
-      const diff = calcDaysDiff(input.rightsCutoffDate, eventIso);
-      const label = input.approvalDate
-        ? '사용승인'
-        : input.constructionStartDate
-          ? '착공'
-          : '보존등기';
+    const primaryIso =
+      input.constructionStartDate ?? input.preservationRegDate ?? input.approvalDate ?? input.permitDate;
+    if (input.rightsCutoffDate && primaryIso) {
+      const diff = calcDaysDiff(input.rightsCutoffDate, primaryIso);
+      const label = input.constructionStartDate
+        ? '착공신고일'
+        : input.preservationRegDate
+          ? '소유권보존등기일'
+          : input.approvalDate
+            ? '사용승인일'
+            : '건축허가일';
+      const approvalSuffix =
+        input.constructionStartDate && input.approvalDate
+          ? ` (준공 ${formatDotDate(input.approvalDate)})`
+          : '';
       if (diff !== null && diff > 0) {
-        return `${label} ${formatDotDate(eventIso)} (+${diff}일 초과)`;
+        return `이 집 ${label} ${formatDotDate(primaryIso)}${approvalSuffix} · +${diff}일 초과`;
       }
-      return `${label} ${formatDotDate(eventIso)} (기준일 이전)`;
+      return `이 집 ${label} ${formatDotDate(primaryIso)}${approvalSuffix} (기준일 이전)`;
     }
     if (!input.rightsCutoffDate) return '구역 권리산정기준일 미고시 상태';
+  }
+  if (rule.ruleId === 'R02' && input.conversionDate) {
+    return `이 집 다세대 전환일 ${formatDotDate(input.conversionDate)}`;
+  }
+  if (rule.ruleId === 'R03' && input.currentOwnerAcquiredDate) {
+    return `이 집 소유권 취득일 ${formatDotDate(input.currentOwnerAcquiredDate)}`;
+  }
+  if (rule.ruleId === 'R04' && input.landSplitDates.length > 0) {
+    const latestSplit = [...input.landSplitDates].sort().at(-1) ?? input.landSplitDates[0];
+    return `이 집 토지 분할일 ${formatDotDate(latestSplit)}`;
   }
   if (rule.ruleId === 'R08') {
     return input.exclusiveUsage === 'NEIGHBORHOOD_FACILITY'
@@ -411,7 +521,7 @@ function extractValueForRule(rule: RuleResult, input: RuleInput): string {
     if (input.pastLeaseOrderCount > 0) {
       return `과거 임차권등기명령 말소 이력 ${input.pastLeaseOrderCount}건`;
     }
-    return '권리제한 및 임차권 이력 미검출';
+    return '권리제한 및 임차권 이력 없음';
   }
   if (rule.ruleId === 'R14') {
     if (input.isToheoje) {
@@ -429,31 +539,41 @@ function extractValueForRule(rule: RuleResult, input: RuleInput): string {
 }
 
 function buildComparisonRowsForRule(rule: RuleResult, input: RuleInput): FactComparisonRow[] {
-  const status = mapSeverityToStatus(rule.severity);
+  const status = mapSeverityToStatus(rule.severity, rule.ruleId, input);
 
   if (rule.ruleId === 'R01') {
     const cutoffText = formatDotDate(input.rightsCutoffDate);
     const rows: FactComparisonRow[] = [];
+    if (input.permitDate) {
+      const diff = input.rightsCutoffDate ? calcDaysDiff(input.rightsCutoffDate, input.permitDate) : null;
+      rows.push({
+        label: '건축허가일',
+        propertyValue: formatDotDate(input.permitDate),
+        legalStandard: `${cutoffText} 이전 허가`,
+        verdict: diff !== null && diff > 0 ? `+${diff}일 초과` : '기준일 이전',
+        status: diff !== null && diff > 0 ? 'DISQUALIFIED' : 'CLEAR',
+      });
+    }
     if (input.constructionStartDate) {
       const diff =
         input.rightsCutoffDate ? calcDaysDiff(input.rightsCutoffDate, input.constructionStartDate) : null;
       rows.push({
-        label: '신축 착공일',
+        label: '착공신고일 (법정 기준)',
         propertyValue: formatDotDate(input.constructionStartDate),
-        legalStandard: `권리산정기준일 ${cutoffText} 이전 착공`,
+        legalStandard: `${cutoffText} 이전 착공`,
         verdict: diff !== null && diff > 0 ? `+${diff}일 초과` : '기준일 이전',
-        status: diff !== null && diff > 0 ? 'DANGER' : 'CLEAR',
+        status: diff !== null && diff > 0 ? 'DISQUALIFIED' : 'CLEAR',
       });
     }
     if (input.approvalDate) {
       const diff =
         input.rightsCutoffDate ? calcDaysDiff(input.rightsCutoffDate, input.approvalDate) : null;
       rows.push({
-        label: '사용승인일(준공)',
+        label: '사용승인일 (준공)',
         propertyValue: formatDotDate(input.approvalDate),
-        legalStandard: `권리산정기준일 ${cutoffText} 이전 준공`,
+        legalStandard: `${cutoffText} 이전 준공`,
         verdict: diff !== null && diff > 0 ? `+${diff}일 초과` : '기준일 이전',
-        status: diff !== null && diff > 0 ? 'DANGER' : 'CLEAR',
+        status: diff !== null && diff > 0 ? 'DISQUALIFIED' : 'CLEAR',
       });
     }
     if (input.preservationRegDate) {
@@ -462,9 +582,9 @@ function buildComparisonRowsForRule(rule: RuleResult, input: RuleInput): FactCom
       rows.push({
         label: '소유권보존등기일',
         propertyValue: formatDotDate(input.preservationRegDate),
-        legalStandard: `권리산정기준일 ${cutoffText} 이전 등기`,
+        legalStandard: `${cutoffText} 이전 등기`,
         verdict: diff !== null && diff > 0 ? `+${diff}일 초과` : '기준일 이전',
-        status: diff !== null && diff > 0 ? 'DANGER' : 'CLEAR',
+        status: diff !== null && diff > 0 ? 'DISQUALIFIED' : 'CLEAR',
       });
     }
     if (rows.length > 0) return rows;
@@ -482,32 +602,94 @@ function buildComparisonRowsForRule(rule: RuleResult, input: RuleInput): FactCom
 }
 
 function buildTimelineForRule(rule: RuleResult, input: RuleInput): TimelineComparison | undefined {
-  if (rule.ruleId !== 'R01' || !input.rightsCutoffDate) return undefined;
-  const eventIso =
-    input.approvalDate ?? input.constructionStartDate ?? input.preservationRegDate ?? input.permitDate;
-  if (!eventIso) return undefined;
-  const diff = calcDaysDiff(input.rightsCutoffDate, eventIso);
-  if (diff === null) return undefined;
-  const eventLabel = input.approvalDate
-    ? '이 집 사용승인'
-    : input.constructionStartDate
-      ? '이 집 착공'
-      : '이 집 보존등기';
-  return {
-    cutoffDate: formatDotDate(input.rightsCutoffDate),
-    cutoffLabel: '입주권 마지노선',
-    eventDate: formatDotDate(eventIso),
-    eventLabel,
-    deltaText: diff > 0 ? `+${diff}일 초과` : `${Math.abs(diff)}일 이전`,
-    isExceeded: diff > 0,
-  };
+  // 사업유형·위반 패턴별 실제 법정 기준 시점 매핑 (§3.1)
+  if (rule.ruleId === 'R01' && input.rightsCutoffDate) {
+    const primaryIso =
+      input.constructionStartDate ?? input.preservationRegDate ?? input.approvalDate ?? input.permitDate;
+    if (!primaryIso) return undefined;
+    const diff = calcDaysDiff(input.rightsCutoffDate, primaryIso);
+    if (diff === null) return undefined;
+
+    const eventLabel = input.constructionStartDate
+      ? '이 집 법정 기준 시점 (착공신고일)'
+      : input.preservationRegDate
+        ? '이 집 소유권보존등기일'
+        : input.approvalDate
+          ? '이 집 사용승인일'
+          : '이 집 건축허가일';
+
+    let subDetail: string | undefined;
+    if (input.constructionStartDate && input.approvalDate) {
+      const approvalDiff = calcDaysDiff(input.rightsCutoffDate, input.approvalDate);
+      const startPart = diff > 0 ? `착공 +${diff}일` : `착공 ${Math.abs(diff)}일 이전`;
+      const approvalPart =
+        approvalDiff !== null && approvalDiff > 0
+          ? `준공 ${formatDotDate(input.approvalDate)} (+${approvalDiff}일)`
+          : `준공 ${formatDotDate(input.approvalDate)}`;
+      subDetail = `${startPart} · ${approvalPart}`;
+    }
+
+    return {
+      cutoffDate: formatDotDate(input.rightsCutoffDate),
+      cutoffLabel: '입주권 마지노선 (소급 기준일)',
+      eventDate: formatDotDate(primaryIso),
+      eventLabel,
+      deltaText: diff > 0 ? `+${diff}일 초과` : `${Math.abs(diff)}일 이전`,
+      subDetail,
+      isExceeded: diff > 0,
+    };
+  }
+
+  if (rule.ruleId === 'R02' && input.conversionDate) {
+    const cutoffIso = input.rightsCutoffDate ?? '2003-12-30';
+    const diff = calcDaysDiff(cutoffIso, input.conversionDate);
+    if (diff === null) return undefined;
+    return {
+      cutoffDate: formatDotDate(cutoffIso),
+      cutoffLabel: '다가구→다세대 전환 마지노선',
+      eventDate: formatDotDate(input.conversionDate),
+      eventLabel: '이 집 다세대 전환일',
+      deltaText: diff > 0 ? `+${diff}일 초과` : `${Math.abs(diff)}일 이전`,
+      isExceeded: diff > 0,
+    };
+  }
+
+  if (rule.ruleId === 'R03' && input.currentOwnerAcquiredDate) {
+    const cutoffIso = input.rightsCutoffDate ?? '2021-06-29';
+    const diff = calcDaysDiff(cutoffIso, input.currentOwnerAcquiredDate);
+    if (diff === null) return undefined;
+    return {
+      cutoffDate: formatDotDate(cutoffIso),
+      cutoffLabel: '도심복합 우선공급기준일',
+      eventDate: formatDotDate(input.currentOwnerAcquiredDate),
+      eventLabel: '이 집 소유권 취득일',
+      deltaText: diff > 0 ? `+${diff}일 초과` : `${Math.abs(diff)}일 이전`,
+      isExceeded: diff > 0,
+    };
+  }
+
+  if (rule.ruleId === 'R04' && input.landSplitDates.length > 0 && input.rightsCutoffDate) {
+    const latestSplit = [...input.landSplitDates].sort().at(-1);
+    if (!latestSplit) return undefined;
+    const diff = calcDaysDiff(input.rightsCutoffDate, latestSplit);
+    if (diff === null) return undefined;
+    return {
+      cutoffDate: formatDotDate(input.rightsCutoffDate),
+      cutoffLabel: '필지 분할 마지노선 (기준일)',
+      eventDate: formatDotDate(latestSplit),
+      eventLabel: '이 집 토지 분할일',
+      deltaText: diff > 0 ? `+${diff}일 초과` : `${Math.abs(diff)}일 이전`,
+      isExceeded: diff > 0,
+    };
+  }
+
+  return undefined;
 }
 
 /**
  * 실제 결제 완료된 UnlockedReportDTO를 공용 5단 정밀 리포트 데이터 모델로 변환한다.
  */
 export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): PrecisionReportData {
-  const overallStatus = mapOverallGradeToStatus(dto.overallGrade);
   const input = dto.normalizedInput;
 
   const ruleMap = new Map<RuleId, RuleResult>();
@@ -535,24 +717,44 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
       sourceDoc: meta.sourceDoc,
       extractedValue: extractValueForRule(found, input),
       lawRef: sanitizeDisplayText(found.lawRef || meta.defaultLawRef),
-      status: mapSeverityToStatus(found.severity),
+      status: mapSeverityToStatus(found.severity, found.ruleId, input),
     };
   });
 
-  const dangerCount = all17Items.filter((item) => item.status === 'DANGER').length;
-  const cautionCount = all17Items.filter((item) => item.status === 'CAUTION').length;
-  const clearCount = all17Items.length - dangerCount - cautionCount;
+  const disqualifiedCount = all17Items.filter((item) => item.status === 'DISQUALIFIED').length;
+  const fieldVerifyCount = all17Items.filter((item) => item.status === 'FIELD_VERIFY').length;
+  const conditionNoteCount = all17Items.filter((item) => item.status === 'CONDITION_NOTE').length;
+  const clearCount =
+    all17Items.length - disqualifiedCount - fieldVerifyCount - conditionNoteCount;
 
-  // 2단 치명 리스크 카드 (위험 먼저, 그다음 주의 — 1단계 미검출 제외)
+  const overallVerdict = resolveOverallVerdict({
+    disqualified: disqualifiedCount,
+    fieldVerify: fieldVerifyCount,
+    conditionNote: conditionNoteCount,
+  });
+  const verdictMeta = OVERALL_VERDICT_META[overallVerdict];
+  const overallStatus = verdictMeta.status;
+
+  // 2단 치명 리스크 카드 (입주권 탈락 사유 → 현장 확인 필수 → 매수 조건 유의 순서)
+  const statusOrder: Record<PrecisionReportStatus, number> = {
+    DISQUALIFIED: 0,
+    FIELD_VERIFY: 1,
+    CONDITION_NOTE: 2,
+    CLEAR: 3,
+  };
+
   const flaggedRules = dto.ruleResults
     .filter((r) => r.severity !== 'PASS')
     .sort((a, b) => {
-      const order: Record<Severity, number> = { RED: 0, ORANGE: 1, YELLOW: 2, PASS: 3 };
-      return order[a.severity] - order[b.severity];
+      const sa = mapSeverityToStatus(a.severity, a.ruleId, input);
+      const sb = mapSeverityToStatus(b.severity, b.ruleId, input);
+      return statusOrder[sa] - statusOrder[sb];
     });
 
   const criticalItems: CriticalRiskItem[] = flaggedRules.map((rule) => {
-    const status = rule.severity === 'RED' ? 'DANGER' : 'CAUTION';
+    const mapped = mapSeverityToStatus(rule.severity, rule.ruleId, input);
+    const status: Exclude<PrecisionReportStatus, 'CLEAR'> =
+      mapped === 'CLEAR' ? 'FIELD_VERIFY' : mapped;
     const meta = RULE_META_MAP[rule.ruleId];
     return {
       id: rule.ruleId,
@@ -568,34 +770,26 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
     };
   });
 
-  const topRisk = criticalItems[0];
-  const headlineConclusion =
-    overallStatus === 'DANGER'
-      ? topRisk
-        ? `${topRisk.title} 항목에서 현금청산 위험 신호가 확인되어 가계약금 송금 전 정밀 재확인이 필요합니다.`
-        : `치명적 현금청산 위험 신호 ${dangerCount}건이 확인되어 가계약금 송금을 보류하셔야 합니다.`
-      : overallStatus === 'CAUTION'
-        ? `즉시 결격 신호는 미검출이나, 계약 전 관할 구청과 서류로 확인해야 할 주의 항목 ${cautionCount}건이 감지되었습니다.`
-        : '공부 대조 17개 항목에서 결격 신호는 미검출이나, 등기부에 나오지 않는 매도인 다물권 확인을 꼭 완료하셔야 합니다.';
+  const headlineConclusion = verdictMeta.headline;
 
   const immediateAction =
-    overallStatus === 'DANGER'
+    overallVerdict === 'HOLD_CONTRACT'
       ? {
-          title: '가계약금 송금을 멈추고 관할 구청 주거정비과에 예외 해당 여부부터 확인하세요',
+          title: '가계약금 송금을 보류하고 관할 구청 주거정비과에 예외 해당 여부부터 확인하세요',
           detail: `${dto.meta.guName}청 주거정비과에 지번을 불러주고 권리산정기준일 예외 또는 분양자격 유권해석을 30초 통화로 확인해야 합니다.`,
           targetTab: 'call' as const,
           ctaLabel: '구청 30초 대본 바로 보기 ↓',
         }
-      : overallStatus === 'CAUTION'
+      : overallVerdict === 'PROCEED_WITH_CONDITION'
         ? {
-            title: '계약서 작성 전 방어 특약 문구와 매도인 서류 요청 카톡을 먼저 전달하세요',
-            detail: '주의 항목이 확인된 상태에서 특약 없이 계약하면 향후 분쟁 시 매수자가 부담을 떠안게 됩니다.',
+            title: '2년 실거주 등 매수 조건 충족 여부를 확인한 뒤 계약서 방어 특약을 반영하세요',
+            detail: '집 자체의 공부상 결격은 없으나 매수 조건 미충족 시 토지거래 불허가나 계약금 분쟁이 발생할 수 있습니다.',
             targetTab: 'clause' as const,
             ctaLabel: '방어 특약 바로 보기 ↓',
           }
         : {
             title: '중개사에게 매도인 지방세 과세증명서 확인 요청 카톡을 보내세요',
-            detail: '1단계 공부에서 잡히지 않는 집주인·배우자의 구역 내 추가 주택 보유 여부를 계약 전 서류로 차단해야 합니다.',
+            detail: '등기부에 나타나지 않는 집주인·배우자의 구역 내 추가 주택 보유 여부를 계약 전 서류로 확인해야 합니다.',
             targetTab: 'kakao' as const,
             ctaLabel: '중개사 카톡 바로 보기 ↓',
           };
@@ -660,9 +854,11 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
     projectTypeLabel: PROJECT_LAW_LABEL[projectLawKey] ?? '서울 정비사업',
     rightsCutoffDate: dto.meta.rightsCutoffDate,
     overallStatus,
+    overallVerdict,
     counts: {
-      danger: dangerCount,
-      caution: cautionCount,
+      disqualified: disqualifiedCount,
+      fieldVerify: fieldVerifyCount,
+      conditionNote: conditionNoteCount,
       clear: clearCount,
     },
     headlineConclusion,

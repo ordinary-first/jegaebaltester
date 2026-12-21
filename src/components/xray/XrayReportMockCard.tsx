@@ -18,33 +18,33 @@ export default function XrayReportMockCard() {
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-bold text-[#DC2626]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-          현금청산 고위험
+          계약 보류 권고
         </span>
       </div>
 
       {/* 본문 */}
       <div className="px-5 pt-4 pb-4 space-y-3.5">
-        {/* 위치 · 핵심 판정 1줄 · 3칸 미니 상태 필 (영문 RED/ORANGE 완전 제거) */}
+        {/* 위치 · 핵심 판정 1줄 · 3칸 행동 판정 필 */}
         <div className="space-y-2">
           <p className="text-xs font-medium text-[#64748B]">
             서울 동작·광진 ○○동 · 신통기획 후보지 (2022 소급 기준일)
           </p>
           <p className="text-[16px] sm:text-[17px] font-extrabold text-[#111827] leading-snug tracking-[-0.02em]">
-            등기부는 깨끗하지만, 기준일 이후 신축이라{' '}
-            <span className="text-[#DC2626] whitespace-nowrap">입주권이 안 나옵니다</span>
+            입주권 탈락 사유가 확인되었습니다.{' '}
+            <span className="text-[#DC2626] whitespace-nowrap">가계약금 송금을 보류하세요.</span>
           </p>
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] font-mono-num">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-2.5 py-0.5 font-bold text-[#DC2626]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-              위험 1
+              탈락 사유 1
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFBEB] px-2.5 py-0.5 font-bold text-[#B45309]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-              주의 1
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 font-semibold text-[#334155]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 font-bold text-[#334155]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
-              1단계 미검출 15
+              조건 유의 1
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-0.5 font-semibold text-[#475569]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" />
+              공부 결격 없음 15
             </span>
           </div>
         </div>
@@ -80,15 +80,15 @@ export default function XrayReportMockCard() {
           })}
         </div>
 
-        {/* 탭 1: 2022.01.28 신통기획 소급 기준일 2분할 면적 다이어그램 */}
+        {/* 탭 1: 사업유형별 법정 기준 시점 2분할 면적 다이어그램 */}
         {tab === 'timeline' && (
           <div className="space-y-3.5">
-            <div className="flex items-center justify-between gap-2 text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
               <span className="font-medium text-[#64748B]">
-                서울시 신통기획 소급 권리산정기준일 대조
+                사업유형별 법정 기준 시점(착공·전환·분할) 자동 대조
               </span>
               <span className="font-bold text-[#DC2626] font-mono-num shrink-0">
-                +168일 초과 · 기준선 돌파
+                착공 +21일 초과 · 기준선 돌파
               </span>
             </div>
 
@@ -105,7 +105,7 @@ export default function XrayReportMockCard() {
 
                 <div className="bg-[#FEF2F2] p-3 flex flex-col justify-start items-end">
                   <span className="text-[11px] font-bold text-[#DC2626]">
-                    현금청산 위험 구간
+                    입주권 탈락 구간
                   </span>
                 </div>
               </div>
@@ -131,17 +131,17 @@ export default function XrayReportMockCard() {
                 className="pointer-events-none absolute left-1/2 top-[74px] -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full border-[1.5px] border-[#0F172A] bg-white"
               />
 
-              {/* 2022.07.15 신축 준공 핀 마커 */}
-              <div className="pointer-events-none absolute left-[75%] top-[74px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+              {/* 2022.02.18 착공신고일 핀 마커 */}
+              <div className="pointer-events-none absolute left-[74%] top-[74px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
                 <span className="h-3 w-3 rounded-full bg-[#DC2626] ring-4 ring-[#DC2626]/20" />
               </div>
               <div className="pointer-events-none absolute right-2.5 top-[92px] rounded-full bg-white/95 border border-[#FECACA] px-2.5 py-0.5 text-[10px] font-bold text-[#DC2626] whitespace-nowrap font-mono-num">
-                2022.07.15 신축 준공 (+168일)
+                2022.02.18 착공 (+21일)
               </div>
             </div>
 
-            {/* 하단 기준일 비교 */}
-            <div className="grid grid-cols-2 gap-4 border-t border-[#F1F5F9] pt-3 font-mono-num">
+            {/* 하단 법정 기준 시점 비교 */}
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 border-t border-[#F1F5F9] pt-3 font-mono-num">
               <div className="space-y-0.5">
                 <p className="text-[11px] font-medium text-[#64748B] font-sans">
                   입주권 마지노선 (소급 기준일)
@@ -150,12 +150,15 @@ export default function XrayReportMockCard() {
                   2022.01.28
                 </p>
               </div>
-              <div className="space-y-0.5 border-l border-[#F1F5F9] pl-4">
+              <div className="space-y-0.5 border-l border-[#F1F5F9] pl-3 sm:pl-4">
                 <p className="text-[11px] font-medium text-[#64748B] font-sans">
-                  이 집 신축 준공일
+                  이 집 법정 기준 시점 (착공일)
                 </p>
                 <p className="text-[15px] font-extrabold text-[#DC2626]">
-                  2022.07.15
+                  2022.02.18
+                </p>
+                <p className="text-[10.5px] font-medium text-[#64748B] leading-tight">
+                  착공 +21일 · 준공 2022.07.15 (+168일)
                 </p>
               </div>
             </div>

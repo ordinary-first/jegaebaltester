@@ -331,7 +331,7 @@ export default function FreeLookupResultCard({
                 href={inspectHref}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 transition-colors"
               >
-                <span>등기부 PDF 올리고 위험 등급 무료 확인하기 (1분)</span>
+                <span>등기부 PDF 올리고 입주권 탈락 사유 무료 확인하기 (1분)</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
             </div>

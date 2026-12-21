@@ -169,24 +169,10 @@ export default function AddressSearchForm({
         </div>
       )}
 
-      {/* [신뢰 장치 1] 공공 1차 출처 신뢰 바 */}
-      {!hideSamples && (
-        <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] leading-snug">
-          <p className="text-[#475569]">
-            <strong className="font-semibold text-[#111827]">대조 기준:</strong> 서울시보 정비구역 고시 · 서울시 도시정비조례 · 국토부 건축HUB · 대법원 등기부 항목
-          </p>
-          <span className="text-[11px] font-semibold text-[#64748B] font-mono-num shrink-0">
-            2026.12.21 검수
-          </span>
-        </div>
-      )}
-
-      {/* Zero-PII 1줄 안심 라인 */}
-      <p className="flex items-start sm:items-center gap-1.5 text-[13px] text-[#64748B] leading-snug">
-        <Lock className="h-3.5 w-3.5 text-[#475569] shrink-0 mt-0.5 sm:mt-0" />
-        <span>
-          로그인 불필요 · 10초 완료 · 등기부 개인정보는 내 브라우저 안에서 자동 마스킹(서버 미저장)
-        </span>
+      {/* Zero-PII 1줄 초간단 캡션 */}
+      <p className="flex items-center gap-1.5 text-[12.5px] text-[#64748B] leading-snug">
+        <Lock className="h-3.5 w-3.5 text-[#475569] shrink-0" />
+        <span>로그인 없이 10초 조회 · 개인정보 서버 미저장</span>
       </p>
 
       {errorMsg && (

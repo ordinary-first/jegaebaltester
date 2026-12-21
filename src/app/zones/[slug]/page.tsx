@@ -212,7 +212,7 @@ export default async function ZoneDetailPage({
                       risk.severity === 'RED' ? 'bg-[#DC2626]' : 'bg-[#D97706]'
                     }`}
                   />
-                  {risk.severity === 'RED' ? '위험 · 치명적 주의' : '주의 · 현장 서류 확인'}
+                  {risk.severity === 'RED' ? '입주권 탈락 사유' : '현장 확인 필수'}
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">{risk.lawRef}</span>
               </div>

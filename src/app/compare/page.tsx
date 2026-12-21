@@ -35,26 +35,26 @@ const GRADE_STYLE: Record<OverallGrade, { pill: string; dot: string; label: stri
   RED: {
     pill: 'bg-[#FEF2F2] text-[#DC2626]',
     dot: 'bg-[#DC2626]',
-    label: '위험 · 현금청산 고위험',
-    short: '위험',
+    label: '계약 보류 권고 · 탈락 사유',
+    short: '탈락 사유',
   },
   ORANGE: {
     pill: 'bg-[#FFFBEB] text-[#B45309]',
     dot: 'bg-[#D97706]',
-    label: '주의 · 구청 확인 필수',
-    short: '주의',
+    label: '확인 후 진행 가능 · 현장 확인',
+    short: '현장 확인',
   },
   YELLOW: {
-    pill: 'bg-[#FFFBEB] text-[#B45309]',
-    dot: 'bg-[#D97706]',
-    label: '주의 · 대출·하자 확인',
-    short: '주의',
-  },
-  PROPERTY_CLEAR: {
     pill: 'bg-[#F1F5F9] text-[#334155]',
     dot: 'bg-[#64748B]',
-    label: '1단계 미검출',
-    short: '1단계 미검출',
+    label: '조건 충족 시 진행 · 조건 유의',
+    short: '조건 유의',
+  },
+  PROPERTY_CLEAR: {
+    pill: 'bg-[#F8FAFC] text-[#475569]',
+    dot: 'bg-[#94A3B8]',
+    label: '공부 결격 없음',
+    short: '공부 결격 없음',
   },
 };
 
@@ -457,16 +457,16 @@ export default function ComparePage() {
                           <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
                             {c.zoneName}
                           </p>
-                          {/* 열 헤더 1줄 위험·주의 요약 바 (영문 제거 · 6px 상태 점) */}
+                          {/* 열 헤더 1줄 행동 판정 요약 바 (6px 상태 점) */}
                           <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-mono-num font-bold">
                             <span className="inline-flex items-center gap-1 text-[#DC2626]">
                               <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-                              위험 {c.counts.red}
+                              탈락 사유 {c.counts.red}
                             </span>
                             <span className="text-[#CBD5E1]">·</span>
                             <span className="inline-flex items-center gap-1 text-[#B45309]">
                               <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-                              주의 {c.counts.orange}
+                              현장 확인 {c.counts.orange}
                             </span>
                           </div>
                         </th>

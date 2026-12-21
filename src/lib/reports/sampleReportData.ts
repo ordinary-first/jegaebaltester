@@ -1,13 +1,14 @@
 import {
   buildKakaoMessagesForReport,
   buildLieDetectorItems,
+  OVERALL_VERDICT_META,
   type PrecisionReportData,
 } from '@/lib/reports/reportModel';
 
 /**
  * 100% 공개 전용 샘플 페이지(/sample-report) 정적 데이터 세트
  * - DB·API 호출 없이 0.1초 만에 렌더링
- * - 상도15구역 2022.01.28 소급 권리산정기준일 사례 기반
+ * - 상도15구역 2022.01.28 소급 권리산정기준일 · 법정 기준 시점(착공신고일 2022.02.18) 사례 기반
  */
 export const SAMPLE_REPORT_DATA: PrecisionReportData = {
   reportId: 'sample-sangdo15-2022',
@@ -20,33 +21,35 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
   zoneName: '상도15구역 신속통합기획 후보지',
   projectTypeLabel: '신속통합기획 후보지 · 샘플',
   rightsCutoffDate: '2022-01-28',
-  overallStatus: 'DANGER',
+  overallStatus: 'DISQUALIFIED',
+  overallVerdict: 'HOLD_CONTRACT',
   counts: {
-    danger: 1,
-    caution: 2,
-    clear: 14,
+    disqualified: 1,
+    fieldVerify: 1,
+    conditionNote: 2,
+    clear: 13,
   },
-  headlineConclusion:
-    '권리산정기준일(2022.01.28) 이후 신축 착공 및 사용승인(+168일 초과)으로 단독 입주권이 제한될 가능성이 높습니다.',
+  headlineConclusion: OVERALL_VERDICT_META.HOLD_CONTRACT.headline,
   immediateAction: {
     title: '가계약금 송금을 보류하고 동작구청 주거정비과에 기준일 예외 해당 여부부터 확인하세요',
     detail:
-      '상도15구역 권리산정기준일(2022.01.28) 이후 착공된 신축 다세대는 원칙적으로 현금청산 대상입니다. 아래 30초 전화 대본으로 예외 인정 여부를 먼저 확인해야 합니다.',
+      '상도15구역 권리산정기준일(2022.01.28) 이후 착공(2022.02.18)된 신축 다세대는 원칙적으로 현금청산 대상입니다. 아래 30초 전화 대본으로 예외 인정 여부를 먼저 확인해야 합니다.',
     targetTab: 'call',
     ctaLabel: '구청 30초 대본 바로 보기 ↓',
   },
   criticalItems: [
     {
       id: 'R01',
-      status: 'DANGER',
-      title: '권리산정기준일 4시점 대조 (기준일 이후 신축·사용승인 초과)',
+      status: 'DISQUALIFIED',
+      title: '사업별 법정 기준 시점 대조 (소급 기준일 이후 착공신고일 초과)',
       lawRef: '도시정비법 제77조 · 서울시보 고시',
       timeline: {
         cutoffDate: '2022.01.28',
-        cutoffLabel: '입주권 마지노선',
-        eventDate: '2022.07.15',
-        eventLabel: '이 집 착공 2022.02.18 · 준공',
-        deltaText: '+168일 초과',
+        cutoffLabel: '입주권 마지노선 (소급 기준일)',
+        eventDate: '2022.02.18',
+        eventLabel: '이 집 법정 기준 시점 (착공신고일)',
+        deltaText: '+21일 초과',
+        subDetail: '착공 +21일 · 준공 2022.07.15 (+168일)',
         isExceeded: true,
       },
       comparisonRows: [
@@ -55,38 +58,38 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
           propertyValue: '2022.02.04',
           legalStandard: '2022.01.28 이전 허가',
           verdict: '+7일 초과',
-          status: 'DANGER',
+          status: 'DISQUALIFIED',
         },
         {
-          label: '신축 착공일',
+          label: '착공신고일 (법정 기준)',
           propertyValue: '2022.02.18',
           legalStandard: '2022.01.28 이전 착공',
           verdict: '+21일 초과',
-          status: 'DANGER',
+          status: 'DISQUALIFIED',
         },
         {
           label: '사용승인일 (준공)',
           propertyValue: '2022.07.15',
           legalStandard: '2022.01.28 이전 준공',
           verdict: '+168일 초과',
-          status: 'DANGER',
+          status: 'DISQUALIFIED',
         },
         {
           label: '소유권보존등기일',
           propertyValue: '2022.08.04',
           legalStandard: '2022.01.28 이전 보존등기',
           verdict: '+188일 초과',
-          status: 'DANGER',
+          status: 'DISQUALIFIED',
         },
       ],
       plainSummary: [
-        '서울시가 고시한 상도15구역 권리산정기준일(2022.01.28)보다 착공은 21일, 사용승인은 168일 늦어 신축 지분 쪼개기 제한 대상에 해당합니다.',
-        '구청에서 별도 예외 사유를 서면 확인받지 못하면 입주권 대신 감정평가액 기준 현금청산으로 전환되어 매수가 대비 수억 원대 손실로 이어질 수 있습니다.',
+        '신통기획·모아타운 신축의 법정 대조 기준인 착공신고일(2022.02.18)이 상도15구역 권리산정기준일(2022.01.28)보다 21일 늦고, 사용승인(2022.07.15) 역시 168일 초과해 신축 지분 쪼개기 제한 대상에 걸립니다.',
+        '동작구청에서 별도 예외 사유를 서면 확인받지 못하면 입주권 대신 감정평가액 기준 현금청산으로 전환되어 매수가 대비 수억 원대 손실로 이어질 수 있습니다.',
       ],
     },
     {
       id: 'R14',
-      status: 'CAUTION',
+      status: 'CONDITION_NOTE',
       title: '토지거래허가구역 전면 실거주 2년 의무',
       lawRef: '부동산거래신고법 제11조 · 서울시 고시',
       comparisonRows: [
@@ -95,24 +98,24 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
           propertyValue: '구역 전면 지정 (주거용 포함)',
           legalStandard: '전면 지정 시 2년 실거주 필수',
           verdict: '실거주 필수',
-          status: 'CAUTION',
+          status: 'CONDITION_NOTE',
         },
         {
           label: '지정 만료 예정일',
           propertyValue: '2027.06.30까지 (연장 가능)',
           legalStandard: '잔금 전 관할 구청 허가 필수',
           verdict: '갭투자 불가',
-          status: 'CAUTION',
+          status: 'CONDITION_NOTE',
         },
       ],
       plainSummary: [
-        '상도15구역은 2027.06.30까지 전면 토지거래허가구역으로 지정되어 있어 전세를 끼고 매수하는 갭투자가 원칙적으로 허가되지 않습니다.',
-        '실거주 계획이 없거나 기존 임차인 퇴거 일정이 맞지 않으면 구청 허가가 반려되므로 토지거래허가 불허가 시 계약 무효 특약을 반드시 넣어야 합니다.',
+        '입주권 결격 사유는 아니나 상도15구역은 2027.06.30까지 전면 토지거래허가구역으로 지정되어 있어 전세를 끼고 매수하는 갭투자가 원칙적으로 허가되지 않습니다.',
+        '2년 실거주 조건을 충족할 수 있고 기존 임차인 퇴거 일정이 맞을 때만 계약해야 하며, 토지거래 불허가 시 계약 무효 특약을 반드시 넣어야 합니다.',
       ],
     },
     {
       id: 'R13',
-      status: 'CAUTION',
+      status: 'CONDITION_NOTE',
       title: '등기부 을구 과거 임차권등기명령 말소 이력 1건',
       lawRef: '주택임대차보호법 제3조의3 · 등기부 을구',
       comparisonRows: [
@@ -120,19 +123,19 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
           label: '말소사항 포함 을구 이력',
           propertyValue: '과거 임차권등기명령 1건 (말소 완료)',
           legalStandard: '보증금 반환 분쟁 및 미정산 여부 확인',
-          verdict: '이력 확인 필요',
-          status: 'CAUTION',
+          verdict: '정산 조건 확인',
+          status: 'CONDITION_NOTE',
         },
         {
           label: '현재 유효 근저당·압류',
           propertyValue: '말소되지 않은 압류·가압류 없음',
           legalStandard: '잔금일 동시 말소 조건 확인',
-          verdict: '1단계 미검출',
+          verdict: '공부 결격 없음',
           status: 'CLEAR',
         },
       ],
       plainSummary: [
-        '현재는 말소된 상태이지만 과거 세입자 보증금 반환 지연으로 임차권등기명령이 등재된 이력이 있어 매도인의 자금 여력과 세금 체납 여부를 점검해야 합니다.',
+        '입주권 결격 사유는 아니나 과거 세입자 보증금 반환 지연으로 임차권등기명령이 등재됐다 말소된 이력이 있어 매도인의 자금 여력과 세금 체납 여부를 점검해야 합니다.',
         '잔금일 전 국세·지방세 완납증명서와 현 임차인 보증금 정산 확약서를 확인하면 보증금 인수 분쟁을 예방할 수 있습니다.',
       ],
     },
@@ -140,11 +143,19 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
   all17Items: [
     {
       id: 'R01',
-      area: '권리산정기준일 4시점 대조',
+      area: '사업별 법정 기준 시점 대조 (착공·허가·준공·등기)',
       sourceDoc: '건축물대장·등기부·서울시보',
-      extractedValue: '착공 2022.02.18 · 사용승인 2022.07.15 (+168일 초과)',
+      extractedValue: '이 집 착공신고일 2022.02.18 (준공 2022.07.15) · 착공 +21일 초과',
       lawRef: '도시정비법 제77조 · 서울시보 고시',
-      status: 'DANGER',
+      status: 'DISQUALIFIED',
+    },
+    {
+      id: 'R06',
+      area: '동일인 다물권·세대 합산 여부',
+      sourceDoc: '매도인 과세증명서·확인서 대조',
+      extractedValue: '등기부 확인 불가 · 집주인 다물권 서류 확인 필수',
+      lawRef: '도시정비법 제39조 제1항 제3호',
+      status: 'FIELD_VERIFY',
     },
     {
       id: 'R14',
@@ -152,7 +163,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
       sourceDoc: '서울시 고시',
       extractedValue: '전면 실거주 2년 필수 (~2027.06.30)',
       lawRef: '부동산거래신고법 제11조',
-      status: 'CAUTION',
+      status: 'CONDITION_NOTE',
     },
     {
       id: 'R13',
@@ -160,7 +171,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
       sourceDoc: '등기부등본(말소사항 포함)',
       extractedValue: '과거 임차권등기명령 말소 이력 1건',
       lawRef: '주택임대차보호법 제3조의3',
-      status: 'CAUTION',
+      status: 'CONDITION_NOTE',
     },
     {
       id: 'R08',
@@ -172,7 +183,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
     },
     {
       id: 'R02',
-      area: '다가구→다세대 전환 이력',
+      area: '다가구→다세대 전환일 대조',
       sourceDoc: '건축물대장·등기부 표제부',
       extractedValue: '최초 신축 다세대 · 전환 이력 없음',
       lawRef: '서울시 도시정비조례 부칙',
@@ -222,7 +233,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
       id: 'R05',
       area: '투기과열지구 조합원 지위 양도 제한',
       sourceDoc: '서울시 고시·추진단계',
-      extractedValue: '후보지 단계 (관리처분인가 이전)',
+      extractedValue: '조합설립·신탁지정 단계 (관리처분인가 이전)',
       lawRef: '도시정비법 제39조 제2항',
       status: 'CLEAR',
     },
@@ -236,7 +247,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
     },
     {
       id: 'R03',
-      area: '도심공공주택복합 우선공급기준일',
+      area: '도심공공주택복합 우선공급기준일 (취득일)',
       sourceDoc: '서울시·국토부 고시',
       extractedValue: '민간 신속통합기획 (공공복합 비대상)',
       lawRef: '공공주택특별법 제40조의10',
@@ -244,18 +255,10 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
     },
     {
       id: 'R04',
-      area: '필지 분할 및 사도(도로) 지분 여부',
+      area: '필지 분할 등기일 및 사도(도로) 지분 여부',
       sourceDoc: '토지대장·등기부',
       extractedValue: '지목 대지 · 기준일 이후 분할 없음',
       lawRef: '도시정비법 제77조 제1항 제1호',
-      status: 'CLEAR',
-    },
-    {
-      id: 'R06',
-      area: '동일인 다물권·세대 합산 여부',
-      sourceDoc: '등기부 갑구(1단계 범위)',
-      extractedValue: '공부상 이상 없음 (2단계 서류 확인 필수)',
-      lawRef: '도시정비법 제39조 제1항 제3호',
       status: 'CLEAR',
     },
     {
@@ -270,7 +273,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
       id: 'R17',
       area: '조합원 분양신청 및 구역 추진 현황',
       sourceDoc: '서울시보 고시',
-      extractedValue: '상도15구역 공식 후보지 등재 확인',
+      extractedValue: '상도15구역 공식 정비구역 등재 확인',
       lawRef: '도시정비법 제72조 · 제73조',
       status: 'CLEAR',
     },
