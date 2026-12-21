@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { PortOneV2Provider } from '@/lib/payment/portone';
 import { markOrderPaidAndUnlockReport } from '@/lib/store/reportStore';
+import { recordServerFunnelEvent } from '@/lib/analytics/funnelServer';
 
 export async function POST(req: Request) {
   const rawBody = await req.text();
@@ -26,6 +27,18 @@ export async function POST(req: Request) {
     provider: 'PORTONE_V2',
     buyerEmail: verified.buyerEmail,
   });
+
+  if (!result.alreadyProcessed) {
+    await recordServerFunnelEvent({
+      eventName: 'payment_complete',
+      path: '/api/webhooks/portone',
+      meta: {
+        provider: 'PORTONE_V2',
+        planType: verified.planType,
+        amountKrw: verified.amountKrw,
+      },
+    });
+  }
 
   return NextResponse.json({
     ok: true,

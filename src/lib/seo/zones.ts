@@ -5,10 +5,11 @@ import seedZonesRaw from '../../../supabase/seed/seoul_zones_seed.json';
 export const SITE_BASE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || 'https://jegaebaltester.vercel.app';
 
-export const DEFAULT_VERIFIED_UPDATED_AT = '2026-12-17T09:00:00+09:00';
+export const DEFAULT_VERIFIED_UPDATED_AT = '2026-12-21T09:00:00+09:00';
 export const MISSING_CUTOFF_LABEL = '미지정(향후 자치구 추천일 소급 주의)';
 
 export interface RawSeoulZone {
+  zone_id?: string;
   id?: string;
   gu_code: string;
   gu_name: string;
@@ -91,6 +92,20 @@ const KNOWN_ZONE_SLUGS: Record<string, string> = {
   '갈현동 510-1 일대 (신통기획)': 'eunpyeong-galhyeon-510-1',
   '천호동 모아타운 관리지역 일대': 'gangdong-cheonho-moatown',
   '장위11구역 (민간 도심복합개발 검토권)': 'seongbuk-jangwi-11',
+  '상도15구역 (상도동 279 일대)': 'dongjak-sangdo-15',
+  '자양4동A구역 (자양동 57-90 일대)': 'gwangjin-jayang-4a',
+  '서계통합구역 (서계동 33 일대)': 'yongsan-seogye-33',
+  '마천5구역 (마천동 45 일대)': 'songpa-macheon-5',
+  '면목7구역 (면목동 69-14 일대)': 'jungnang-myeonmok-7',
+  '중화1동 4-30 일대 모아타운': 'jungnang-junghwa-moatown',
+  '신림5구역 (신림동 412 일대)': 'gwanak-sillim-5',
+  '가리봉1구역 (가리봉동 115 일대)': 'guro-garibong-1',
+  '하월곡1구역 (하월곡동 70-1 일대)': 'seongbuk-hawolgok-1',
+  '미아동 791-2882 일대 (신통기획)': 'gangbuk-mia-791-2882',
+  '번동 441-3 일대 (신통기획)': 'gangbuk-beon-441-3',
+  '홍은15구역 (홍은동 8-400 일대)': 'seodaemun-hongeun-15',
+  '산새마을구역 (신사동 237 일대)': 'eunpyeong-sinsa-237',
+  '대림1구역 (대림동 855-1 일대)': 'yeongdeungpo-daerim-1',
 };
 
 function stableShortHash(input: string): string {
@@ -233,7 +248,7 @@ export async function getVerifiedZones(): Promise<VerifiedZone[]> {
     const { data, error } = await admin
       .from('seoul_zones')
       .select(
-        'id, gu_code, gu_name, dong_name, zone_name, project_law, sub_type, current_stage, rights_cutoff_date, cutoff_basis_type, is_toheoje, toheoje_scope, toheoje_until, is_speculative_zone, est_total_units, est_owners_count, source_notice_no, verified_status, updated_at'
+        'zone_id, gu_code, gu_name, dong_name, zone_name, project_law, sub_type, current_stage, rights_cutoff_date, cutoff_basis_type, is_toheoje, toheoje_scope, toheoje_until, is_speculative_zone, est_total_units, est_owners_count, source_notice_no, verified_status, updated_at'
       )
       .eq('verified_status', 'VERIFIED')
       .order('gu_name', { ascending: true })
@@ -443,7 +458,7 @@ export function buildZoneJsonLd(zone: VerifiedZone, baseUrl: string = SITE_BASE_
   const webPage = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: `${zone.zone_name} 권리산정기준일·토허제·물딱지 확인 (2026 최신)`,
+    name: `${zone.zone_name} 권리산정기준일 · 토허제 · 현금청산 확인`,
     url: pageUrl,
     dateModified: zone.updated_at,
     inLanguage: 'ko-KR',

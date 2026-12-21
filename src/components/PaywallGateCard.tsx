@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { PlanType } from '@/lib/payment/adapter';
+import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 
 interface PaywallGateCardProps {
   reportId: string;
@@ -100,6 +101,12 @@ export default function PaywallGateCard({
       triggerAgreementShake();
       return;
     }
+
+    trackFunnelEvent('checkout_click', {
+      planType: selectedPlan,
+      flaggedCount,
+      redCount,
+    });
 
     setErrorMsg(null);
     setNotice(null);

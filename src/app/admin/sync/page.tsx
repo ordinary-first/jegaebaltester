@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
+  BarChart3,
   CheckCircle2,
   Copy,
   CreditCard,
@@ -15,6 +16,24 @@ import {
   Unlock,
   XCircle,
 } from 'lucide-react';
+import {
+  FUNNEL_EVENT_META,
+  FUNNEL_EVENT_NAMES,
+  type FunnelEventName,
+} from '@/lib/analytics/funnelSchema';
+
+interface FunnelWindowSummary {
+  counts: Record<FunnelEventName, number>;
+  lookupBreakdown: { direct: number; sampleChip: number };
+  checkoutBreakdown: { single29k: number; pack3_59k: number };
+  topSources: Array<{ source: string; count: number }>;
+  totalEvents: number;
+}
+
+interface AdminFunnelSummary {
+  last7Days: FunnelWindowSummary;
+  last30Days: FunnelWindowSummary;
+}
 
 interface DraftZone {
   zone_id: string;
@@ -87,7 +106,9 @@ export default function AdminSyncPage() {
   const [syncLogs, setSyncLogs] = useState<SyncLog[]>([]);
   const [recentOrders, setRecentOrders] = useState<AdminOrderRow[]>([]);
   const [recentReports, setRecentReports] = useState<AdminReportRow[]>([]);
-  const [activeTab, setActiveTab] = useState<'orders' | 'drafts' | 'logs'>('orders');
+  const [funnelSummary, setFunnelSummary] = useState<AdminFunnelSummary | null>(null);
+  const [funnelRange, setFunnelRange] = useState<'7d' | '30d'>('7d');
+  const [activeTab, setActiveTab] = useState<'orders' | 'funnel' | 'drafts' | 'logs'>('orders');
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<DraftZone | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -119,6 +140,7 @@ export default function AdminSyncPage() {
         setSyncLogs((data.syncLogs ?? []) as SyncLog[]);
         setRecentOrders((data.recentOrders ?? []) as AdminOrderRow[]);
         setRecentReports((data.recentReports ?? []) as AdminReportRow[]);
+        setFunnelSummary((data.funnelSummary ?? null) as AdminFunnelSummary | null);
         if (drafts[0]) {
           setSelectedZoneId(drafts[0].zone_id);
           setEditForm(drafts[0]);
@@ -389,6 +411,18 @@ export default function AdminSyncPage() {
         </button>
         <button
           type="button"
+          onClick={() => setActiveTab('funnel')}
+          className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-bold cursor-pointer ${
+            activeTab === 'funnel'
+              ? 'border-slate-900 text-slate-900'
+              : 'border-transparent text-slate-500'
+          }`}
+        >
+          <BarChart3 className="h-4 w-4" />
+          전환 퍼널 (8대 지표 · 7일 {funnelSummary?.last7Days.totalEvents ?? 0}건)
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab('drafts')}
           className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-bold cursor-pointer ${
             activeTab === 'drafts'
@@ -412,6 +446,182 @@ export default function AdminSyncPage() {
           국가법령 Diff &amp; 동기화 로그 ({syncLogs.length})
         </button>
       </div>
+
+      {/* Tab Funnel: Zero-PII 8대 전환 퍼널 요약 */}
+      {activeTab === 'funnel' && (() => {
+        const win = funnelRange === '7d' ? funnelSummary?.last7Days : funnelSummary?.last30Days;
+        const landing = win?.counts.landing_view ?? 0;
+        const lookup = win?.counts.free_lookup_submit ?? 0;
+        const inspect = win?.counts.inspect_start_view ?? 0;
+        const masked = win?.counts.pdf_upload_masked ?? 0;
+        const checkout = win?.counts.checkout_click ?? 0;
+        const paid = win?.counts.payment_complete ?? 0;
+        const pct = (num: number, den: number) =>
+          den > 0 ? `${((num / den) * 100).toFixed(1)}%` : '0.0%';
+
+        return (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4">
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-900">
+                  Zero-PII 8대 전환 퍼널 계측 요약 (Stage 1: 첫 50건 달성 트래커)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  개인정보·주소 원문 없이 익명 이벤트 건수와 단계별 전환율만 집계합니다.
+                </p>
+              </div>
+              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setFunnelRange('7d')}
+                  className={`rounded-md px-3 py-1 cursor-pointer ${
+                    funnelRange === '7d' ? 'bg-slate-900 text-white' : 'text-slate-600'
+                  }`}
+                >
+                  최근 7일
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFunnelRange('30d')}
+                  className={`rounded-md px-3 py-1 cursor-pointer ${
+                    funnelRange === '30d' ? 'bg-slate-900 text-white' : 'text-slate-600'
+                  }`}
+                >
+                  최근 30일
+                </button>
+              </div>
+            </div>
+
+            {/* 핵심 전환율 KPI 4칸 */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-[11px] font-semibold text-slate-500">방문 → 무료 1차 조회</p>
+                <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">
+                  {pct(lookup, landing)}
+                </p>
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  {lookup} / {landing} (목표 30%+)
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-[11px] font-semibold text-slate-500">정밀 검사 → PDF 마스킹</p>
+                <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">
+                  {pct(masked, inspect)}
+                </p>
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  {masked} / {inspect}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-[11px] font-semibold text-slate-500">결제 클릭 → 결제 완료</p>
+                <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">
+                  {pct(paid, checkout)}
+                </p>
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  {paid} / {checkout}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-[11px] font-semibold text-slate-500">누적 결제 완료 ({funnelRange})</p>
+                <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">
+                  {paid}건
+                </p>
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  Stage 1 목표 50건 대비 {Math.min(100, Math.round((paid / 50) * 100))}%
+                </p>
+              </div>
+            </div>
+
+            {/* 8대 이벤트 상세 표 */}
+            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-2.5 font-bold">단계</th>
+                    <th className="px-4 py-2.5 font-bold">지표명</th>
+                    <th className="px-4 py-2.5 font-bold text-right">건수</th>
+                    <th className="px-4 py-2.5 font-bold text-right">방문 대비</th>
+                    <th className="px-4 py-2.5 font-bold">정상 목표 신호</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {FUNNEL_EVENT_NAMES.map((name) => {
+                    const meta = FUNNEL_EVENT_META[name];
+                    const count = win?.counts[name] ?? 0;
+                    return (
+                      <tr key={name}>
+                        <td className="px-4 py-2.5 font-mono text-slate-500">{meta.step}</td>
+                        <td className="px-4 py-2.5 font-semibold text-slate-900">
+                          {meta.label}{' '}
+                          <span className="text-[11px] font-normal text-slate-400">({name})</span>
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-bold text-slate-900 tabular-nums">
+                          {count.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-slate-600 tabular-nums">
+                          {pct(count, landing)}
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-500">{meta.targetSignal}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* 세부 비중 (조회 방식 · 플랜 선택 · 유입 채널) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                <h3 className="font-bold text-slate-900">무료 조회 방식 비중</h3>
+                <div className="flex justify-between text-slate-600">
+                  <span>직접 지번 입력</span>
+                  <strong className="text-slate-900 tabular-nums">
+                    {win?.lookupBreakdown.direct ?? 0}건
+                  </strong>
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>샘플 칩 클릭</span>
+                  <strong className="text-slate-900 tabular-nums">
+                    {win?.lookupBreakdown.sampleChip ?? 0}건
+                  </strong>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                <h3 className="font-bold text-slate-900">결제 버튼 플랜 선택 비중</h3>
+                <div className="flex justify-between text-slate-600">
+                  <span>단건 29,000원</span>
+                  <strong className="text-slate-900 tabular-nums">
+                    {win?.checkoutBreakdown.single29k ?? 0}건
+                  </strong>
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>3건 패스 59,000원</span>
+                  <strong className="text-slate-900 tabular-nums">
+                    {win?.checkoutBreakdown.pack3_59k ?? 0}건
+                  </strong>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                <h3 className="font-bold text-slate-900">상위 유입 채널 (landing_view)</h3>
+                {(win?.topSources.length ?? 0) === 0 ? (
+                  <p className="text-slate-400">아직 집계된 유입 데이터가 없습니다.</p>
+                ) : (
+                  win?.topSources.map((src) => (
+                    <div key={src.source} className="flex justify-between text-slate-600 gap-2">
+                      <span className="truncate">{src.source}</span>
+                      <strong className="text-slate-900 tabular-nums shrink-0">
+                        {src.count}건
+                      </strong>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Tab 0: 결제 주문 1클릭 승인 & 리포트 직접 잠금 해제 (선택 B 모드) */}
       {activeTab === 'orders' && (

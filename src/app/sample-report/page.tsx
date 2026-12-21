@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import PrecisionXrayReport from '@/components/report/PrecisionXrayReport';
+import PageEventTracker from '@/components/analytics/PageEventTracker';
 import { SAMPLE_REPORT_DATA } from '@/lib/reports/sampleReportData';
 
 export const dynamic = 'force-static';
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function SampleReportPage() {
   return (
     <div>
+      <PageEventTracker eventName="sample_report_view" />
       {/* 샘플 페이지 전용 상단 고정 전환 바 (높이 56px, 슬림 라이트) */}
       <div className="sticky top-14 z-20 h-14 border-b border-[#E2E8F0] bg-[#F8FAFC]/95 backdrop-blur no-print">
         <div className="mx-auto flex h-full max-w-[920px] items-center justify-between gap-2.5 px-4">

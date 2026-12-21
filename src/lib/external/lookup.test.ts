@@ -16,7 +16,7 @@ describe('Task 3: 서울 25개구 게이트키퍼, 무료 조회(/api/lookup) & 
     }
   });
 
-  it('서울 공식 구역 미지정 주소(강남구 역삼동 701-1)도 정상 200 반환 및 미지정 안내 제공', async () => {
+  it('서울 공식 구역 미지정 주소(강남구 역삼동 701-1)도 정상 200 반환 및 미등록 구역 전환 안내 제공', async () => {
     const res = await executeFreeLookup({
       address: '서울특별시 강남구 역삼동 701-1',
       unitName: '201호',
@@ -25,7 +25,40 @@ describe('Task 3: 서울 25개구 게이트키퍼, 무료 조회(/api/lookup) & 
     if ('parcel' in res.body) {
       expect(res.body.parcel.pnu.startsWith('11')).toBe(true);
       expect(res.body.isUnassignedZone).toBe(true);
-      expect(res.body.unassignedZoneNotice).toContain('공식 지정 구역은 아니나');
+      expect(res.body.unassignedZoneNotice).toContain('현재 DB 미등록 초기 구역이거나 구역 외 매물입니다');
+    }
+  });
+
+  it('신규 확장 구역(동작구 상도동 279) 조회 시 상도15구역 및 권리산정기준일 2022-01-28이 매칭된다', async () => {
+    const res = await executeFreeLookup({
+      address: '서울특별시 동작구 상도동 279',
+      unitName: '302호',
+    });
+    expect(res.status).toBe(200);
+    if ('parcel' in res.body) {
+      expect(res.body.isUnassignedZone).toBe(false);
+      expect(res.body.zone?.zoneName).toContain('상도15구역');
+      expect(res.body.zone?.rightsCutoffDate).toBe('2022-01-28');
+    }
+  });
+
+  it('동명 중복(은평구 신사동 vs 강남구 신사동)을 자치구 기준으로 정확히 구분한다', async () => {
+    const eunpyeongRes = await executeFreeLookup({
+      address: '서울특별시 은평구 신사동 237',
+    });
+    expect(eunpyeongRes.status).toBe(200);
+    if ('parcel' in eunpyeongRes.body) {
+      expect(eunpyeongRes.body.parcel.guCode).toBe('11380');
+      expect(eunpyeongRes.body.zone?.zoneName).toContain('산새마을구역');
+    }
+
+    const gangnamRes = await executeFreeLookup({
+      address: '서울특별시 강남구 신사동 500-1',
+    });
+    expect(gangnamRes.status).toBe(200);
+    if ('parcel' in gangnamRes.body) {
+      expect(gangnamRes.body.parcel.guCode).toBe('11680');
+      expect(gangnamRes.body.isUnassignedZone).toBe(true);
     }
   });
 

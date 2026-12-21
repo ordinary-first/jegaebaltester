@@ -6,6 +6,7 @@ import {
   getAuditReportById,
   unlockAuditReport,
 } from '@/lib/store/reportStore';
+import { recordServerFunnelEvent } from '@/lib/analytics/funnelServer';
 
 const RedeemSchema = z.object({
   reportId: z.string().min(8),
@@ -82,6 +83,15 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    await recordServerFunnelEvent({
+      eventName: 'payment_complete',
+      path: '/api/redeem',
+      meta: {
+        provider: 'REDEEM_CREDIT',
+        planType: order.plan_type,
+      },
+    });
 
     return NextResponse.json({
       ok: true,

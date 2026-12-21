@@ -20,6 +20,7 @@ import {
   type PrecisionReportStatus,
   type TimelineComparison,
 } from '@/lib/reports/reportModel';
+import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 
 type FilterKey = 'ALL' | PrecisionReportStatus;
 type DefenseTabKey = 'kakao' | 'lie' | 'clause' | 'call';
@@ -174,6 +175,11 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
   }
 
   async function copyToClipboard(text: string, doneLabel: string) {
+    trackFunnelEvent('report_pdf_print_or_copy', {
+      action: 'copy_kit',
+      tab: activeDefenseTab,
+      isSample: Boolean(data.isSample),
+    });
     try {
       await navigator.clipboard.writeText(text);
       showToast(doneLabel);
@@ -217,6 +223,10 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
   }
 
   function handlePrintPdf() {
+    trackFunnelEvent('report_pdf_print_or_copy', {
+      action: 'print_pdf',
+      isSample: Boolean(data.isSample),
+    });
     if (typeof window !== 'undefined') {
       window.print();
     }

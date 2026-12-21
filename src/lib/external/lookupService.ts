@@ -249,7 +249,7 @@ export async function executeFreeLookup(input: {
       isUnassignedZone: zoneMatch.zone === null,
       unassignedZoneNotice:
         zoneMatch.zone === null
-          ? '공식 지정 구역은 아니나(초초기·연번부여 가능성), 건물 하자·사도 토허제·등기부 권리 및 가상 기준일 시뮬레이션 검사를 진행할 수 있습니다.'
+          ? '현재 DB 미등록 초기 구역이거나 구역 외 매물입니다. 등기부 PDF를 올리시면 건물 하자·근생·임차권·가상 기준일 시뮬레이션 17대 항목은 지금 바로 검사할 수 있습니다.'
           : null,
       hasRecentUnverifiedDraftInDong: zoneMatch.hasRecentUnverifiedDraftInDong,
       isRoadParcelToheoje,

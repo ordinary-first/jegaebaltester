@@ -51,6 +51,7 @@ const BASIS_LABELS: Record<string, string> = {
   GU_RECOMMEND_RETRO: '자치구 추천일 소급 고시',
   BULK_20220128: '서울시 일괄 기준일',
   PUBLIC_20210629: '우선공급기준일',
+  INDIVIDUAL_NOTICE: '구역 개별 고시 기준일',
   ZONE_NOTICE: '구역지정 고시일',
 };
 
@@ -154,9 +155,18 @@ export default function FreeLookupResultCard({
         )}
 
         {data.isUnassignedZone && data.unassignedZoneNotice && (
-          <div className="bg-amber-50 px-5 py-3 text-xs sm:text-sm text-amber-900 flex items-start gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-            <p>{data.unassignedZoneNotice}</p>
+          <div className="bg-amber-50 px-5 py-3.5 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+              <p className="leading-relaxed">{data.unassignedZoneNotice}</p>
+            </div>
+            <Link
+              href={inspectHref}
+              className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors shrink-0"
+            >
+              <span>등기부 17대 항목 바로 검사</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </Link>
           </div>
         )}
 

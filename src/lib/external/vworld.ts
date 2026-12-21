@@ -44,25 +44,45 @@ const SEOUL_GU_CODES: Record<string, string> = {
   강동구: '11740',
 };
 
-const KNOWN_SEOUL_DONGS: Record<string, { guName: string; guCode: string; bjdongCode: string }> = {
-  신길동: { guName: '영등포구', guCode: '11560', bjdongCode: '13200' },
-  시흥동: { guName: '금천구', guCode: '11545', bjdongCode: '10300' },
-  독산동: { guName: '금천구', guCode: '11545', bjdongCode: '10200' },
-  사당동: { guName: '동작구', guCode: '11590', bjdongCode: '10700' },
-  상도동: { guName: '동작구', guCode: '11590', bjdongCode: '10200' },
-  청파동: { guName: '용산구', guCode: '11170', bjdongCode: '10900' },
-  청파동1가: { guName: '용산구', guCode: '11170', bjdongCode: '10900' },
-  청량리동: { guName: '동대문구', guCode: '11230', bjdongCode: '10700' },
-  갈현동: { guName: '은평구', guCode: '11380', bjdongCode: '10400' },
-  천호동: { guName: '강동구', guCode: '11740', bjdongCode: '10900' },
-  장위동: { guName: '성북구', guCode: '11290', bjdongCode: '13800' },
-  한남동: { guName: '용산구', guCode: '11170', bjdongCode: '13100' },
-  성수동1가: { guName: '성동구', guCode: '11200', bjdongCode: '11400' },
-  성수동: { guName: '성동구', guCode: '11200', bjdongCode: '11400' },
-  노량진동: { guName: '동작구', guCode: '11590', bjdongCode: '10100' },
-  봉천동: { guName: '관악구', guCode: '11620', bjdongCode: '10100' },
-  신림동: { guName: '관악구', guCode: '11620', bjdongCode: '10200' },
-};
+interface KnownSeoulDongEntry {
+  dong: string;
+  guName: string;
+  guCode: string;
+  bjdongCode: string;
+}
+
+const KNOWN_SEOUL_DONGS: KnownSeoulDongEntry[] = [
+  { dong: '신길동', guName: '영등포구', guCode: '11560', bjdongCode: '13200' },
+  { dong: '대림동', guName: '영등포구', guCode: '11560', bjdongCode: '13300' },
+  { dong: '시흥동', guName: '금천구', guCode: '11545', bjdongCode: '10300' },
+  { dong: '독산동', guName: '금천구', guCode: '11545', bjdongCode: '10200' },
+  { dong: '사당동', guName: '동작구', guCode: '11590', bjdongCode: '10700' },
+  { dong: '상도동', guName: '동작구', guCode: '11590', bjdongCode: '10200' },
+  { dong: '노량진동', guName: '동작구', guCode: '11590', bjdongCode: '10100' },
+  { dong: '청파동1가', guName: '용산구', guCode: '11170', bjdongCode: '10900' },
+  { dong: '청파동', guName: '용산구', guCode: '11170', bjdongCode: '10900' },
+  { dong: '서계동', guName: '용산구', guCode: '11170', bjdongCode: '10500' },
+  { dong: '한남동', guName: '용산구', guCode: '11170', bjdongCode: '13100' },
+  { dong: '자양동', guName: '광진구', guCode: '11215', bjdongCode: '10500' },
+  { dong: '마천동', guName: '송파구', guCode: '11710', bjdongCode: '11400' },
+  { dong: '면목동', guName: '중랑구', guCode: '11260', bjdongCode: '10100' },
+  { dong: '중화동', guName: '중랑구', guCode: '11260', bjdongCode: '10300' },
+  { dong: '청량리동', guName: '동대문구', guCode: '11230', bjdongCode: '10700' },
+  { dong: '갈현동', guName: '은평구', guCode: '11380', bjdongCode: '10400' },
+  { dong: '신사동', guName: '은평구', guCode: '11380', bjdongCode: '10900' },
+  { dong: '신사동', guName: '강남구', guCode: '11680', bjdongCode: '10700' },
+  { dong: '천호동', guName: '강동구', guCode: '11740', bjdongCode: '10900' },
+  { dong: '장위동', guName: '성북구', guCode: '11290', bjdongCode: '13800' },
+  { dong: '하월곡동', guName: '성북구', guCode: '11290', bjdongCode: '13600' },
+  { dong: '미아동', guName: '강북구', guCode: '11305', bjdongCode: '10100' },
+  { dong: '번동', guName: '강북구', guCode: '11305', bjdongCode: '10200' },
+  { dong: '홍은동', guName: '서대문구', guCode: '11410', bjdongCode: '11800' },
+  { dong: '가리봉동', guName: '구로구', guCode: '11530', bjdongCode: '10300' },
+  { dong: '성수동1가', guName: '성동구', guCode: '11200', bjdongCode: '11400' },
+  { dong: '성수동', guName: '성동구', guCode: '11200', bjdongCode: '11400' },
+  { dong: '봉천동', guName: '관악구', guCode: '11620', bjdongCode: '10100' },
+  { dong: '신림동', guName: '관악구', guCode: '11620', bjdongCode: '10200' },
+];
 
 const NON_SEOUL_REGION_RE =
   /(경기|경기도|인천|인천광역시|부산|대구|대전|광주|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주|성남시|수원시|용인시|고양시|부천시|안양시|안산시|남양주시|화성시|평택시|의정부시|광명시|하남시|구리시|과천시|김포시|파주시|분당구|일산|판교)/;
@@ -362,33 +382,41 @@ export async function lookupParcelByAddress(
 }
 
 function resolveSeoulFallbackAddress(address: string): Result<VworldParcelInfo> {
-  // 동 이름 매칭
+  // 주소에 자치구가 명시된 경우 먼저 파악 (예: 강남구 신사동 vs 은평구 신사동 구분)
+  let explicitGuName = '';
+  let explicitGuCode = '';
+  for (const [gName, gCode] of Object.entries(SEOUL_GU_CODES)) {
+    if (address.includes(gName)) {
+      explicitGuName = gName;
+      explicitGuCode = gCode;
+      break;
+    }
+  }
+
   let matchedDong = '';
   let guName = '';
   let guCode = '';
   let bjdongCode = '10100';
 
-  for (const [dong, meta] of Object.entries(KNOWN_SEOUL_DONGS)) {
-    if (address.includes(dong)) {
-      matchedDong = dong.replace(/1가$/, '');
-      guName = meta.guName;
-      guCode = meta.guCode;
-      bjdongCode = meta.bjdongCode;
-      break;
-    }
+  const matchingDongs = KNOWN_SEOUL_DONGS.filter((entry) => address.includes(entry.dong));
+  const bestDongEntry =
+    (explicitGuCode
+      ? matchingDongs.find((entry) => entry.guCode === explicitGuCode)
+      : undefined) ?? matchingDongs[0];
+
+  if (bestDongEntry) {
+    matchedDong = bestDongEntry.dong.replace(/1가$/, '');
+    guName = bestDongEntry.guName;
+    guCode = bestDongEntry.guCode;
+    bjdongCode = bestDongEntry.bjdongCode;
   }
 
-  // 구 이름 매칭
-  if (!guCode) {
-    for (const [gName, gCode] of Object.entries(SEOUL_GU_CODES)) {
-      if (address.includes(gName)) {
-        guName = gName;
-        guCode = gCode;
-        const dongMatch = address.match(/([가-힣0-9]+동)/);
-        matchedDong = dongMatch?.[1] ?? '';
-        break;
-      }
-    }
+  // 등록 법정동에 없는 경우 자치구 기준 폴백
+  if (!guCode && explicitGuCode) {
+    guName = explicitGuName;
+    guCode = explicitGuCode;
+    const dongMatch = address.match(/([가-힣0-9]+동)/);
+    matchedDong = dongMatch?.[1] ?? '';
   }
 
   if (!guCode) {

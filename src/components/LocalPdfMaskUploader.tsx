@@ -18,6 +18,7 @@ import {
   maskPdfLocallyInBrowser,
   type LocalPdfMaskResult,
 } from '@/lib/parsers/maskPiiClient';
+import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 
 const PDF_REQUEST_KAKAO_TEXT =
   '소장님, 오늘 본 매물 긍정적으로 검토 중입니다. 가족들과 같이 확인해보려고 하는데, 최신 등기부등본 PDF 파일 하나만 카톡으로 보내주실 수 있을까요?';
@@ -103,6 +104,10 @@ export default function LocalPdfMaskUploader({
       }
       setMaskResult(masked);
       onMaskedReady(masked);
+      trackFunnelEvent('pdf_upload_masked', {
+        pageCount: masked.processedPages,
+        maskedRegions: masked.totalMaskedPiiCount,
+      });
     } catch (err) {
       setMaskResult(null);
       onMaskedReady(null);

@@ -11,7 +11,7 @@
 | :--- | :--- | :---: | :--- |
 | **GitHub** | `ordinary-first/jegaebaltester` (`main`) | **완료** | Vercel 자동 배포 연결됨 |
 | **Vercel 프로덕션** | 프로젝트 `jegaebaltester` (`prj_bbCAmx8gza7cBw6jFntlVEqiIovi`)<br>팀 `ordinaryindividuality-6666s-projects` (`team_oOdGXtnDKQ2tUyWaVTf3sKzJ`) | **라이브 (`READY`)** | URL: `https://jegaebaltester.vercel.app`<br>`ssoProtection: null` (공개 접속 허용 완료) |
-| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료 (0001~0004 적용)** | `0001`~`0004_v2_1_dual_shield.sql` 전체 원격 적용 및 컬럼·제약조건 검증 완료<br>원격 VM에 `SUPABASE_ACCESS_TOKEN` 연동됨(Management API로 DDL 직접 실행 가능) |
+| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료 (0001~0005 적용)** | `0001`~`0005_funnel_events.sql` 전체 원격 적용 및 `seoul_zones` 26개 구역(`VERIFIED` · 15개 자치구) 동기화 완료<br>원격 VM에 `SUPABASE_ACCESS_TOKEN` 연동됨(Management API로 DDL 직접 실행 가능) |
 | **Vercel 환경변수 (19종 등록됨)** | 기존 18종 + `LATPEED_WEBHOOK_SECRET` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
 | **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
 | **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드 · 카피 동기화 완료)** | 상품 3종 마케팅 OS 카피 패치 반영·공개 노출 검증 완료, Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
@@ -21,6 +21,52 @@
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-21 | REMOTE] 25번(원본 24번) 0→50건 도약 성장 플레이북 실행 — 서울 구역 DB 26곳 확장 · 미등록 전환/SEO · 8대 퍼널 계측 완료
+
+#### 1) 변경사항
+- **문서 보관 (`docs/25_GROWTH_AND_DB_EXPANSION_PLAYBOOK.md`)**: 0→50건 도약을 위한 3대 핵심 성장 실행 플레이북 GitHub 동기화.
+- **[핵심 방향 1] 서울 핵심 정비구역 DB 1단계 확장 (`12곳 → 26곳`, 15개 자치구)**:
+  - `supabase/seed/seoul_zones_seed.json`, `src/lib/seo/zones.ts`, `src/lib/external/vworld.ts`, 원격 Supabase `seoul_zones`:
+  - 1차 공공 고시(서울시고시·자치구 공고·정보몽땅)로 팩트 검증된 14개 핵심 구역 편입: **상도15구역(동작)**, **자양4동A구역(광진)**, **서계통합구역(용산)**, **마천5구역(송파)**, **면목7구역(중랑)**, **중화1동 4-30 모아타운(중랑)**, **신림5구역(관악)**, **가리봉1구역(구로)**, **하월곡1구역(성북)**, **미아동 791-2882(강북)**, **번동 441-3(강북)**, **홍은15구역(서대문)**, **산새마을구역(은평 신사동 237)**, **대림1구역(영등포)**.
+  - `src/lib/seo/zones.ts`의 `getVerifiedZones()`에서 기존 PK 오타(`id` → `zone_id`)를 바로잡아 원격 Supabase `seoul_zones`가 실제 SSOT로 정상 조회되도록 수정.
+  - `src/lib/external/vworld.ts` 법정동 매핑을 30개 법정동으로 확장하고, 동명 중복(`은평구 신사동` vs `강남구 신사동`)을 주소 내 자치구 기준으로 정확히 구분하도록 `resolveSeoulFallbackAddress` 개선.
+- **[핵심 방향 1-보강] 미등록 구역 이탈 방어 및 구역 SEO·사이트맵 고도화 (§2.3)**:
+  - `src/lib/external/lookupService.ts`, `src/components/FreeLookupResultCard.tsx`: 미등록 구역 안내를 `현재 DB 미등록 초기 구역이거나 구역 외 매물입니다. 등기부 PDF를 올리시면 건물 하자·근생·임차권·가상 기준일 시뮬레이션 17대 항목은 지금 바로 검사할 수 있습니다.`로 강화하고 경고 배너 내부에 `/inspect/new` 직결 CTA 버튼 배치. `INDIVIDUAL_NOTICE` 라벨 보강.
+  - `src/app/zones/[slug]/page.tsx`, `src/lib/seo/zones.ts`: 메타 제목·H1·WebPage JSON-LD 제목을 `${zone.zone_name} 권리산정기준일 · 토허제 · 현금청산 확인` 표준으로 통일.
+  - `src/app/sitemap.ts`: `/sample-report` (priority `0.9`) 추가 및 26개 검수 구역 자동 색인 반영.
+- **[핵심 방향 3] Zero-PII 8대 전환 퍼널 이벤트 계측 및 어드민 요약 대시보드 (§4.1)**:
+  - DB 마이그레이션: `supabase/migrations/0005_funnel_events.sql` 작성 및 원격 Supabase `funnel_events` 테이블·RLS 정책 적용 완료.
+  - 계측 모듈: `src/lib/analytics/funnelSchema.ts` (Zod 화이트리스트 + Zero-PII `sanitizeFunnelMeta`), `src/lib/analytics/funnelClient.ts` (`sendBeacon`/non-blocking fetch + GA4 `window.gtag` 브리지), `src/lib/analytics/funnelServer.ts` (서버 기록 및 7일/30일 집계), `src/app/api/analytics/event/route.ts`, `src/components/analytics/PageEventTracker.tsx` (0px 레이아웃 무영향).
+  - 8대 이벤트 전수 연동:
+    1. `landing_view` (`src/app/page.tsx`)
+    2. `free_lookup_submit` (`src/components/AddressSearchForm.tsx` — `direct` vs `sample_chip` 구분)
+    3. `sample_report_view` (`src/app/sample-report/page.tsx`)
+    4. `inspect_start_view` (`src/app/inspect/new/page.tsx`)
+    5. `pdf_upload_masked` (`src/components/LocalPdfMaskUploader.tsx`)
+    6. `checkout_click` (`src/components/PaywallGateCard.tsx` — `SINGLE_29K` vs `PACK3_59K` 구분)
+    7. `payment_complete` (`src/lib/payment/webhookHandler.ts`, `src/app/api/webhooks/portone/route.ts`, `src/app/api/redeem/route.ts`, `src/app/api/admin/sync/route.ts`)
+    8. `report_pdf_print_or_copy` (`src/components/report/PrecisionXrayReport.tsx` — 인쇄 PDF / 방어 키트 복사)
+  - 어드민 대시보드: `src/app/api/admin/sync/route.ts` 및 `src/app/admin/sync/page.tsx`에 **`전환 퍼널 (8대 지표)`** 탭(최근 7일/30일, 핵심 전환율 4칸, 8대 지표 표, 조회 방식/플랜 선택/상위 유입 채널 비중) 추가.
+
+#### 2) 진행사항
+- **완료**:
+  - 단위 테스트 보강 (`zones.test.ts` 26개 구역·`withKoreanParticle`, `lookup.test.ts` 상도15·은평/강남 신사동·미등록 문구, `funnel.test.ts` 8대 스키마·Zero-PII 정화)
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 10파일 52/52 PASS / Next.js 51/51 SSG 빌드 통과**
+  - 시크릿 스캔 0건 확인 및 원격 Supabase `seoul_zones`(26건)·`funnel_events` 적용 완료
+- **다음 남은 항목**:
+  - 2주차~4주차: 서울 정비구역 DB 2·3단계 확장 (`26곳 → 40곳 → 50곳+`), 오프사이트 검색 발자국 10편 발행, 네이버 서치어드바이저·구글 서치콘솔 `sitemap.xml` 제출, 사업자등록번호·통신판매업신고번호 푸터 실입력
+
+#### 3) 결정 사유 (Why)
+- `src/lib/analytics/`를 순수 스키마(`funnelSchema.ts`), 클라이언트(`funnelClient.ts`), 서버(`funnelServer.ts`) 3파일로 엄격히 분리해 Server Component/Client Component 번들 경계 충돌을 원천 방지했다.
+- GA4 연동 여부와 무관하게 자체 Supabase `funnel_events` 테이블에 1차 데이터를 Zero-PII로 누적하면서 `window.gtag`가 있으면 동시에 브리지 전송해, 즉시 `/admin/sync`에서 0→50건 Stage 1 전환율을 확인할 수 있게 했다.
+- `getVerifiedZones()`의 `id` → `zone_id` 수정으로 인해 앞으로 `/admin/sync`에서 `AI_DRAFT`를 1클릭 승인(`VERIFIED`)하면 재배포 없이도 ISR 1시간 주기로 `/zones`와 `sitemap.xml`에 즉시 반영된다.
+
+#### 4) 주의사항 (Gotchas)
+- `seoul_zones` 테이블의 기본키는 `id`가 아니라 `zone_id`다. Supabase 쿼리 작성 시 반드시 `zone_id`를 사용할 것.
+- `funnel_events`는 RLS `DENY ALL`이므로 클라이언트에서 Supabase로 직접 쓰지 말고 항상 `/api/analytics/event` 또는 서버 헬퍼(`recordServerFunnelEvent`)를 경유하며, `meta_json`에 이메일·주소·성명·주민번호 등 PII를 절대 넣지 말 것.
+
+---
 
 ### [2026-12-21 | REMOTE] 24번(원본 23번) 정식 런칭 전 최종 핫픽스 6건 완료
 

@@ -51,7 +51,7 @@ export async function generateMetadata({
   }
 
   const cutoffText = formatCutoffDate(zone.rights_cutoff_date);
-  const title = `${zone.zone_name} 권리산정기준일·토허제·물딱지 확인 (2026 최신)`;
+  const title = `${zone.zone_name} 권리산정기준일 · 토허제 · 현금청산 확인`;
   const description = `서울 ${zone.gu_name} ${zone.dong_name} ${zone.zone_name} 권리산정기준일(${cutoffText}), 토지거래허가구역, 현금청산 위험 패턴 TOP 3와 무료 지번 조회를 1분 만에 확인하세요.`;
 
   return {
@@ -125,7 +125,7 @@ export default async function ZoneDetailPage({
           서울특별시 {zone.gu_name} {zone.dong_name} · {formatProjectLawLabel(zone.project_law)}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
-          {zone.zone_name} 권리산정기준일 · 토허제 · 물딱지 확인
+          {zone.zone_name} 권리산정기준일 · 토허제 · 현금청산 확인
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed">
           가계약금 송금 전 반드시 대조해야 할 {zone.zone_name}의 검수된 권리산정기준일, 토지거래허가구역 적용 범위, 현금청산 위험 패턴 TOP 3를 정리했습니다.

@@ -18,6 +18,7 @@ import BlindSpotQuestions, {
 } from '@/components/BlindSpotQuestions';
 import type { LocalPdfMaskResult } from '@/lib/parsers/maskPiiClient';
 import type { LookupSuccessData } from '@/components/FreeLookupResultCard';
+import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 
 interface SanityModalState {
   flags: Array<{ field: string; reason: string }>;
@@ -41,6 +42,7 @@ function InspectNewContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const addressInputRef = useRef<HTMLInputElement | null>(null);
+  const viewTrackedRef = useRef(false);
 
   const rawPlanParam = (searchParams.get('plan') ?? '').toLowerCase();
   const selectedPlanInfo =
@@ -73,6 +75,15 @@ function InspectNewContent() {
   const [progressStep, setProgressStep] = useState<1 | 2 | 3>(1);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sanityModal, setSanityModal] = useState<SanityModalState | null>(null);
+
+  useEffect(() => {
+    if (viewTrackedRef.current) return;
+    viewTrackedRef.current = true;
+    trackFunnelEvent('inspect_start_view', {
+      plan: rawPlanParam || 'default',
+      hasPrefillAddress: Boolean(initialAddressParam),
+    });
+  }, [rawPlanParam, initialAddressParam]);
 
   // 선택 플랜을 티저 페이월 단계까지 유실되지 않도록 sessionStorage에 보존
   useEffect(() => {

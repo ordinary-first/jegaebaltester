@@ -8,22 +8,37 @@ import {
   getNearbyZones,
   getSeedVerifiedZones,
   MISSING_CUTOFF_LABEL,
+  withKoreanParticle,
   type RawSeoulZone,
 } from './zones';
 
 describe('pSEO zones library (Agent 02)', () => {
-  it('시드 12개 VERIFIED 구역이 모두 고유한 ASCII 슬러그로 생성된다', () => {
+  it('시드 26개 VERIFIED 구역이 모두 고유한 ASCII 슬러그로 생성된다', () => {
     const zones = getSeedVerifiedZones();
-    expect(zones.length).toBe(12);
+    expect(zones.length).toBe(26);
 
     const slugs = zones.map((z) => z.slug);
-    expect(new Set(slugs).size).toBe(12);
+    expect(new Set(slugs).size).toBe(26);
     for (const slug of slugs) {
       expect(slug).toMatch(/^[a-z0-9-]+$/);
     }
     expect(slugs).toContain('yeongdeungpo-singil-113-5');
     expect(slugs).toContain('yeongdeungpo-singil-15');
     expect(slugs).toContain('seongbuk-jangwi-11');
+    expect(slugs).toContain('dongjak-sangdo-15');
+    expect(slugs).toContain('gwangjin-jayang-4a');
+    expect(slugs).toContain('yongsan-seogye-33');
+    expect(slugs).toContain('eunpyeong-sinsa-237');
+  });
+
+  it('withKoreanParticle이 받침 유무에 따라 자연스러운 조사를 붙인다', () => {
+    expect(withKoreanParticle('천호동 모아타운 관리지역 일대', '은/는')).toBe(
+      '천호동 모아타운 관리지역 일대는'
+    );
+    expect(withKoreanParticle('상도15구역', '은/는')).toBe('상도15구역은');
+    expect(withKoreanParticle('사당17구역 (사당동 63-1 일대)', '은/는')).toBe(
+      '사당17구역 (사당동 63-1 일대)는'
+    );
   });
 
   it('AI_DRAFT 등 미검수 구역은 절대 노출되지 않도록 엄격 제외한다', () => {

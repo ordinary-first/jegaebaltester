@@ -9,6 +9,7 @@ import {
   WeaponDemoAndRulesSection,
 } from '@/components/home/LandingInteractiveSections';
 import { formatCutoffDate, getVerifiedZones } from '@/lib/seo/zones';
+import PageEventTracker from '@/components/analytics/PageEventTracker';
 
 export const revalidate = 3600;
 
@@ -115,6 +116,7 @@ export default async function HomePage() {
 
   return (
     <div className="bg-[#FFFFFF]">
+      <PageEventTracker eventName="landing_view" />
       {/* Hero (순백 #FFFFFF · 모눈 제거) */}
       <HeroSplitSection />
 

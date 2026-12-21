@@ -13,6 +13,10 @@ import {
   findOrderById,
   markOrderPaidAndUnlockReport,
 } from '@/lib/store/reportStore';
+import {
+  getAdminFunnelSummary,
+  recordServerFunnelEvent,
+} from '@/lib/analytics/funnelServer';
 
 const AdminLoginSchema = z.object({
   email: z.string().email('올바른 운영자 이메일을 입력해 주세요.'),
@@ -85,35 +89,38 @@ export async function GET() {
       verifiedZoneCount: 0,
       recentOrders: [],
       recentReports: [],
+      funnelSummary: await getAdminFunnelSummary(),
     });
   }
 
-  const [draftsRes, logsRes, verifiedCountRes, ordersRes, reportsRes] = await Promise.all([
-    supabase
-      .from('seoul_zones')
-      .select('*')
-      .eq('verified_status', 'AI_DRAFT')
-      .order('created_at', { ascending: false }),
-    supabase
-      .from('admin_sync_logs')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(50),
-    supabase
-      .from('seoul_zones')
-      .select('zone_id', { count: 'exact', head: true })
-      .eq('verified_status', 'VERIFIED'),
-    supabase
-      .from('orders')
-      .select('order_id, report_id, plan_type, amount_krw, status, redeem_code, total_credits, remaining_credits, buyer_email, paid_at, created_at')
-      .order('created_at', { ascending: false })
-      .limit(30),
-    supabase
-      .from('audit_reports')
-      .select('report_id, full_address, unit_name, overall_grade, is_unlocked, created_at')
-      .order('created_at', { ascending: false })
-      .limit(30),
-  ]);
+  const [draftsRes, logsRes, verifiedCountRes, ordersRes, reportsRes, funnelSummary] =
+    await Promise.all([
+      supabase
+        .from('seoul_zones')
+        .select('*')
+        .eq('verified_status', 'AI_DRAFT')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('admin_sync_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('seoul_zones')
+        .select('zone_id', { count: 'exact', head: true })
+        .eq('verified_status', 'VERIFIED'),
+      supabase
+        .from('orders')
+        .select('order_id, report_id, plan_type, amount_krw, status, redeem_code, total_credits, remaining_credits, buyer_email, paid_at, created_at')
+        .order('created_at', { ascending: false })
+        .limit(30),
+      supabase
+        .from('audit_reports')
+        .select('report_id, full_address, unit_name, overall_grade, is_unlocked, created_at')
+        .order('created_at', { ascending: false })
+        .limit(30),
+      getAdminFunnelSummary(),
+    ]);
 
   return NextResponse.json({
     adminEmail,
@@ -122,6 +129,7 @@ export async function GET() {
     verifiedZoneCount: verifiedCountRes.count ?? 0,
     recentOrders: ordersRes.data ?? [],
     recentReports: reportsRes.data ?? [],
+    funnelSummary,
   });
 }
 
@@ -257,6 +265,18 @@ export async function POST(req: Request) {
         buyerEmail: order.buyer_email ?? undefined,
       });
 
+      if (!result.alreadyProcessed) {
+        await recordServerFunnelEvent({
+          eventName: 'payment_complete',
+          path: '/api/admin/sync',
+          meta: {
+            provider: 'ADMIN_APPROVE',
+            planType: order.plan_type,
+            amountKrw: order.amount_krw,
+          },
+        });
+      }
+
       return NextResponse.json({
         ok: true,
         orderId: result.order.order_id,
@@ -299,6 +319,18 @@ export async function POST(req: Request) {
         provider: 'LATPEED',
         buyerEmail: act.buyerEmail || undefined,
       });
+
+      if (!result.alreadyProcessed) {
+        await recordServerFunnelEvent({
+          eventName: 'payment_complete',
+          path: '/api/admin/sync',
+          meta: {
+            provider: 'ADMIN_MANUAL_UNLOCK',
+            planType: act.planType,
+            amountKrw: plan.amountKrw,
+          },
+        });
+      }
 
       return NextResponse.json({
         ok: true,

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Search, AlertCircle, Lock, Loader2 } from 'lucide-react';
 import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResultCard';
+import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 
 const SAMPLE_PRESETS = [
   {
@@ -78,12 +79,20 @@ export default function AddressSearchForm({
       setErrorMsg('서울특별시 지번 또는 도로명 주소를 입력해 주세요.');
       return;
     }
+    trackFunnelEvent('free_lookup_submit', {
+      mode: 'direct',
+      hasUnit: Boolean(unitName.trim()),
+    });
     void runLookup(address, unitName);
   }
 
   function handleSampleClick(preset: (typeof SAMPLE_PRESETS)[number]) {
     setAddress(preset.address);
     setUnitName(preset.unitName);
+    trackFunnelEvent('free_lookup_submit', {
+      mode: 'sample_chip',
+      preset: preset.label,
+    });
     void runLookup(preset.address, preset.unitName);
   }
 
