@@ -5,8 +5,58 @@ import { X } from 'lucide-react';
 
 type LegalModalType = 'terms' | 'privacy' | 'business' | 'contact' | null;
 
+const SUPPORT_EMAIL =
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || 'ordinaryindividuality@gmail.com';
+
+const BIZ_INFO_ROWS: Array<{ label: string; value: string; muted?: boolean }> = [
+  {
+    label: '상호명 (서비스명)',
+    value:
+      process.env.NEXT_PUBLIC_BIZ_NAME?.trim() || '물딱지검사기 (서울정비사업 리서치팀)',
+  },
+  {
+    label: '대표자명',
+    value: process.env.NEXT_PUBLIC_BIZ_OWNER?.trim() || '사업자 등록 정보 업데이트 예정',
+    muted: !process.env.NEXT_PUBLIC_BIZ_OWNER?.trim(),
+  },
+  {
+    label: '사업자등록번호',
+    value: process.env.NEXT_PUBLIC_BIZ_REG_NO?.trim() || '사업자 등록 정보 업데이트 예정',
+    muted: !process.env.NEXT_PUBLIC_BIZ_REG_NO?.trim(),
+  },
+  {
+    label: '통신판매업 신고번호',
+    value:
+      process.env.NEXT_PUBLIC_BIZ_ECOMMERCE_NO?.trim() || '사업자 등록 정보 업데이트 예정',
+    muted: !process.env.NEXT_PUBLIC_BIZ_ECOMMERCE_NO?.trim(),
+  },
+  {
+    label: '사업장 주소',
+    value: process.env.NEXT_PUBLIC_BIZ_ADDRESS?.trim() || '사업자 등록 정보 업데이트 예정',
+    muted: !process.env.NEXT_PUBLIC_BIZ_ADDRESS?.trim(),
+  },
+  {
+    label: '고객센터 연락처',
+    value:
+      process.env.NEXT_PUBLIC_BIZ_PHONE?.trim() || '이메일 접수 (영업일 기준 24시간 이내 회신)',
+    muted: !process.env.NEXT_PUBLIC_BIZ_PHONE?.trim(),
+  },
+  {
+    label: '문의 이메일',
+    value: SUPPORT_EMAIL,
+  },
+  {
+    label: '결제 처리',
+    value: '래피드(Latpeed) 원화 결제 연동 (VAT 포함가 표시)',
+  },
+  {
+    label: '운영 원칙',
+    value: '매물 알선·중개 수수료·분양 광고를 일절 받지 않는 독립 공부 대조 소프트웨어',
+  },
+];
+
 const MODAL_CONTENT: Record<
-  Exclude<LegalModalType, null>,
+  Exclude<LegalModalType, null | 'business'>,
   { title: string; items: string[] }
 > = {
   terms: {
@@ -25,20 +75,10 @@ const MODAL_CONTENT: Record<
       '3. 비식별 분석 데이터: 리포트 조회 링크 유지와 3건 비교표 제공을 위해 비식별 처리된 지번·판정 결과만 암호화 DB에 보관합니다.',
     ],
   },
-  business: {
-    title: '사업자 및 운영 정보',
-    items: [
-      '서비스명: 물딱지검사기 (서울정비사업 리서치팀)',
-      '서비스 범위: 대한민국 서울특별시 25개 자치구 정비사업 전용',
-      '운영 형태: 매물 알선·중개 수수료·분양 광고를 일절 받지 않는 독립 공부 대조 소프트웨어',
-      '결제 처리: 래피드(Latpeed) 원화 결제 연동 (VAT 포함가 표시)',
-      '문의 이메일: ordinaryindividuality@gmail.com',
-    ],
-  },
   contact: {
     title: '고객 문의 · 오파싱 100% 환불 접수',
     items: [
-      '이메일 문의: ordinaryindividuality@gmail.com',
+      `이메일 문의: ${SUPPORT_EMAIL}`,
       '오파싱 환불·재검사 신청 시 검사하신 리포트 ID(예: #59fd96d7)와 오인식된 항목을 함께 보내주시면 영업일 기준 24시간 내 처리해 드립니다.',
       '결제 후 잠금 해제 또는 3건 패스 리딤 코드 발급 문의도 동일 이메일로 접수하시면 빠르게 도와드립니다.',
     ],
@@ -50,32 +90,32 @@ export default function FooterLegalLinks() {
 
   return (
     <>
-      <div className="pt-3 mt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-slate-600">
+      <div className="pt-3 mt-3 border-t border-[#E5E7EB] flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-[#475569]">
         <button
           type="button"
           onClick={() => setOpenModal('terms')}
-          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer"
+          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
         >
           이용약관
         </button>
         <button
           type="button"
           onClick={() => setOpenModal('privacy')}
-          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer font-semibold text-slate-800"
+          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer font-semibold text-[#0F172A]"
         >
           개인정보처리방침
         </button>
         <button
           type="button"
           onClick={() => setOpenModal('business')}
-          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer"
+          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
         >
           사업자 정보
         </button>
         <button
           type="button"
           onClick={() => setOpenModal('contact')}
-          className="hover:text-slate-900 underline-offset-4 hover:underline cursor-pointer"
+          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
         >
           고객 문의 (이메일 · 오파싱 환불)
         </button>
@@ -87,32 +127,63 @@ export default function FooterLegalLinks() {
           onClick={() => setOpenModal(null)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 text-left"
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-lg rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4 text-left"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900">
-                {MODAL_CONTENT[openModal].title}
+            <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+              <h3 className="text-base font-extrabold text-[#0F172A]">
+                {openModal === 'business'
+                  ? '사업자 및 전자상거래법 필수 정보'
+                  : MODAL_CONTENT[openModal].title}
               </h3>
               <button
                 type="button"
                 onClick={() => setOpenModal(null)}
                 aria-label="닫기"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="rounded-lg p-1 text-[#64748B] hover:bg-[#F6F7F9] hover:text-[#0F172A] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <ul className="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-              {MODAL_CONTENT[openModal].items.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
+
+            {openModal === 'business' ? (
+              <div className="space-y-3">
+                <dl className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-xs">
+                  {BIZ_INFO_ROWS.map((row) => (
+                    <div
+                      key={row.label}
+                      className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 py-2.5"
+                    >
+                      <dt className="font-bold text-[#334155]">{row.label}</dt>
+                      <dd
+                        className={`sm:col-span-2 leading-relaxed ${
+                          row.muted ? 'text-[#94A3B8]' : 'text-[#0F172A] font-medium'
+                        }`}
+                      >
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="text-[11px] text-[#64748B] leading-relaxed">
+                  유료 결제 정식 개시 시 전자상거래 등에서의 소비자보호에 관한 법률에 따른 모든 사업자 정보가 실시간으로 반영됩니다.
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-2.5 text-xs text-[#475569] leading-relaxed">
+                {MODAL_CONTENT[openModal].items.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            )}
+
             <div className="flex justify-end pt-2">
               <button
                 type="button"
                 onClick={() => setOpenModal(null)}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                className="rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
               >
                 확인
               </button>

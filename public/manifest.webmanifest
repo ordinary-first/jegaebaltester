@@ -1,0 +1,24 @@
+{
+  "name": "물딱지검사기 — 서울 재개발 현금청산 17대 X-ray",
+  "short_name": "물딱지검사기",
+  "description": "가계약 전 1분, 서울 25개구 정비사업 권리산정기준일·조례 5대 부칙·17대 현금청산 함정 X-ray",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F172A",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

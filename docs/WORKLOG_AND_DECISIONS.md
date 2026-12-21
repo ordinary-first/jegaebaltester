@@ -22,6 +22,41 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 17번 출시 직전 브랜드 에셋(파비콘·로고·동적 OG) & 최종 마감 패치 (P0-1~P0-2 · P1-1 완료)
+
+#### 1) 변경사항
+- **문서 보관 (`docs/17_LAUNCH_BRAND_AND_OG_SPEC.md`)**: 출시 직전 브랜드 에셋 및 최종 마감 명세서 GitHub 동기화.
+- **P0-1 (전용 브랜드 심볼 · 파비콘 4종 · 헤더 로고 1:1 통일)**:
+  - `src/app/icon.svg`, `src/components/BrandMark.tsx`: 딥 네이비 라운드 스퀘어(`#0F172A`, 곡률 22%) + 접힌 모서리 등기부 문서 & 집 지붕 실루엣 + 수평 X-ray 스캔 빔 + 우측 교차 레드 포착 포인트(`#EF4444`) 초선명 벡터 SVG 심볼 구현.
+  - `public/favicon.ico` (`16×16`·`32×32` 멀티사이즈), `src/app/apple-icon.png` 및 `public/apple-touch-icon.png` (`180×180`), `public/icon-192.png`, `public/icon-512.png`, `public/manifest.webmanifest` (`theme_color: #0F172A`) 생성·배치.
+  - `src/app/layout.tsx`: 헤더 좌측 로고를 `BrandMark(24×24px)`로 교체해 브라우저 탭 파비콘과 사이트 내부 로고 정체성을 1:1 통일.
+- **P0-2 (`app/opengraph-image.tsx` 1200×630 동적 생성 & `<head>` 메타태그 완결)**:
+  - `src/assets/fonts/NotoSansKR-Bold-og.otf` (77KB), `NotoSansKR-Regular-og.otf` (75KB): 외부 CDN 의존·타임아웃을 원천 차단하기 위해 `Noto Sans CJK KR`에서 OG 전용 경량 서브셋 OTF 2종 추출·번들링.
+  - `src/app/opengraph-image.tsx`, `src/app/twitter-image.tsx`: Next.js App Router `ImageResponse`(Node.js 런타임, 정적 프리렌더 1200×630 PNG) 구현 — 딥 네이비(`#0B1120`) + 24px 도면 그리드 + 좌측 브랜드 심볼·2줄 헤드라인·핵심 요약 바 + 우측 화이트 공식 진단서 미니 컷 & 2분할 타임라인(워터마크 0%, 한글 오타 0% 실물 PNG 눈 검수 완료).
+  - `src/app/layout.tsx`: `viewport.themeColor = '#0F172A'`, `NEXT_PUBLIC_SITE_URL` 기반 `metadataBase`, `icons`, `manifest`, `twitter.card = 'summary_large_image'` 적용 및 빌드된 `index.html` `<head>` 전 항목 출력 검증 완료.
+- **P1-1 (푸터 `사업자 정보` 전자상거래법 환경변수화 & `/compare` 초기 뷰포트 미세 여백 보정)**:
+  - `src/components/FooterLegalLinks.tsx`: 전자상거래법 필수 항목(`NEXT_PUBLIC_BIZ_NAME`, `NEXT_PUBLIC_BIZ_OWNER`, `NEXT_PUBLIC_BIZ_REG_NO`, `NEXT_PUBLIC_BIZ_ECOMMERCE_NO`, `NEXT_PUBLIC_BIZ_ADDRESS`, `NEXT_PUBLIC_BIZ_PHONE`, `NEXT_PUBLIC_SUPPORT_EMAIL`)을 구조화된 표(`<dl>`)로 주입하고 미입력 시 안전 폴백(`사업자 등록 정보 업데이트 예정`) 처리.
+  - `src/app/compare/page.tsx`: 상단 여백(`pt-6 sm:pt-7`), 헤더·배너·테이블 셀(`px-4 py-3`) 상하 패딩을 미세 압축하여 최초 진입(스크롤 0) 시에도 `84㎡ 추정 추가분담금` 행이 하단 고정 바에 걸리지 않도록 보정.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck`: TypeScript `strict` 에러 **0건**
+  - `npm run test`: **9개 파일 / 47개 테스트 100% PASS**
+  - `npm run build`: **35/35 정적·동적 페이지(`/opengraph-image`, `/twitter-image`, `/icon.svg`, `/apple-icon.png` 포함) 경고·에러 0건 통과**
+  - 동적 생성된 `opengraph-image` PNG(1200×630) 실물 시각 검수 및 `index.html` `<head>` 메타·링크 태그 100% 정상 출력 확인
+- **남은 항목 (운영자 직접 확인 사항만 남음)**:
+  - 유료 결제 정식 개시 시 Vercel 환경변수에 `NEXT_PUBLIC_BIZ_*`, `NEXT_PUBLIC_SUPPORT_EMAIL`, (전용 도메인 연결 시 `NEXT_PUBLIC_SITE_URL`) 입력 및 래피드 입금 계좌 등록
+
+#### 3) 결정 사유 (Why)
+- `opengraph-image.tsx`에서 외부 Google Fonts CDN 요청에 의존하면 서버리스 콜드 스타트·네트워크 지연으로 카톡/카페 크롤러 타임아웃 위험이 생기므로, `Noto Sans CJK KR`에서 필요한 글리프만 뽑은 152KB 초경량 OTF 2종을 저장소에 내장해 오프라인·빌드 타임 정적 프리렌더를 100% 보장했다.
+- Next.js 15에서 `new URL(..., import.meta.url)` 기반 `readFile`은 웹팩 번들링 시 `ERR_INVALID_ARG_TYPE`을 유발하므로 공식 권장 패턴인 `join(process.cwd(), 'src/assets/fonts/...')`로 구현하고, `twitter-image.tsx`의 `runtime`/`size`/`alt`/`contentType`을 리터럴로 직접 선언해 빌드 경고를 0건으로 만들었다.
+
+#### 4) 주의사항 (Gotchas)
+- `src/app/opengraph-image.tsx`의 문구를 추후 수정해 새 한글 글자가 추가될 경우, `src/assets/fonts/NotoSansKR-*-og.otf` 서브셋에 해당 글자가 포함되도록 `fontTools`로 재생성해야 글자 누락을 방지할 수 있다.
+- 전용 도메인 연결 후 Vercel 환경변수 `NEXT_PUBLIC_SITE_URL`만 변경하면 `metadataBase`, `og:image`, `sitemap.xml`, `robots.txt`, 구역별 캐노니컬 URL이 일괄 자동 전환된다.
+
+---
+
 ### [2026-12-21 | REMOTE] 16번 4차 프로덕트 크래프트 & 화이트 공식 진단서 UI 패치 (P0-1~P0-3 완료)
 
 #### 1) 변경사항

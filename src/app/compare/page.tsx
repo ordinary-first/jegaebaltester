@@ -312,20 +312,20 @@ export default function ComparePage() {
 
   return (
     <div className="bg-white min-h-screen">
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-36 space-y-6">
-        <section className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-6">
-          <div className="space-y-1.5">
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-7 pb-36 space-y-4">
+        <section className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E5E7EB] pb-4">
+          <div className="space-y-1">
             <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.02em] text-[#64748B]">
               <Columns3 className="h-3.5 w-3.5 text-[#0F172A]" />
               후보 비교표 · 17대 법령 기준
             </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F172A]">
               임장 후보 최대 3건 나란히 리스크·분담금 비교
             </h1>
           </div>
           <Link
             href="/inspect/new?plan=pack3"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             새 매물 정밀 검사하기
@@ -334,7 +334,7 @@ export default function ComparePage() {
 
         {/* 비교표 샘플 안내 라인 (파스텔 제거 · 모노크롬 보더) */}
         {hasDemoSupplement && (
-          <div className="rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#0F172A] bg-[#F6F7F9] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155]">
+          <div className="rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#0F172A] bg-[#F6F7F9] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155]">
             <p>
               <strong className="text-[#0F172A]">3열 비교표 미리보기:</strong> 아직 검사한 후보가 3건 미만이어서 서로 다른 비식별 샘플을 함께 배치했습니다. 내 후보를 추가하면 실제 데이터로 즉시 대체됩니다.
             </p>
@@ -357,11 +357,11 @@ export default function ComparePage() {
             value={manualIdInput}
             onChange={(e) => setManualIdInput(e.target.value)}
             placeholder="다른 기기에서 검사한 리포트 ID를 입력해 비교표에 추가하세요"
-            className="flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#0F172A] focus:border-[#0F172A] focus:outline-none"
+            className="flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs sm:text-sm text-[#0F172A] focus:border-[#0F172A] focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-lg border border-[#0F172A] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-[#F6F7F9] cursor-pointer"
+            className="rounded-lg border border-[#0F172A] bg-white px-4 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#F6F7F9] cursor-pointer"
           >
             비교표에 추가
           </button>
@@ -379,11 +379,11 @@ export default function ComparePage() {
         ) : (
           <>
             {/* 비교 후보 선택 칩 */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <p className="text-xs font-semibold text-[#64748B] tabular-nums">
                 비교 대상 선택 (최대 3건 · 현재 {comparedCount}채 비교 중)
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {candidates.map((c) => {
                   const selected = selectedIds.includes(c.id);
                   return (
@@ -391,7 +391,7 @@ export default function ComparePage() {
                       key={c.id}
                       type="button"
                       onClick={() => toggleSelect(c.id)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                         selected
                           ? 'border-[#0F172A] bg-[#0F172A] text-white'
                           : 'border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0F172A]'
@@ -410,14 +410,14 @@ export default function ComparePage() {
               <table className="w-full min-w-[720px] table-fixed border-collapse text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-[#E5E7EB] bg-[#F6F7F9]">
-                    <th className="w-44 px-5 py-4 font-bold text-[#475569]">비교 항목</th>
+                    <th className="w-44 px-4 py-3 font-bold text-[#475569]">비교 항목</th>
                     {compared.map((c) => (
-                      <th key={c.id} className="px-5 py-4 align-top">
+                      <th key={c.id} className="px-4 py-3 align-top">
                         <p className="font-extrabold text-[#0F172A] leading-snug">
                           {c.unitName ? `${c.unitName} · ` : ''}
                           {c.address}
                         </p>
-                        <p className="mt-1 text-[11px] font-medium text-[#64748B]">
+                        <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
                           {c.zoneName}
                         </p>
                       </th>
@@ -427,11 +427,11 @@ export default function ComparePage() {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {/* 공개 행 1 */}
                   <tr>
-                    <td className="px-5 py-4 font-semibold text-[#475569]">
+                    <td className="px-4 py-3 font-semibold text-[#475569]">
                       1단계 집 검사 등급
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4">
+                      <td key={c.id} className="px-4 py-3">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${GRADE_BADGE[c.overallGrade]}`}
                         >
@@ -443,11 +443,11 @@ export default function ComparePage() {
 
                   {/* 공개 행 2 */}
                   <tr>
-                    <td className="px-5 py-4 font-semibold text-[#475569]">
+                    <td className="px-4 py-3 font-semibold text-[#475569]">
                       신호등 건수 (17대 기준)
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4 font-mono-num text-xs">
+                      <td key={c.id} className="px-4 py-3 font-mono-num text-xs">
                         <span className="font-bold text-[#DC2626]">RED {c.counts.red}</span>
                         <span className="mx-1.5 text-slate-300">·</span>
                         <span className="font-bold text-[#D97706]">ORANGE {c.counts.orange}</span>
@@ -461,11 +461,11 @@ export default function ComparePage() {
 
                   {/* 공개 행 3 */}
                   <tr>
-                    <td className="px-5 py-4 font-semibold text-[#475569]">
+                    <td className="px-4 py-3 font-semibold text-[#475569]">
                       권리산정기준일
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4 font-bold text-[#0F172A] font-mono-num">
+                      <td key={c.id} className="px-4 py-3 font-bold text-[#0F172A] font-mono-num">
                         {c.rightsCutoffDate ?? '미지정(소급 주의)'}
                       </td>
                     ))}
@@ -473,9 +473,9 @@ export default function ComparePage() {
 
                   {/* 공개 행 4 */}
                   <tr>
-                    <td className="px-5 py-4 font-semibold text-[#475569]">토허제 여부</td>
+                    <td className="px-4 py-3 font-semibold text-[#475569]">토허제 여부</td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4 text-xs font-semibold">
+                      <td key={c.id} className="px-4 py-3 text-xs font-semibold">
                         {c.isToheoje ? (
                           <span className="text-[#DC2626]">
                             {c.toheojeScope === 'ROAD_ONLY'
@@ -491,11 +491,11 @@ export default function ComparePage() {
 
                   {/* 공개 행 5 */}
                   <tr>
-                    <td className="px-5 py-4 font-semibold text-[#475569]">
+                    <td className="px-4 py-3 font-semibold text-[#475569]">
                       건축HUB 위반 표기
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4 text-xs font-semibold">
+                      <td key={c.id} className="px-4 py-3 text-xs font-semibold">
                         {c.hasViolationFlag ? (
                           <span className="text-[#DC2626]">위반건축물 등재</span>
                         ) : (
@@ -507,14 +507,14 @@ export default function ComparePage() {
 
                   {/* 잠금 행 1 */}
                   <tr className="bg-[#F6F7F9]/60">
-                    <td className="px-5 py-4 font-semibold text-[#475569]">
+                    <td className="px-4 py-3 font-semibold text-[#475569]">
                       적발된 구체적 법령 조문
                       <span className="block text-[11px] font-normal text-[#64748B]">
                         R01~R17 상세 근거
                       </span>
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4 text-xs">
+                      <td key={c.id} className="px-4 py-3 text-xs">
                         {c.isUnlocked && c.flaggedRuleSummary ? (
                           <span className="font-semibold text-[#0F172A]">
                             {c.flaggedRuleSummary}
@@ -531,14 +531,14 @@ export default function ComparePage() {
 
                   {/* 잠금 행 2 */}
                   <tr className="bg-[#F6F7F9]/60">
-                    <td className="px-5 py-4 font-semibold text-[#475569]">
+                    <td className="px-4 py-3 font-semibold text-[#475569]">
                       84㎡ 추정 추가분담금
                       <span className="block text-[11px] font-normal text-[#64748B]">
                         공사비 850만·비례율 100%
                       </span>
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4 font-bold text-[#0F172A] font-mono-num">
+                      <td key={c.id} className="px-4 py-3 font-bold text-[#0F172A] font-mono-num">
                         {c.isUnlocked && c.contribution84Text ? (
                           c.contribution84Text
                         ) : (
@@ -553,11 +553,11 @@ export default function ComparePage() {
 
                   {/* 잠금 행 3 */}
                   <tr className="bg-[#F6F7F9]/60">
-                    <td className="px-5 py-4 font-semibold text-[#475569]">
+                    <td className="px-4 py-3 font-semibold text-[#475569]">
                       물건별 맞춤 방어 특약 · 카톡
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4 text-xs">
+                      <td key={c.id} className="px-4 py-3 text-xs">
                         {c.isUnlocked && c.defenseSummary ? (
                           <span className="font-semibold text-[#0F172A]">{c.defenseSummary}</span>
                         ) : (
@@ -572,9 +572,9 @@ export default function ComparePage() {
 
                   {/* 상세 리포트 이동 */}
                   <tr>
-                    <td className="px-5 py-4 font-semibold text-[#475569]">상세 리포트</td>
+                    <td className="px-4 py-3 font-semibold text-[#475569]">상세 리포트</td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-5 py-4">
+                      <td key={c.id} className="px-4 py-3">
                         <Link
                           href={c.reportId ? `/report/${c.reportId}` : '/inspect/new?plan=pack3'}
                           className="inline-flex items-center gap-1 rounded-lg border border-[#0F172A] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors"
