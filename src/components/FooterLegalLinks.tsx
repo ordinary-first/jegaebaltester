@@ -90,35 +90,51 @@ export default function FooterLegalLinks() {
 
   return (
     <>
-      <div className="pt-3 mt-3 border-t border-[#E5E7EB] flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-[#475569]">
-        <button
-          type="button"
-          onClick={() => setOpenModal('terms')}
-          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
-        >
-          이용약관
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenModal('privacy')}
-          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer font-semibold text-[#0F172A]"
-        >
-          개인정보처리방침
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenModal('business')}
-          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
-        >
-          사업자 정보
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenModal('contact')}
-          className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
-        >
-          고객 문의 (이메일 · 오파싱 환불)
-        </button>
+      {/* 실존 운영자 문의·환불 창구 직접 표기 */}
+      <div className="pt-2.5 mt-2.5 border-t border-[#E2E8F0] space-y-2 text-[11.5px] text-[#475569]">
+        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <strong className="font-bold text-[#111827]">문의 · 7일 환불 창구</strong>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-[#111827] underline underline-offset-4 hover:text-[#475569] font-mono-num"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          <span className="text-[#64748B]">
+            (평일 10:00~18:00 운영 · 영업일 기준 24시간 이내 답변)
+          </span>
+        </p>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-[#475569]">
+          <button
+            type="button"
+            onClick={() => setOpenModal('terms')}
+            className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
+          >
+            이용약관
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenModal('privacy')}
+            className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer font-semibold text-[#0F172A]"
+          >
+            개인정보처리방침
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenModal('business')}
+            className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
+          >
+            사업자 정보
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenModal('contact')}
+            className="hover:text-[#0F172A] underline-offset-4 hover:underline cursor-pointer"
+          >
+            고객 문의 · 7일 환불 접수
+          </button>
+        </div>
       </div>
 
       {openModal && (

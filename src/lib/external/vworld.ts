@@ -49,6 +49,7 @@ const KNOWN_SEOUL_DONGS: Record<string, { guName: string; guCode: string; bjdong
   시흥동: { guName: '금천구', guCode: '11545', bjdongCode: '10300' },
   독산동: { guName: '금천구', guCode: '11545', bjdongCode: '10200' },
   사당동: { guName: '동작구', guCode: '11590', bjdongCode: '10700' },
+  상도동: { guName: '동작구', guCode: '11590', bjdongCode: '10200' },
   청파동: { guName: '용산구', guCode: '11170', bjdongCode: '10900' },
   청파동1가: { guName: '용산구', guCode: '11170', bjdongCode: '10900' },
   청량리동: { guName: '동대문구', guCode: '11230', bjdongCode: '10700' },

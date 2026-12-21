@@ -16,7 +16,7 @@ export default function HeroSplitSection() {
       id="hero-lookup-section"
       className="bg-white border-b border-[#E2E8F0]"
     >
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8 lg:py-9 space-y-5">
+      <div className="mx-auto max-w-6xl px-4 py-5 sm:py-7 lg:py-8 space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
           {/* 좌측 7컬럼: 1티어 핀테크·프롭테크 경량 위계 */}
           <div className="lg:col-span-7 space-y-4">

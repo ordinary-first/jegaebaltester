@@ -47,24 +47,92 @@ const CONTRAST_ROWS = [
   },
 ];
 
-const ALL_17_RULES = [
-  '1. 권리산정기준일 4시점(허가·착공·사용승인·보존등기) 대조',
-  '2. 다가구→다세대 전환 (서울시 조례 기준일 부칙 · 60㎡ 기준)',
-  '3. 도심공공주택복합사업 우선공급기준일',
-  '4. 필지 분할 및 서울 전역 사도(지목: 도로) 토허제',
-  '5. 투기과열지구 조합원 지위 양도 제한 (지연 예외 포함)',
-  '6. 동일인 다물권자 · 세대 중첩(분리 배우자) · 결합개발 합산',
-  '7. 투기과열지구 5년 재당첨 제한 여부',
-  '8. 근린생활시설 불법 주거 (근생빌라)',
-  '9. 토지 단독 30~90㎡ 과소필지 및 삭제 부칙 대조',
-  '10. 공유지분 지분별 양도제한(일부 청산) 및 대표 1인 기준',
-  "11. 무허가건축물('뚜껑') 관리대장 부칙 기준",
-  '12. 위반건축물 등재 및 대출·이행강제금 리스크',
-  '13. 취소선 구분 가처분·경매·신탁·과거 임차권등기',
-  '14. 토허제 2년 실거주·구역 경계·탑층·최신 서울시보',
-  '15. 토지·건축물 소유자 분리 취득 (도정법 제77조 3호 합산)',
-  '16. 재정비촉진지구 존치구역 신축 합산 기준',
-  '17. 전 소유자 분양신청 미신청 · 민간도심복합 · 점선 구역 좌초',
+const ALL_17_RULES: Array<{ item: string; law: string; doc: string }> = [
+  {
+    item: '권리산정기준일 4시점(허가·착공·사용승인·보존등기) 대조',
+    law: '도시정비법 제77조 · 서울시보 고시',
+    doc: '건축물대장 · 등기부 · 서울시보',
+  },
+  {
+    item: '다가구→다세대 전환 기준일 및 60㎡ 예외',
+    law: '서울시 도시정비조례 부칙',
+    doc: '건축물대장 · 등기부 표제부',
+  },
+  {
+    item: '도심공공주택복합사업 우선공급기준일',
+    law: '공공주택특별법 제40조의10',
+    doc: '등기부 갑구 · 국토부 고시',
+  },
+  {
+    item: '필지 분할 및 서울 전역 사도(지목: 도로) 토허제',
+    law: '도시정비법 제77조 · 부동산거래신고법',
+    doc: '토지대장 · 등기부 표제부',
+  },
+  {
+    item: '투기과열지구 조합원 지위 양도 제한 및 지연 예외',
+    law: '도시정비법 제39조 제2항',
+    doc: '등기부 갑구 · 구역 추진단계',
+  },
+  {
+    item: '동일인 다물권자 · 세대 중첩(분리 배우자) · 결합개발 합산',
+    law: '도시정비법 제39조 제1항 제3호',
+    doc: '등기부 갑구 · 과세증명서 확인',
+  },
+  {
+    item: '투기과열지구 5년 재당첨 제한 여부',
+    law: '도시정비법 제72조 제6항',
+    doc: '매수자 이력 체크리스트',
+  },
+  {
+    item: '근린생활시설 불법 주거 (근생빌라)',
+    law: '서울시 도시정비조례 제36조',
+    doc: '건축물대장 전유부 용도',
+  },
+  {
+    item: '토지 단독 30~90㎡ 과소필지 및 삭제 부칙 대조',
+    law: '서울시 도시정비조례 제36조',
+    doc: '토지대장 · 등기부 표제부',
+  },
+  {
+    item: '공유지분 지분별 양도제한(일부 청산) 및 대표 1인 기준',
+    law: '도시정비법 제39조 제1항 제1호',
+    doc: '등기부 갑구 소유권 지분',
+  },
+  {
+    item: '무허가건축물 관리대장 부칙 기준',
+    law: '서울시 도시정비조례 부칙',
+    doc: '건축물대장 · 무허가확인원',
+  },
+  {
+    item: '위반건축물 등재 및 대출·이행강제금 리스크',
+    law: '건축법 제79조 · 시중은행 여신규정',
+    doc: '건축물대장 표제부',
+  },
+  {
+    item: '취소선 구분 가처분·경매·신탁·과거 임차권등기',
+    law: '민법 · 주택임대차보호법',
+    doc: '등기부 갑구·을구(말소 포함)',
+  },
+  {
+    item: '토지거래허가 2년 실거주 · 구역 경계 · 최상층 점검',
+    law: '부동산거래신고법 제11조',
+    doc: '서울시 고시 · 건축물대장',
+  },
+  {
+    item: '토지·건축물 소유자 분리 취득 합산 기준',
+    law: '도시정비법 제77조 제1항 제2호',
+    doc: '토지등기부 · 건물등기부',
+  },
+  {
+    item: '재정비촉진지구 존치구역 신축 합산 기준',
+    law: '도시재정비촉진법 제20조',
+    doc: '서울시 재정비촉진계획 고시',
+  },
+  {
+    item: '전 소유자 분양신청 미신청 · 민간도심복합 · 점선 구역 좌초',
+    law: '도시정비법 제72조 · 제73조',
+    doc: '서울시보 고시 · 조합 확인',
+  },
 ];
 
 const KAKAO_DEMO_TONES = {
@@ -478,34 +546,56 @@ export function WeaponDemoAndRulesSection() {
         )}
       </div>
 
-      {/* 하단 17대 전체 점검 항목 접이식 드로어 (내부 룰 번호 R01~R17 제거) */}
-      <div>
-        <button
-          type="button"
-          aria-expanded={showAll17}
-          onClick={() => setShowAll17((v) => !v)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-bold text-[#111827] hover:border-[#94A3B8] cursor-pointer transition-colors"
-        >
-          <span>
-            {showAll17
-              ? '17대 점검 항목 접기'
-              : '17대 전체 점검 항목 보기 (23개 경계 조건 검증)'}
-          </span>
-          <ChevronDown
-            className={`h-4 w-4 text-[#64748B] transition-transform ${
-              showAll17 ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
+      {/* [신뢰 장치 3] 블랙박스 → 화이트박스 17대 법령 근거 투명성 표 */}
+      <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-[13px] text-[#334155] leading-[1.6] max-w-3xl">
+            AI가 느낌으로 추측하지 않습니다. 1단계 검사는 도시정비법과 서울시 도시정비조례, 구역별 권리산정기준일 고시에 따른 17개 고정 규칙으로 공부를 기계적으로 대조합니다.
+          </p>
+          <button
+            type="button"
+            aria-expanded={showAll17}
+            onClick={() => setShowAll17((v) => !v)}
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#111827] hover:border-[#0F172A] hover:bg-white cursor-pointer transition-colors whitespace-nowrap"
+          >
+            <span>
+              {showAll17
+                ? '17대 법령 근거 표 접기'
+                : '17대 법령·공부 근거 표 보기'}
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 text-[#64748B] transition-transform ${
+                showAll17 ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </div>
 
         {showAll17 && (
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 border-t border-[#E2E8F0] pt-3 text-xs text-[#334155]">
-            {ALL_17_RULES.map((item) => (
-              <div key={item} className="flex items-start gap-2 py-0.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#0F172A] shrink-0 mt-0.5" />
-                <span>{item}</span>
-              </div>
-            ))}
+          <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0]">
+            <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                  <th className="px-3.5 py-2.5 font-semibold">점검 항목</th>
+                  <th className="px-3.5 py-2.5 font-semibold">근거 법령·조문</th>
+                  <th className="px-3.5 py-2.5 font-semibold">대조 공부</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9] bg-white">
+                {ALL_17_RULES.map((row) => (
+                  <tr key={row.item}>
+                    <td className="px-3.5 py-2.5 font-semibold text-[#111827]">
+                      <span className="inline-flex items-start gap-2">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#475569] shrink-0 mt-0.5" />
+                        <span>{row.item}</span>
+                      </span>
+                    </td>
+                    <td className="px-3.5 py-2.5 text-[#334155]">{row.law}</td>
+                    <td className="px-3.5 py-2.5 text-[#64748B]">{row.doc}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -589,7 +679,7 @@ export function FinalCtaAndStickyBar() {
   return (
     <>
       {/* 랜딩 내 유일한 다크 네이비 대형 블록 (시각적 무게 중심) */}
-      <section className="bg-[#0B1120] px-4 py-8 sm:py-10 text-center text-white">
+      <section className="bg-[#0B1120] px-4 py-6 sm:py-8 text-center text-white">
         <div className="mx-auto max-w-3xl space-y-4">
           <h2 className="text-2xl sm:text-[32px] font-extrabold tracking-[-0.03em] leading-[1.3]">
             3년 뒤에 후회할지, 오늘 1분 확인할지.

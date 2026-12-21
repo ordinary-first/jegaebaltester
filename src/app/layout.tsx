@@ -98,7 +98,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
 
         <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] no-print">
-          <div className="mx-auto max-w-6xl px-4 py-7 text-xs leading-relaxed text-[#64748B] space-y-2">
+          <div className="mx-auto max-w-6xl px-4 py-5 text-xs leading-relaxed text-[#64748B] space-y-1.5">
             <p className="font-bold text-[#0F172A]">
               물딱지검사기 서울정비사업 리서치팀 · 서울특별시 25개 자치구 정비사업 공부 대조 소프트웨어
             </p>

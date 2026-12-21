@@ -120,7 +120,7 @@ export default async function HomePage() {
 
       {/* Section 01. 왜 현금청산이 흔한가 (#F8FAFC) */}
       <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7 space-y-4">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-3">
           {/* 1) 상단 헤더 */}
           <div className="text-center space-y-2 max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
@@ -299,7 +299,7 @@ export default async function HomePage() {
 
       {/* Section 02. 2단계 안전 프로토콜 (#FFFFFF) */}
       <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7 space-y-4">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
           <div className="text-center space-y-2 max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
               02 · 2단계 안전 프로토콜
@@ -367,7 +367,7 @@ export default async function HomePage() {
 
       {/* Section 03. 실제 적발 사례 최신 3선 (단일 화이트 카드 3단 구조 · 좌측 세로 바·영문 코드 제거) */}
       <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7 space-y-5">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div className="space-y-1.5">
               <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
@@ -431,21 +431,21 @@ export default async function HomePage() {
 
       {/* 비교표. 기존 대안과의 비교 (#FFFFFF) */}
       <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6">
           <ContrastTableSection />
         </div>
       </section>
 
       {/* Section 04. 계약 현장 방어 무기 (#F8FAFC) */}
       <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6">
           <WeaponDemoAndRulesSection />
         </div>
       </section>
 
       {/* Section 05. 오픈 특가 요금제 (#FFFFFF · 가격 앵커 다크 제거 · 1.5px 추천 카드) */}
       <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7 space-y-4">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
           <div className="text-center space-y-1.5 max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
               05 · 오픈 특가 요금제
@@ -464,11 +464,32 @@ export default async function HomePage() {
             </strong>
           </div>
 
+          {/* [신뢰 장치 4] 한계 선공개 & 역설적 거절 블록 */}
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="lg:col-span-7 space-y-1.5">
+              <p className="text-sm font-bold text-[#111827]">
+                결제 전에 먼저 솔직하게 말씀드립니다
+              </p>
+              <p className="text-[13px] text-[#334155] leading-[1.6]">
+                《물딱지검사기》는 변호사나 구청을 대신해 입주권을 법적으로 보장하는 서비스가 아니며, 등기부에 안 나오는 집주인의 숨은 다물권까지 시스템이 자동 조회할 수는 없습니다. 그래서 1단계에서 공부·법령 17가지를 기계적으로 대조하고, 2단계에서 집주인 다물권을 직접 걸러낼 질문 대본과 확인서·특약을 함께 드립니다.
+              </p>
+            </div>
+            <div className="lg:col-span-5 lg:border-l lg:border-[#E2E8F0] lg:pl-4 space-y-1.5">
+              <p className="text-xs font-bold text-[#111827]">
+                아래에 해당하시면 29,000원을 결제하지 마세요
+              </p>
+              <ul className="space-y-1 text-[12.5px] text-[#475569] leading-[1.55]">
+                <li>· 아직 가계약 계획 없이 동네 시세만 가볍게 둘러보시는 분 (상단 무료 1차 조회만으로 충분합니다)</li>
+                <li>· 이미 구청 주거정비과와 법무사를 통해 기준일과 매도인 다물권 확인을 모두 마치신 분</li>
+              </ul>
+            </div>
+          </div>
+
           {/* 2단 요금제 카드 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {/* 좌측 카드: SINGLE_29K */}
-            <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between space-y-5">
-              <div className="space-y-3.5">
+            <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
                 <div className="space-y-1">
                   <span className="inline-flex rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569] font-mono-num">
                     41% 오픈 특가 · 1건
@@ -482,7 +503,7 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                <ul className="space-y-2 border-t border-[#F1F5F9] pt-3.5 text-sm text-[#334155]">
+                <ul className="space-y-1.5 border-t border-[#F1F5F9] pt-3 text-sm text-[#334155]">
                   {[
                     '17대 법령 X-ray 판정표 및 타임라인 분석',
                     '계약 방어 무기 4종 전체 제공',
@@ -496,17 +517,19 @@ export default async function HomePage() {
                 </ul>
               </div>
 
-              <Link
-                href="/inspect/new?plan=single"
-                className="w-full inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-bold text-[#111827] hover:border-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
-              >
-                1채만 급하게 확인 (29,000원 · 요약 무료)
-              </Link>
+              <div className="space-y-2.5">
+                <Link
+                  href="/inspect/new?plan=single"
+                  className="w-full inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-bold text-[#111827] hover:border-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+                >
+                  1채만 급하게 확인 (29,000원 · 요약 무료)
+                </Link>
+              </div>
             </div>
 
             {/* 우측 카드: PACK3_59K (1.5px #0F172A + 부드러운 그림자 + 상단 작은 추천 필) */}
-            <div className="rounded-[14px] border-[1.5px] border-[#0F172A] bg-white p-5 sm:p-6 shadow-[0_8px_24px_rgba(15,23,42,0.06)] flex flex-col justify-between space-y-5">
-              <div className="space-y-3.5">
+            <div className="rounded-[14px] border-[1.5px] border-[#0F172A] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex rounded-full bg-[#0F172A] px-2.5 py-0.5 text-[11px] font-bold text-white">
@@ -528,13 +551,13 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                {/* 경량 시나리오 안내 박스 (border-l 제거 · RED 영문 제거) */}
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-[13px] text-[#334155] leading-relaxed">
+                {/* 경량 시나리오 안내 박스 */}
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[13px] text-[#334155] leading-relaxed">
                   첫 후보에서 <strong className="text-[#DC2626]">현금청산 위험</strong>이 뜨면 다음 후보 2곳을 더 봐야 합니다. 단건 2번(58,000원)에{' '}
                   <strong className="font-mono-num text-[#111827]">1,000원</strong>만 더하면 3건 검사 + 비교표까지 열립니다.
                 </div>
 
-                <ul className="space-y-2 text-sm text-[#111827] font-medium">
+                <ul className="space-y-1.5 text-sm text-[#111827] font-medium">
                   {[
                     '정밀 X-ray + 방어 무기 4종 × 3건',
                     '후보 물건 나란히 비교표 (/compare) · 60일 보관',
@@ -547,58 +570,44 @@ export default async function HomePage() {
                 </ul>
               </div>
 
-              <Link
-                href="/inspect/new?plan=pack3"
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-5 py-3 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
-              >
-                후보 3채 비교 + 방어 키트 (59,000원 · 추천)
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <div className="space-y-2 text-center">
+                <Link
+                  href="/inspect/new?plan=pack3"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-5 py-3 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
+                >
+                  후보 3채 비교 + 방어 키트 (59,000원 · 추천)
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/sample-report"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#475569] hover:text-[#111827] underline underline-offset-4 transition-colors"
+                >
+                  결제 전 실제 결과물 샘플(100% 공개) 먼저 확인하기 →
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="text-center">
-            <Link
-              href="/sample-report"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#111827] hover:text-[#475569] underline underline-offset-4 transition-colors"
-            >
-              결제 전 실제 결과물 샘플(100% 공개) 먼저 확인하기 →
-            </Link>
-          </div>
-
-          {/* 하단 3열 모노크롬 리스크 리버설 스트립 (영문 RED 제거) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 border-t border-[#F1F5F9] pt-5">
-            <div className="space-y-0.5">
-              <p className="text-sm font-bold text-[#111827] font-mono-num">
-                24시간 100% 환불
+          {/* [신뢰 장치 5] 리스크 역전 · 7일 100% 환불 보장 박스 */}
+          <div className="rounded-[14px] border border-[#CBD5E1] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm sm:text-[15px] font-bold text-[#111827]">
+                결제 리스크는 저희가 100% 떠안겠습니다
               </p>
-              <p className="text-[13px] text-[#64748B]">
-                오파싱 발생 시 전액 환불 + 무료 재검사
-              </p>
+              <span className="text-xs font-semibold text-[#64748B] font-mono-num">
+                7일 100% 환불 보장 · 7일 차액 업그레이드 · 위험 적발 시 다음 후보 50% 할인
+              </span>
             </div>
-            <div className="space-y-0.5 md:border-l md:border-[#F1F5F9] md:pl-5">
-              <p className="text-sm font-bold text-[#111827] font-mono-num">
-                7일 내 차액 업그레이드
-              </p>
-              <p className="text-[13px] text-[#64748B]">
-                단건 결제 후 30,000원만 추가해 3건 패스 전환
-              </p>
-            </div>
-            <div className="space-y-0.5 md:border-l md:border-[#F1F5F9] md:pl-5">
-              <p className="text-sm font-bold text-[#111827] font-mono-num">
-                다음 후보 50% 할인
-              </p>
-              <p className="text-[13px] text-[#64748B]">
-                위험 신호 적발로 계약 포기 시 재검사 쿠폰 지급
-              </p>
-            </div>
+            <p className="text-[13px] text-[#334155] leading-[1.6]">
+              리포트에 기재된 구역 권리산정기준일이나 공부 대조 결과에 사실 오류가 있거나, 포털 무료 검색만으로도 충분히 알 수 있는 내용이었다고 느끼셨다면 결제일로부터 7일 이내에 문의 창구로 말씀해 주세요. 까다로운 절차 없이 결제 금액을 전액 환불해 드립니다.
+            </p>
           </div>
         </div>
       </section>
 
       {/* Section 06. 서울시보 검수 구역 (#F8FAFC) */}
       <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7 space-y-4">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div className="space-y-1">
               <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
@@ -617,7 +626,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {featuredZones.map((zone) => (
               <Link
                 key={zone.slug}
@@ -647,10 +656,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* FAQ (#FFFFFF) */}
+      {/* FAQ + [신뢰 장치 6] 제작자 진정성 노트 (#FFFFFF) */}
       <section className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-7">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:py-6 space-y-4">
           <LandingFaqSection />
+
+          {/* [신뢰 장치 6] 제작자 진정성 노트 (최하단 다크 CTA 바로 위 · max-w 760px) */}
+          <div className="mx-auto max-w-[760px] rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
+            <h3 className="text-[16px] font-bold text-[#111827]">
+              왜 《물딱지검사기》를 만들었나요?
+            </h3>
+            <p className="text-[13.5px] sm:text-[14px] text-[#334155] leading-[1.65]">
+              서울 재개발 빌라는 한 번 계약하면 수억 원이 묶입니다. 그런데 정작 계약 직전 현장에서는 &ldquo;입주권 다 나온다&rdquo;는 말만 믿고 기준일이나 근생빌라, 매도인 다물권 여부를 확인하지 못한 채 가계약금을 보내는 일이 반복됩니다. 30분만 공부와 조례를 대조했어도 막을 수 있던 억대 손실을 가계약 전 1분 안에 스스로 점검할 수 있게 만들었습니다.
+            </p>
+          </div>
         </div>
       </section>
 

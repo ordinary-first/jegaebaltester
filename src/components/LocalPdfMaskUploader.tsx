@@ -28,6 +28,8 @@ interface LocalPdfMaskUploaderProps {
   onToggleSampleDemo?: (enabled: boolean) => void;
   showManualLedgerHint?: boolean;
   manualLedgerReason?: string | null;
+  onConfirmStartInspection?: () => void;
+  submitting?: boolean;
 }
 
 const IROS_STEPS = [
@@ -54,6 +56,8 @@ export default function LocalPdfMaskUploader({
   onToggleSampleDemo,
   showManualLedgerHint,
   manualLedgerReason,
+  onConfirmStartInspection,
+  submitting = false,
 }: LocalPdfMaskUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -242,41 +246,73 @@ export default function LocalPdfMaskUploader({
           )}
         </div>
       ) : (
-        <div className="rounded-xl border border-[#0F172A] bg-[#F6F7F9] p-4 space-y-3">
+        <div className="rounded-[14px] border border-[#CBD5E1] bg-[#F8FAFC] p-4 sm:p-5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0F172A]">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#111827]">
               <CheckCircle2 className="h-4 w-4 text-[#0F172A] shrink-0" />
               <span>
-                내 기기에서 개인정보 {maskResult.totalMaskedPiiCount}건 마스킹 완료 (
+                내 기기에서 성명·주민번호·호수 등 개인정보 {maskResult.totalMaskedPiiCount}건 가림 완료 (
                 {maskResult.processedPages}페이지)
               </span>
             </div>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#475569] hover:text-[#DC2626] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-xs font-medium text-[#475569] hover:text-[#DC2626] cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               다시 올리기
             </button>
           </div>
 
-          <p className="text-xs text-[#475569] font-mono-num">
-            파일명: {fileName} · 추출된 비식별 감사 토큰 {maskResult.nonPiiAuditTokens.length}개
-            {maskResult.truncated ? ' (15페이지 초과분은 자동 생략됨)' : ''}
+          <p className="text-xs text-[#64748B] font-mono-num">
+            파일명: {fileName} · 서버 전송 전 로컬 마스킹 상태 확인 (원본 PDF는 서버에 전송되지 않습니다)
+            {maskResult.truncated ? ' · 15페이지 초과분 자동 생략' : ''}
           </p>
 
           {maskResult.pages[0] && (
-            <div className="space-y-1.5">
-              <p className="text-[11px] font-semibold text-[#64748B]">
-                1페이지 마스킹 미리보기 (검정 박스로 가려진 이미지만 판독에 전송)
-              </p>
+            <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#111827]">
+                  실시간 마스킹 1페이지 미리보기 (검은 박스로 가려진 이미지만 전송)
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
+                  <Lock className="h-3 w-3 text-[#475569]" />
+                  서버 원본 미저장
+                </span>
+              </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={maskResult.pages[0].dataUrl}
-                alt="로컬 마스킹된 등기부등본 1페이지 미리보기"
-                className="max-h-60 w-auto rounded-lg border border-[#E5E7EB] bg-white"
+                alt="성명·주민번호·호수가 검은 박스로 가려진 등기부등본 1페이지 축소 미리보기"
+                className="max-h-64 w-auto rounded-lg border border-[#E2E8F0] bg-white"
               />
+            </div>
+          )}
+
+          {onConfirmStartInspection && (
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-t border-[#E2E8F0] pt-3">
+              <p className="text-xs text-[#475569]">
+                위 1페이지 미리보기에서 개인정보가 검은 박스로 가려진 것을 확인하신 뒤 검사를 시작하세요.
+              </p>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={onConfirmStartInspection}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    17대 대조 진행 중...
+                  </>
+                ) : (
+                  <>
+                    <span>개인정보 가림 확인 후 검사 시작</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
             </div>
           )}
         </div>

@@ -325,7 +325,7 @@ function InspectNewContent() {
         )}
       </div>
 
-      {/* Step 1: 로컬 PII 마스킹 업로더 (다이어트된 3개 핵심 블록) */}
+      {/* Step 1: 로컬 PII 마스킹 업로더 */}
       <LocalPdfMaskUploader
         onMaskedReady={setMaskedPdf}
         useSampleDemo={useSampleDemo}
@@ -334,6 +334,8 @@ function InspectNewContent() {
           address.trim() && lookupMeta && lookupMeta.requiresManualBuildingLedger
         )}
         manualLedgerReason={lookupMeta?.manualBuildingLedgerReason}
+        onConfirmStartInspection={() => void submitInspection()}
+        submitting={submitting}
       />
 
       {/* Step 2: 사각지대 3~5문항 */}
@@ -347,20 +349,20 @@ function InspectNewContent() {
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-red-300 bg-red-50 p-4 flex items-start gap-2.5 text-sm text-red-700"
+          className="rounded-[14px] border border-red-200 bg-[#FEF2F2] p-4 flex items-start gap-2.5 text-sm text-[#DC2626]"
         >
-          <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+          <AlertCircle className="h-5 w-5 text-[#DC2626] shrink-0 mt-0.5" />
           <p>{errorMsg}</p>
         </div>
       )}
 
       {/* Step 3: 정밀 검사 실행 CTA */}
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-3">
+      <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
         <button
           type="button"
           disabled={submitting}
           onClick={() => void submitInspection()}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-6 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-6 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
         >
           {submitting ? (
             <>
@@ -370,7 +372,9 @@ function InspectNewContent() {
           ) : (
             <>
               <ShieldCheck className="h-5 w-5" />
-              17대 정밀 X-ray 실행하기 (요약 무료)
+              {maskedPdf
+                ? '개인정보 가림 확인 후 검사 시작 (요약 무료)'
+                : '17대 정밀 X-ray 실행하기 (요약 무료)'}
             </>
           )}
         </button>
@@ -380,12 +384,12 @@ function InspectNewContent() {
       </div>
 
       {/* 모바일(390px) 하단 고정 Sticky Bottom CTA 바 */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E7EB] bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E2E8F0] bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
         <button
           type="button"
           disabled={submitting}
           onClick={() => void submitInspection()}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
         >
           {submitting ? (
             <>
@@ -395,7 +399,9 @@ function InspectNewContent() {
           ) : (
             <>
               <ShieldCheck className="h-4 w-4" />
-              17대 정밀 X-ray 실행하기 (요약 무료)
+              {maskedPdf
+                ? '개인정보 가림 확인 후 검사 시작'
+                : '17대 정밀 X-ray 실행하기 (요약 무료)'}
             </>
           )}
         </button>

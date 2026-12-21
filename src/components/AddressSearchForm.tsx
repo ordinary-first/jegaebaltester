@@ -6,13 +6,13 @@ import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResult
 
 const SAMPLE_PRESETS = [
   {
-    label: '신길동 신통기획 사례',
-    address: '서울특별시 영등포구 신길동 116-1',
-    unitName: '101호',
+    label: '상도15구역 소급 사례',
+    address: '서울특별시 동작구 상도동 279',
+    unitName: '201호',
   },
   {
-    label: '사당동 기준일 사례',
-    address: '서울특별시 동작구 사당동 1044-1',
+    label: '신길동 근생빌라 사례',
+    address: '서울특별시 영등포구 신길동 116-1',
     unitName: '101호',
   },
 ];
@@ -157,6 +157,18 @@ export default function AddressSearchForm({
               {preset.label}
             </button>
           ))}
+        </div>
+      )}
+
+      {/* [신뢰 장치 1] 공공 1차 출처 신뢰 바 */}
+      {!hideSamples && (
+        <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] leading-snug">
+          <p className="text-[#475569]">
+            <strong className="font-semibold text-[#111827]">대조 기준:</strong> 서울시보 정비구역 고시 · 서울시 도시정비조례 · 국토부 건축HUB · 대법원 등기부 항목
+          </p>
+          <span className="text-[11px] font-semibold text-[#64748B] font-mono-num shrink-0">
+            2026.12.21 검수
+          </span>
         </div>
       )}
 
