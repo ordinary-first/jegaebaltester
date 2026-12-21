@@ -126,6 +126,8 @@ async function resolveZoneFromDbOrSeed(
 ): Promise<{ zone: ZoneLookupInfo | null; hasRecentUnverifiedDraftInDong: boolean }> {
   const admin = getSupabaseAdminClient();
   let hasRecentUnverifiedDraftInDong = false;
+  const normalizedDong = dongName.replace(/[0-9]+가$/, '');
+  const dongCandidates = Array.from(new Set([dongName, normalizedDong].filter(Boolean)));
 
   if (admin) {
     try {
@@ -150,7 +152,7 @@ async function resolveZoneFromDbOrSeed(
         .from('seoul_zones')
         .select('zone_id', { count: 'exact', head: true })
         .eq('gu_code', guCode)
-        .eq('dong_name', dongName)
+        .in('dong_name', dongCandidates)
         .eq('verified_status', 'AI_DRAFT')
         .gte('created_at', sevenDaysAgo);
 
@@ -160,7 +162,7 @@ async function resolveZoneFromDbOrSeed(
         .from('seoul_zones')
         .select('*')
         .eq('gu_code', guCode)
-        .eq('dong_name', dongName)
+        .in('dong_name', dongCandidates)
         .eq('verified_status', 'VERIFIED');
 
       if (candidates && candidates.length > 0) {
@@ -180,7 +182,7 @@ async function resolveZoneFromDbOrSeed(
   }
 
   const seedCandidates = (seedZones as RawZoneRow[]).filter(
-    (z) => z.gu_code === guCode && z.dong_name === dongName
+    (z) => z.gu_code === guCode && dongCandidates.includes(z.dong_name)
   );
   if (seedCandidates.length > 0) {
     const best = [...seedCandidates].sort(
