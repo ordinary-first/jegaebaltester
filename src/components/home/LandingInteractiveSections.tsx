@@ -7,13 +7,10 @@ import {
   ArrowUp,
   CheckCircle2,
   ChevronDown,
-  FileCheck2,
-  HelpCircle,
   MessageCircle,
   PhoneCall,
   Radar,
   Scale,
-  ShieldCheck,
 } from 'lucide-react';
 import XrayTimelinePreview from '@/components/xray/XrayTimelinePreview';
 
@@ -136,36 +133,36 @@ export function ContrastTableSection() {
   const [mobileCompare, setMobileCompare] = useState<'agent' | 'chatgpt'>('agent');
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-      <div className="space-y-1">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
-          3자 비교 매트릭스
-        </span>
-        <h3 className="text-base sm:text-xl font-extrabold text-slate-900 leading-snug">
+    <div className="space-y-5">
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
+          COMPARISON MATRIX
+        </p>
+        <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#0F172A] leading-snug">
           ChatGPT는 지난주 목요일 서울시보를 모르고, 중개사는 계약이 돼야 수수료를 받습니다
         </h3>
       </div>
 
-      {/* 데스크톱 4열 표 */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full border-collapse text-xs">
+      {/* 데스크톱 4열 1px 헤어라인 비교표 */}
+      <div className="hidden md:block overflow-x-auto border-y border-[#E5E7EB]">
+        <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left">
-              <th className="py-3 px-3.5 font-bold text-slate-600 w-36">비교 항목</th>
-              <th className="py-3 px-3.5 font-semibold text-slate-500">현장 중개사 브리핑</th>
-              <th className="py-3 px-3.5 font-semibold text-slate-500">무료 ChatGPT · 범용 AI</th>
-              <th className="py-3 px-3.5 font-extrabold text-slate-900 bg-blue-50/90 border-x border-t border-blue-200 rounded-t-lg">
+            <tr className="border-b border-[#E5E7EB] bg-[#F6F7F9] text-left">
+              <th className="py-4 px-5 font-semibold text-[#475569] w-44">비교 항목</th>
+              <th className="py-4 px-5 font-semibold text-[#64748B]">현장 중개사 브리핑</th>
+              <th className="py-4 px-5 font-semibold text-[#64748B]">무료 ChatGPT · 범용 AI</th>
+              <th className="py-4 px-5 font-extrabold text-[#0F172A] bg-white border-x border-[#E5E7EB]">
                 《물딱지검사기》
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#E5E7EB]">
             {CONTRAST_ROWS.map((row) => (
               <tr key={row.criteria}>
-                <td className="py-3 px-3.5 font-bold text-slate-800">{row.criteria}</td>
-                <td className="py-3 px-3.5 text-slate-600">{row.agent}</td>
-                <td className="py-3 px-3.5 text-slate-600">{row.chatgpt}</td>
-                <td className="py-3 px-3.5 font-extrabold text-slate-900 bg-blue-50/40 border-x border-blue-100">
+                <td className="py-4 px-5 font-semibold text-[#0F172A]">{row.criteria}</td>
+                <td className="py-4 px-5 text-[#475569]">{row.agent}</td>
+                <td className="py-4 px-5 text-[#475569]">{row.chatgpt}</td>
+                <td className="py-4 px-5 font-bold text-[#0F172A] bg-[#F6F7F9]/60 border-x border-[#E5E7EB]">
                   {row.ours}
                 </td>
               </tr>
@@ -174,16 +171,16 @@ export function ContrastTableSection() {
         </table>
       </div>
 
-      {/* 모바일 2열 탭 전환 카드 */}
+      {/* 모바일 2열 탭 전환 비교 */}
       <div className="md:hidden space-y-3">
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#F6F7F9] p-1 border border-[#E5E7EB]">
           <button
             type="button"
             onClick={() => setMobileCompare('agent')}
-            className={`rounded-lg py-2 text-xs font-bold transition-colors cursor-pointer ${
+            className={`rounded-md py-2 text-xs font-bold transition-colors cursor-pointer ${
               mobileCompare === 'agent'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500'
+                ? 'bg-[#0F172A] text-white'
+                : 'text-[#64748B]'
             }`}
           >
             중개사 vs 물딱지
@@ -191,32 +188,29 @@ export function ContrastTableSection() {
           <button
             type="button"
             onClick={() => setMobileCompare('chatgpt')}
-            className={`rounded-lg py-2 text-xs font-bold transition-colors cursor-pointer ${
+            className={`rounded-md py-2 text-xs font-bold transition-colors cursor-pointer ${
               mobileCompare === 'chatgpt'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500'
+                ? 'bg-[#0F172A] text-white'
+                : 'text-[#64748B]'
             }`}
           >
             ChatGPT vs 물딱지
           </button>
         </div>
 
-        <div className="space-y-2">
+        <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
           {CONTRAST_ROWS.map((row) => (
-            <div
-              key={row.criteria}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2"
-            >
-              <p className="text-xs font-extrabold text-slate-900">{row.criteria}</p>
-              <div className="grid grid-cols-2 gap-2 text-[11px] leading-snug">
-                <div className="rounded-lg bg-white border border-slate-200 p-2.5 text-slate-600">
-                  <span className="block text-[10px] font-bold text-slate-400 mb-1">
+            <div key={row.criteria} className="py-3.5 space-y-2">
+              <p className="text-xs font-bold text-[#0F172A]">{row.criteria}</p>
+              <div className="grid grid-cols-2 gap-3 text-xs leading-snug">
+                <div className="text-[#64748B]">
+                  <span className="block text-[10px] font-semibold text-[#94A3B8] mb-0.5">
                     {mobileCompare === 'agent' ? '현장 중개사' : '무료 ChatGPT'}
                   </span>
                   {mobileCompare === 'agent' ? row.agent : row.chatgpt}
                 </div>
-                <div className="rounded-lg bg-blue-50/70 border border-blue-200 p-2.5 text-slate-900 font-bold">
-                  <span className="block text-[10px] font-extrabold text-[#1D4ED8] mb-1">
+                <div className="font-bold text-[#0F172A]">
+                  <span className="block text-[10px] font-bold text-[#0F172A] mb-0.5">
                     물딱지검사기
                   </span>
                   {row.ours}
@@ -236,20 +230,20 @@ export function WeaponDemoAndRulesSection() {
   const [showAll17, setShowAll17] = useState(false);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-      <div className="space-y-1">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
-          결제 즉시 받는 4대 방어 무기 (인터랙티브 데모)
-        </span>
-        <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
+          03 / INTERACTIVE DEFENSE KIT
+        </p>
+        <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
           결제 후 1분, 계약 테이블 위에서 바로 꺼내 쓰는 4가지 방어 무기
         </h2>
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <p className="text-[15px] sm:text-[16px] text-[#475569] leading-[1.65] max-w-3xl">
           어려운 법률 보고서가 아닙니다. 중개사에게 그대로 보내는 카톡, 계약서에 그대로 넣는 특약, 구청에 그대로 읽는 대본까지 완성본으로 드립니다.
         </p>
       </div>
 
-      {/* 4개 무기 인터랙티브 탭 */}
+      {/* 4개 무기 탭 (단일 액션 컬러 #0F172A) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {[
           { id: 'xray' as const, label: '17대 법령 X-ray', icon: Scale },
@@ -264,10 +258,10 @@ export function WeaponDemoAndRulesSection() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
                 active
-                  ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-xs'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                  : 'border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A]'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -277,10 +271,10 @@ export function WeaponDemoAndRulesSection() {
         })}
       </div>
 
-      {/* 탭별 인터랙티브 프리뷰 */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+      {/* 탭별 인터랙티브 프리뷰 컨테이너 (순백 1px 보더) */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
         {tab === 'xray' && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             <XrayTimelinePreview
               cutoffDate="2026-04-24"
               cutoffLabel="신길동 구역 권리산정기준일"
@@ -290,22 +284,22 @@ export function WeaponDemoAndRulesSection() {
               lawChip="도정법 제77조 · 서울시보 고시"
               theme="dark"
             />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div className="rounded-lg border border-red-200 bg-white px-3 py-2.5 flex items-center justify-between">
-                <span className="font-bold text-slate-800">R01 · 기준일 4시점 대조</span>
-                <span className="rounded bg-red-100 px-2 py-0.5 text-[10px] font-extrabold text-[#DC2626]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB] border-t border-[#E5E7EB] pt-3 text-xs">
+              <div className="py-2 sm:pr-4 flex items-center justify-between">
+                <span className="font-semibold text-[#0F172A]">R01 · 기준일 4시점 대조</span>
+                <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-[#DC2626]">
                   RED
                 </span>
               </div>
-              <div className="rounded-lg border border-orange-200 bg-white px-3 py-2.5 flex items-center justify-between">
-                <span className="font-bold text-slate-800">R13 · 말소 임차권등기</span>
-                <span className="rounded bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold text-[#EA580C]">
+              <div className="py-2 sm:px-4 flex items-center justify-between">
+                <span className="font-semibold text-[#0F172A]">R13 · 말소 임차권등기</span>
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-[#D97706]">
                   ORANGE
                 </span>
               </div>
-              <div className="rounded-lg border border-blue-200 bg-white px-3 py-2.5 flex items-center justify-between">
-                <span className="font-bold text-slate-800">나머지 15개 항목</span>
-                <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold text-[#1D4ED8]">
+              <div className="py-2 sm:pl-4 flex items-center justify-between">
+                <span className="font-semibold text-[#0F172A]">나머지 15개 항목</span>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-[#0F172A]">
                   1단계 미검출
                 </span>
               </div>
@@ -314,25 +308,21 @@ export function WeaponDemoAndRulesSection() {
         )}
 
         {tab === 'kakao' && (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-extrabold text-slate-900">
+              <p className="text-xs sm:text-sm font-bold text-[#0F172A]">
                 톤을 눌러보세요 — 내 매물 주소·자치구가 자동 입력된 카톡 문구가 생성됩니다
               </p>
-              <div className="inline-flex rounded-xl bg-slate-200/80 p-1 gap-1">
+              <div className="inline-flex rounded-lg bg-[#F6F7F9] border border-[#E5E7EB] p-1 gap-1">
                 {(['mild', 'standard', 'firm'] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setKakaoTone(t)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer ${
+                    className={`rounded-md px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                       kakaoTone === t
-                        ? t === 'mild'
-                          ? 'bg-[#059669] text-white'
-                          : t === 'standard'
-                            ? 'bg-amber-600 text-white'
-                            : 'bg-[#DC2626] text-white'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
                     }`}
                   >
                     {KAKAO_DEMO_TONES[t].label}
@@ -341,24 +331,23 @@ export function WeaponDemoAndRulesSection() {
               </div>
             </div>
 
-            {/* 카카오톡 말풍선 스타일 데모 */}
-            <div className="rounded-2xl bg-[#BACEE0] p-4 sm:p-5 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+            {/* 카카오톡 말풍선 체험 (실제 메신저 질감 유지) */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
                 <span>중개사님께 바로 보내는 카톡 미리보기</span>
-                <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-800">
+                <span className="font-mono text-[#0F172A]">
                   {KAKAO_DEMO_TONES[kakaoTone].label} · {KAKAO_DEMO_TONES[kakaoTone].badge}
                 </span>
               </div>
-              <div className="ml-auto max-w-xl rounded-2xl rounded-tr-sm bg-[#FEE500] px-4 py-3.5 text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed shadow-xs">
+              <div className="ml-auto max-w-2xl rounded-xl rounded-tr-xs border border-[#E5E7EB] bg-[#FEE500] px-4 py-3.5 text-xs sm:text-sm font-semibold text-[#0F172A] leading-relaxed">
                 {KAKAO_DEMO_TONES[kakaoTone].message}
               </div>
             </div>
 
-            {/* Section 3.5 카톡 3톤 탭 하단 직결 링크 */}
             <div className="flex justify-end">
               <Link
                 href="/inspect/new?plan=pack3"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
               >
                 <span>내 매물 주소로 맞춤 카톡·특약 패키지 만들기</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -368,48 +357,46 @@ export function WeaponDemoAndRulesSection() {
         )}
 
         {tab === 'lie_clause' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-red-200 bg-white p-4 space-y-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-[10px] font-extrabold text-[#DC2626]">
-                거짓말 탐지기 · 4대 거부 멘트 대응
-              </span>
-              <p className="font-extrabold text-slate-900">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB]">
+            <div className="space-y-2">
+              <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#DC2626]">
+                LIE DETECTOR · 4대 거부 멘트 대응
+              </p>
+              <p className="text-sm font-bold text-[#0F172A]">
                 &ldquo;뭘 그렇게 까다롭게 굴어? 싫으면 딴 사람한테 팔게&rdquo;
               </p>
-              <p className="text-slate-600 leading-relaxed">
-                <strong className="text-[#DC2626]">🔴 즉시 손절:</strong> 떳떳한 1물권자는 1분짜리 재산세 서류 때문에 수억 원 매도를 포기하지 않습니다. 즉시 대처 멘트 4종을 함께 제공합니다.
+              <p className="text-xs sm:text-sm text-[#475569] leading-[1.65]">
+                <strong className="text-[#DC2626]">즉시 손절:</strong> 떳떳한 1물권자는 1분짜리 재산세 서류 때문에 수억 원 매도를 포기하지 않습니다. 즉시 대처 멘트 4종을 함께 제공합니다.
               </p>
             </div>
-            <div className="rounded-xl border border-blue-200 bg-white p-4 space-y-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-extrabold text-[#1D4ED8]">
-                <FileCheck2 className="h-3 w-3" />
-                계약서 복붙 특약 &amp; 도정법 제122조 확인서
-              </span>
-              <p className="text-slate-700 leading-relaxed">
+            <div className="pt-4 md:pt-0 md:pl-6 space-y-2">
+              <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#64748B]">
+                CLAUSE &amp; DECLARATION · 도정법 제122조
+              </p>
+              <p className="text-xs sm:text-sm text-[#334155] leading-[1.65]">
                 &ldquo;매도인(배우자·동일 세대원 포함)의 구역 내 타 물권 보유로 단독 입주권이 제한될 경우, 매수인은 위약금 없이 계약을 해제하며 매도인은 기 수령 금원 전액을 즉시 반환한다.&rdquo;
               </p>
-              <p className="text-[11px] font-semibold text-slate-500">
-                ※ A4 PDF 인쇄용 매도인 날인 확인서 서식 포함
+              <p className="text-xs text-[#64748B]">
+                A4 PDF 인쇄용 매도인 날인 확인서 서식 포함
               </p>
             </div>
           </div>
         )}
 
         {tab === 'script' && (
-          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5 text-xs leading-relaxed">
-            <div className="flex items-center gap-2 font-extrabold text-slate-900">
-              <ShieldCheck className="h-4 w-4 text-[#059669]" />
-              관할 구청 주거정비과 · 조합 30초 확인 전화 대본 (자동 맞춤 생성)
-            </div>
-            <ol className="list-decimal list-inside space-y-1.5 text-slate-700 bg-slate-50 rounded-lg p-3 border border-slate-100">
-              <li>
-                &ldquo;안녕하세요, 영등포구 신길동 ○○번지 매수 검토 중입니다. 해당 필지가 구역 경계 내부에 정확히 포함되는지 확인 부탁드립니다.&rdquo;
+          <div className="space-y-3 text-xs sm:text-sm leading-relaxed">
+            <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#64748B]">
+              CALL SCRIPT · 관할 구청 주거정비과 · 조합 30초 대본
+            </p>
+            <ol className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-[#334155]">
+              <li className="py-3">
+                1. &ldquo;안녕하세요, 영등포구 신길동 ○○번지 매수 검토 중입니다. 해당 필지가 구역 경계 내부에 정확히 포함되는지 확인 부탁드립니다.&rdquo;
               </li>
-              <li>
-                &ldquo;해당 구역의 권리산정기준일이 자치구 추천일로 소급 적용되었는지, 2003년 이전 다가구 전환 이력 확인이 필요한지 여쭙고 싶습니다.&rdquo;
+              <li className="py-3">
+                2. &ldquo;해당 구역의 권리산정기준일이 자치구 추천일로 소급 적용되었는지, 2003년 이전 다가구 전환 이력 확인이 필요한지 여쭙고 싶습니다.&rdquo;
               </li>
-              <li>
-                &ldquo;전 소유자 조합원 분양신청 접수 여부 및 토지거래허가 실거주 요건 적용 대상인지 최종 확인 부탁드립니다.&rdquo;
+              <li className="py-3">
+                3. &ldquo;전 소유자 조합원 분양신청 접수 여부 및 토지거래허가 실거주 요건 적용 대상인지 최종 확인 부탁드립니다.&rdquo;
               </li>
             </ol>
           </div>
@@ -417,12 +404,12 @@ export function WeaponDemoAndRulesSection() {
       </div>
 
       {/* 하단 17대 전체 점검 항목 접이식 드로어 */}
-      <div className="border-t border-slate-100 pt-3">
+      <div>
         <button
           type="button"
           aria-expanded={showAll17}
           onClick={() => setShowAll17((v) => !v)}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] cursor-pointer transition-colors"
         >
           <span>
             {showAll17
@@ -430,24 +417,24 @@ export function WeaponDemoAndRulesSection() {
               : '17대 전체 점검 항목 보기 (R01~R17 · 23대 경계값 테스트 검증)'}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-slate-500 transition-transform ${
+            className={`h-4 w-4 text-[#64748B] transition-transform ${
               showAll17 ? 'rotate-180' : ''
             }`}
           />
         </button>
 
         {showAll17 && (
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 border-t border-[#E5E7EB] pt-4 text-xs text-[#334155]">
             {ALL_17_RULES.map((item) => (
-              <div key={item} className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#059669] shrink-0 mt-0.5" />
+              <div key={item} className="flex items-start gap-2 py-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#0F172A] shrink-0 mt-0.5" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -455,18 +442,17 @@ export function LandingFaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-      <div className="space-y-1">
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          <HelpCircle className="h-3.5 w-3.5 text-[#1D4ED8]" />
-          자주 묻는 질문 (5대 핵심 의심 해소)
-        </span>
-        <h3 className="text-base sm:text-xl font-extrabold text-slate-900">
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
+          FAQ · 자주 묻는 질문
+        </p>
+        <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#0F172A]">
           결제 전 가장 많이 물어보시는 5가지
         </h3>
       </div>
 
-      <div className="divide-y divide-slate-200 border-t border-slate-200">
+      <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] bg-white px-5 sm:px-6 rounded-xl">
         {LANDING_FAQS.map((faq, idx) => {
           const isOpen = openIdx === idx;
           const buttonId = `landing-faq-btn-${idx + 1}`;
@@ -479,13 +465,13 @@ export function LandingFaqSection() {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIdx(isOpen ? null : idx)}
-                className="w-full py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:text-[#1D4ED8] transition-colors"
+                className="w-full py-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:text-[#475569] transition-colors"
               >
-                <span className="text-xs sm:text-sm font-extrabold text-slate-900">
+                <span className="text-sm sm:text-[15px] font-bold text-[#0F172A]">
                   Q. {faq.q}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-slate-500 shrink-0 transition-transform ${
+                  className={`h-4 w-4 text-[#64748B] shrink-0 transition-transform ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -497,7 +483,7 @@ export function LandingFaqSection() {
                 hidden={!isOpen}
                 className={isOpen ? 'pb-4' : 'hidden'}
               >
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{faq.a}</p>
+                <p className="text-xs sm:text-sm text-[#475569] leading-[1.68]">{faq.a}</p>
               </div>
             </div>
           );
@@ -529,36 +515,38 @@ export function FinalCtaAndStickyBar() {
 
   return (
     <>
-      {/* Section 7: 다크 네이비 풀-와이드 손실회피 마감 CTA 배너 */}
-      <section className="rounded-2xl bg-[#0B1220] px-6 py-8 sm:px-10 sm:py-10 text-center text-white shadow-lg space-y-4">
-        <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug">
-          오늘 밤 가계약금 넣기 전, 딱 1분만 의심하세요
-        </h2>
-        <p className="text-xs sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
-          확신을 갖고 결정하거나, 3억의 손실을 피하거나 — 둘 중 하나입니다.
-        </p>
-        <div className="pt-1">
-          <button
-            type="button"
-            onClick={scrollToHeroLookupInput}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-blue-600 transition-colors cursor-pointer shadow-md"
-          >
-            <span>로그인 없이 내 매물 무료 1차 조회하기</span>
-            <ArrowUp className="h-4 w-4" />
-          </button>
+      {/* Section 7: 다크 옵시디언 풀-블리드 마감 CTA 배너 */}
+      <section className="bg-[#0B1120] px-4 py-14 sm:py-20 text-center text-white">
+        <div className="mx-auto max-w-3xl space-y-5">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-snug">
+            오늘 밤 가계약금 넣기 전, 딱 1분만 의심하세요
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            확신을 갖고 결정하거나, 3억의 손실을 피하거나 — 둘 중 하나입니다.
+          </p>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={scrollToHeroLookupInput}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-7 py-3.5 text-sm sm:text-base font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <span>로그인 없이 내 매물 무료 1차 조회하기</span>
+              <ArrowUp className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* 모바일 전용 하단 스티키 CTA 바 (Hero 이탈 시 슬라이드 업) */}
+      {/* 모바일 전용 하단 스티키 CTA 바 (Hero 이탈 시 슬라이드 업 · 단일 액션 #0F172A) */}
       <div
-        className={`md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.12)] transition-transform duration-200 ${
+        className={`md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.12)] transition-transform duration-200 ${
           showSticky ? 'translate-y-0' : 'translate-y-full pointer-events-none'
         }`}
       >
         <button
           type="button"
           onClick={scrollToHeroLookupInput}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-extrabold text-white active:bg-[#1E40AF] cursor-pointer shadow-sm"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-3 text-sm font-extrabold text-white active:bg-slate-800 cursor-pointer"
         >
           <span>내 매물 10초 무료 조회하기</span>
           <ArrowUp className="h-4 w-4" />

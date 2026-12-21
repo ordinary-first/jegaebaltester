@@ -22,6 +22,43 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 15번 비주얼 권위 리브랜딩(탈 AI 티) & v3 패치 — P0-1~P0-3 · P1-1 완료
+
+#### 1) 변경사항
+- **문서 보관 (`docs/15_VISUAL_AUTHORITY_AND_V3_PATCH.md`)**: 비주얼 권위 리브랜딩 및 UI/기능 3차 패치 명세서 GitHub 동기화.
+- **P0-1 (`/compare` 3열 자동 보정·동적 건수 바인딩 & `/inspect/new` STEP 1 말줄임 완전 해소)**:
+  - `src/app/compare/page.tsx`: `buildInitialThreeColumns()` 도입으로 실제 리포트가 0~2건이어도 서로 다른 비식별 대조 샘플과 자동 조합하여 초기 진입 시 항상 3열 풀-그리드로 렌더링, 하단 고정 다크 바의 건수 문구를 `지금 비교 중인 {comparedCount}채 전체 잠금 해제`로 동적 바인딩, `1px solid #E5E7EB` 헤어라인 금융 비교표 및 `#0F172A` 단일 액션 컬러 적용.
+  - `src/components/LocalPdfMaskUploader.tsx`: 좁은 좌측 다크 카드에서 발생하던 `2. 자동 마...` 말줄임 버그 원천 제거 → 드롭존 상단 풀-와이드 1줄 가로 프로세스 바(`① 원본 PDF 선택 (서버 전송 안 됨) → ② 브라우저 Canvas 로컬 마스킹 → ③ 비식별 텍스트만 17대 법령 대조 (원본 저장 0초)`) + 풀-와이드 중립 슬레이트 드롭존 + 모노크롬 2열 이탈 구제 바 재설계.
+- **P0-2 (Hero 0.5초 리디자인 · 로고/헤더 탈 AI 티 리브랜딩 · 2단계 CTA 통일)**:
+  - `src/app/layout.tsx`: `ShieldCheck` 사각 아이콘·헤더 알약 배지 전면 제거 → 18×18px 2줄 수평 스캔라인 커스텀 SVG 워드마크 + `물딱지검사기` + `1px` 세로 구분선 + `12px` 무채색 `서울 정비사업 X-ray`, 순백(`#FFFFFF`) 캔버스 및 `#F6F7F9` 푸터 적용.
+  - `src/app/globals.css`: 90-8-2 컬러 토큰(`#FFFFFF`, `#F6F7F9`, `#0B1120`, `#E5E7EB`, `#0F172A`, `#DC2626`, `#D97706`), `h1, h2 { text-wrap: balance; }`, `.bg-cadastre-grid`(24px 지적도 미세 모눈 그리드) 추가.
+  - `src/components/home/HeroSplitSection.tsx`, `src/components/AddressSearchForm.tsx`: 이중 박스 제거 → 외곽 `1.5px solid #0F172A` 단일 가로 통합 커맨드 조회 바 + 얇은 텍스트 샘플 링크 2개 + Zero-PII 1줄 안심 라인, `48px` 대칭 2줄 H1(`"입주권 무조건 나와요"` / `가계약금 쏘기 전, 1분만 검증하세요`), 모노스페이스 서울시보 동기화 라인 적용.
+  - `src/components/xray/XrayReportMockCard.tsx`: 최상단 `SPECIMEN #R02 · 17 RULES DETERMINISTIC ENGINE` 문서 코드 헤더 바 + `타임라인 충돌` 탭 1px 수평 눈금선(Timeline Ruler) 계측기 시각화 + 다크 모노크롬 정제.
+  - `src/components/FreeLookupResultCard.tsx`: `emerald` 초록 버튼 전면 폐기 → `#0B1120` 다크 카드 내 고대비 화이트 버튼(`bg-white text-[#0F172A]`)으로 통일.
+- **P0-3 (전역 90-8-2 컬러·타이포·파스텔 제거)**:
+  - `src/app/page.tsx`: `#FFFFFF` ↔ `#F6F7F9` 풀-블리드 배경 교차, 알약 없는 섹션 인덱스 라벨(`01 / DUAL SHIELD PROTOCOL` 등), 2섹션 H2 2줄 대칭 교정(`재개발에서는 '집'이 멀쩡해도` / `'집주인' 때문에 새 아파트를 못 받습니다` — `"받습니다"` 고아 단어 제거), 파스텔 3색 보증 박스 폐기 → **3열 모노크롬 타이포 리스크 리버설 스트립**(`24시간 100% 환불` | `7일 내 차액 업그레이드` | `다음 후보 50% 할인`) 적용.
+  - `src/components/MultiOwnerStoryCard.tsx`: 노란 파스텔 아코디언(`bg-amber-50/60`) 제거 → 중립 슬레이트 보더 + 흰색 배경 + 좌측 `Q.` 타이포 라벨 아코디언.
+  - `src/components/home/LandingInteractiveSections.tsx`, `src/app/inspect/new/page.tsx`, `src/components/PaywallGateCard.tsx`: 파스텔 채움(`bg-blue-50`, `bg-emerald-50`) 및 옛 `#1D4ED8` 버튼 전면 제거 → 전역 단일 액션 컬러 `#0F172A` 통일(기존 `disabled` 미사용·`animate-shake`·`?plan=` 복원·`RED >= 1` 업셀 로직 100% 보존).
+- **P1-1 (`/zones` 자치구 필터 탭 + 데스크톱 3열 균일 그리드)**:
+  - `src/components/zones/ZonesFilterGrid.tsx` 신규 생성 및 `src/app/zones/page.tsx` 개편: 상단 자치구 필터 탭(`전체` + 8개 자치구 가나다순) + 데스크톱 3열 균일 그리드(`lg:grid-cols-3`) + 풀-블리드 90-8-2 레이아웃 적용으로 1440px 우측 50% 공백 완전 해소.
+
+#### 2) 진행사항
+- **완료**:
+  - QA 금지 패턴 스캔(파스텔 3색 보증 박스, 노란 아코디언, `emerald` 2단계 CTA, 헤더 `ShieldCheck`·알약 배지, `14대`, `총 12개 구역`, `가장 많이 선택`, `PASS 12`, `법률 자문`, `100% 보장`): **전 항목 0건 (PASS)**
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 47/47 PASS / Next.js 프로덕션 빌드 통과**
+- **남은 항목 (운영자 직접 확인 사항만 남음)**:
+  - 유료 결제 실제 개시 전 래피드 입금 계좌·판매자 정보 등록
+
+#### 3) 결정 사유 (Why)
+- 전형적인 AI 생성물 느낌을 유발하는 둥근 알약 배지·파스텔 3색 박스·다색 CTA(`emerald`/`blue`/`amber`)를 전부 걷어내고, 법률·금융 실사 리포트 권위감을 주는 **90-8-2 컬러 시스템**과 전역 단일 액션 컬러(`#0F172A`, 다크 배경 내 `#FFFFFF`)로 통일하여 신뢰도·가독성·전환 시선 집중도를 동시에 끌어올렸다.
+- `/zones`에서 자치구별 섹션으로 1~2개 구역만 좌측 열에 배치되던 구조를 클라이언트 필터 탭 + 3열 균일 그리드로 전환하여, SEO 정적 HTML 링크 노출은 유지하면서 1440px 데스크톱 공백을 완전히 해소했다.
+
+#### 4) 주의사항 (Gotchas)
+- `HeroSplitSection`의 `id="hero-lookup-section"`과 `AddressSearchForm`의 `id="seoul-address"`는 우측 X-ray 모형 카드 하단 직결 버튼 및 마감 CTA 바의 스크롤·포커스 타깃이므로 ID를 변경하지 말 것.
+- `PaywallGateCard.tsx`의 결제 버튼은 `disabled` 속성을 절대 추가하지 않고 미동의 시 `animate-shake` + 인라인 경고를 띄우는 구조(로컬 QA 결정)를 계속 유지할 것.
+
+---
+
 ### [2026-12-21 | REMOTE] 14번 2차 CRO 시퀀스 고도화 — 전환 누수 Top 5 전면 수술(`/compare`·동적 훅·`?plan=`·`/zones`·FAQ 접근성)
 
 #### 1) 변경사항

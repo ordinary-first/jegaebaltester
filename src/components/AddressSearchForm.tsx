@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, AlertCircle, Lock, Sparkles, Loader2 } from 'lucide-react';
+import { Search, AlertCircle, Lock, Loader2 } from 'lucide-react';
 import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResultCard';
 
 const SAMPLE_PRESETS = [
   {
-    label: '예시 10초 체험 · 영등포구 신길동 116-1 (신통기획)',
+    label: '영등포구 신길동 116-1 (신통기획)',
     address: '서울특별시 영등포구 신길동 116-1',
     unitName: '101호',
   },
   {
-    label: '예시 10초 체험 · 동작구 사당동 1044-1 (건축HUB 실데이터)',
+    label: '동작구 사당동 1044-1 (건축HUB)',
     address: '서울특별시 동작구 사당동 1044-1',
     unitName: '101호',
   },
@@ -88,89 +88,92 @@ export default function AddressSearchForm({
   }
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
+      {/* P0-2 단일 통합 커맨드 조회 바 (외곽 1.5px #0F172A 보더 · 이중 박스 제거) */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-sm space-y-3"
+        className="rounded-xl border-[1.5px] border-[#0F172A] bg-white overflow-hidden transition-shadow focus-within:ring-4 focus-within:ring-slate-900/10"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <div className="sm:col-span-8">
+        <div className="flex flex-col sm:flex-row sm:items-stretch">
+          <div className="relative flex-1 flex items-center border-b sm:border-b-0 sm:border-r border-[#E5E7EB]">
             <label htmlFor="seoul-address" className="sr-only">
               서울 지번 또는 도로명 주소
             </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <input
-                id="seoul-address"
-                type="text"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="서울 지번 또는 도로명 주소 입력 (예: 영등포구 신길동 116-1)"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 sm:py-3 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
-              />
-            </div>
-          </div>
-
-          <div className="sm:col-span-4">
-            <label htmlFor="unit-name" className="sr-only">
-              동 · 호수 (선택)
-            </label>
+            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#64748B]" />
             <input
-              id="unit-name"
+              id="seoul-address"
               type="text"
-              value={unitName}
-              onChange={(e) => setUnitName(e.target.value)}
-              placeholder="동 · 호수 (선택)"
-              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 sm:py-3 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="서울 지번 또는 도로명 주소 입력 (예: 영등포구 신길동 116-1)"
+              className="w-full bg-transparent py-3.5 pl-10 pr-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
             />
           </div>
+
+          <div className="flex items-stretch">
+            <div className="w-28 sm:w-32 border-r border-[#E5E7EB] flex items-center">
+              <label htmlFor="unit-name" className="sr-only">
+                동 · 호수 (선택)
+              </label>
+              <input
+                id="unit-name"
+                type="text"
+                value={unitName}
+                onChange={(e) => setUnitName(e.target.value)}
+                placeholder="동·호수(선택)"
+                className="w-full bg-transparent py-3.5 px-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-[#0F172A] px-5 py-3.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer shrink-0"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>조회 중</span>
+                </>
+              ) : (
+                <span>무료 1차 조회</span>
+              )}
+            </button>
+          </div>
         </div>
+      </form>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-3.5 text-sm sm:text-[15px] font-extrabold text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              서울시보 DB · 브이월드 · 건축HUB 실시간 대조 중...
-            </>
-          ) : (
-            '내 매물 구역 · 권리산정기준일 무료 조회하기'
-          )}
-        </button>
-
-        {/* Zero-PII 안심 마이크로카피 */}
-        <p className="flex items-start sm:items-center gap-1.5 text-[11px] font-medium text-slate-500 leading-snug">
-          <Lock className="h-3.5 w-3.5 text-[#059669] shrink-0 mt-0.5 sm:mt-0" />
-          <span>
-            로그인 없이 10초 완료 · 등기부 업로드 시 개인정보는 내 브라우저 안에서 자동 마스킹(서버 미저장)
-          </span>
-        </p>
-
-        {!hideSamples && (
-          <div className="pt-1 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
-            <span className="sr-only">원클릭 실조회 예시</span>
-            {SAMPLE_PRESETS.map((preset) => (
+      {/* 샘플 체험 얇은 텍스트 링크 2개 */}
+      {!hideSamples && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#475569]">
+          <span className="font-semibold text-[#64748B]">바로 체험:</span>
+          {SAMPLE_PRESETS.map((preset, idx) => (
+            <span key={preset.label} className="inline-flex items-center gap-3">
               <button
-                key={preset.label}
                 type="button"
                 onClick={() => handleSampleClick(preset)}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#1D4ED8]/40 hover:bg-blue-50/50 transition-colors cursor-pointer"
+                className="font-semibold text-[#0F172A] underline decoration-[#CBD5E1] underline-offset-4 hover:decoration-[#0F172A] transition-colors cursor-pointer"
               >
-                <Sparkles className="h-3 w-3 text-[#1D4ED8] shrink-0" />
-                <span>{preset.label}</span>
+                {preset.label} ↗
               </button>
-            ))}
-          </div>
-        )}
-      </form>
+              {idx === 0 && <span className="text-[#CBD5E1]">·</span>}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Zero-PII 1줄 안심 라인 */}
+      <p className="flex items-start sm:items-center gap-1.5 text-xs text-[#64748B] leading-snug">
+        <Lock className="h-3.5 w-3.5 text-[#0F172A] shrink-0 mt-0.5 sm:mt-0" />
+        <span>
+          로그인 불필요 · 10초 완료 · 등기부 개인정보는 내 브라우저 안에서 자동 마스킹(서버 미저장)
+        </span>
+      </p>
 
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-red-300 bg-red-50 p-4 flex items-start gap-3 text-[#DC2626]"
+          className="rounded-lg border border-red-300 bg-red-50 p-4 flex items-start gap-3 text-[#DC2626]"
         >
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-[#DC2626]" />
           <div className="space-y-1 text-sm">

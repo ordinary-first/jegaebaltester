@@ -306,22 +306,19 @@ export default function FreeLookupResultCard({
               </div>
             )}
 
-            {/* Section 4.1 개인화 Open Loop 2단계 정밀 X-ray 대기 유도 카드 */}
-            <div className="border-t border-slate-200 bg-slate-900 p-5 space-y-3.5 text-white">
-              <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 flex items-start gap-3 text-xs sm:text-sm">
-                <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="inline-flex items-center rounded-md bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
-                    주의 단서 포착 · 2단계 정밀 X-ray 대기 중
-                  </span>
-                  <p className="text-slate-100 leading-relaxed">
-                    방금 조회된 <strong>&lsquo;{dynamicCueText}&rsquo;</strong>만으로는 입주권 생존 여부를 확정할 수 없습니다. 등기부 취소선·지분 쪼개기 17대 대조는 <strong>요약까지 무료</strong>로 확인됩니다.
-                  </p>
-                </div>
+            {/* Section 4.1 개인화 Open Loop 2단계 정밀 X-ray 대기 유도 카드 (emerald 버튼 폐기 → 고대비 화이트 CTA 통일) */}
+            <div className="border-t border-[#E5E7EB] bg-[#0B1120] p-5 space-y-4 text-white">
+              <div className="space-y-1.5 text-xs sm:text-sm">
+                <p className="text-[11px] font-mono tracking-wider uppercase text-amber-300 font-bold">
+                  NEXT STEP · 2단계 정밀 X-RAY 대기 중
+                </p>
+                <p className="text-slate-200 leading-relaxed">
+                  방금 조회된 <strong className="text-white">&lsquo;{dynamicCueText}&rsquo;</strong>만으로는 입주권 생존 여부를 확정할 수 없습니다. 등기부 취소선·지분 쪼개기 17대 대조는 <strong className="text-white">요약까지 무료</strong>로 확인됩니다.
+                </p>
               </div>
               <Link
                 href={inspectHref}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-emerald-600 transition-colors shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3.5 text-sm sm:text-base font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors"
               >
                 <span>등기부 PDF 올리고 위험 등급 무료 확인하기 (1분)</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

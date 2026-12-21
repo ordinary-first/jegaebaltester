@@ -227,23 +227,23 @@ function InspectNewContent() {
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:py-8 space-y-5">
       {/* Section 3.3 선택 플랜 향기 유지 배지 바 */}
       {selectedPlanInfo && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800">
-          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1D4ED8]">
+        <div className="rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#0F172A] bg-[#F6F7F9] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#0F172A]">
+          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0F172A]">
             <Tag className="h-3.5 w-3.5" />
             선택 플랜: {selectedPlanInfo.badge}
           </span>
-          <span className="text-[11px] font-semibold text-slate-600">
+          <span className="text-[11px] font-semibold text-[#475569]">
             위험 등급 요약 확인 후 결제 여부를 결정하실 수 있습니다
           </span>
         </div>
       )}
 
       {/* 상단 대상 물건 요약 / 입력 바 */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div className="flex items-start gap-2.5 flex-1">
-          <MapPin className="h-5 w-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+          <MapPin className="h-5 w-5 text-[#0F172A] shrink-0 mt-0.5" />
           <div className="space-y-1.5 flex-1">
-            <p className="text-xs font-bold text-slate-600">정밀 검사 대상 서울 주소</p>
+            <p className="text-xs font-bold text-[#475569]">정밀 검사 대상 서울 주소</p>
             {editingAddress ? (
               <div className="space-y-2">
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -253,29 +253,29 @@ function InspectNewContent() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="서울 지번 또는 도로명 입력 (예: 영등포구 신길동 116-1)"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-full sm:flex-1 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+                    className="rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm w-full sm:flex-1 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
                   />
                   <input
                     type="text"
                     value={unitName}
                     onChange={(e) => setUnitName(e.target.value)}
                     placeholder="동 · 호수 (선택)"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-full sm:w-32 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+                    className="rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm w-full sm:w-32 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
                   />
                 </div>
                 {!address.trim() && (
                   <button
                     type="button"
                     onClick={fillSampleAddress}
-                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#1D4ED8]/40 hover:bg-blue-50/50 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-[#F6F7F9] px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors cursor-pointer"
                   >
-                    <Sparkles className="h-3 w-3 text-[#1D4ED8]" />
+                    <Sparkles className="h-3 w-3 text-[#0F172A]" />
                     샘플 주소로 먼저 채우기 (영등포구 신길동 116-1)
                   </button>
                 )}
               </div>
             ) : (
-              <p className="text-sm sm:text-base font-extrabold text-slate-900">
+              <p className="text-sm sm:text-base font-extrabold text-[#0F172A]">
                 {address} {unitName}
               </p>
             )}
@@ -337,12 +337,12 @@ function InspectNewContent() {
       )}
 
       {/* Step 3: 정밀 검사 실행 CTA */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 space-y-3">
         <button
           type="button"
           disabled={submitting}
           onClick={() => void submitInspection()}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-6 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
         >
           {submitting ? (
             <>
@@ -356,18 +356,18 @@ function InspectNewContent() {
             </>
           )}
         </button>
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center text-xs text-[#64748B]">
           검사 실행 및 종합 위험 등급·적발 건수 요약 확인까지는 무료입니다.
         </p>
       </div>
 
       {/* 모바일(390px) 하단 고정 Sticky Bottom CTA 바 */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E7EB] bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
         <button
           type="button"
           disabled={submitting}
           onClick={() => void submitInspection()}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-sm"
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
         >
           {submitting ? (
             <>
@@ -411,14 +411,14 @@ function InspectNewContent() {
                     key={s.step}
                     className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
                       active
-                        ? 'bg-slate-900 text-white font-semibold'
+                        ? 'bg-[#0F172A] text-white font-semibold'
                         : done
-                          ? 'bg-emerald-50 text-emerald-800 font-medium'
+                          ? 'bg-[#F6F7F9] text-[#0F172A] font-medium'
                           : 'bg-slate-50 text-slate-400'
                     }`}
                   >
                     {done ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#0F172A] shrink-0" />
                     ) : active ? (
                       <Loader2 className="h-4 w-4 animate-spin shrink-0" />
                     ) : (
