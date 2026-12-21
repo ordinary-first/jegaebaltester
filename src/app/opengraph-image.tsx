@@ -224,7 +224,7 @@ export default async function OpenGraphImage() {
             {/* 위치 및 판정 1줄 */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <span style={{ fontSize: '13px', fontWeight: 400, color: '#64748B' }}>
-                서울 영등포구 ○○동 · 신통기획 후보지
+                서울 동작·광진 ○○동 · 신통기획 후보지
               </span>
               <div
                 style={{
@@ -239,8 +239,8 @@ export default async function OpenGraphImage() {
               >
                 <span>등기부는 깨끗하지만,</span>
                 <div style={{ display: 'flex', flexDirection: 'row', gap: '5px' }}>
-                  <span>2004년 지분 쪼개기로</span>
-                  <span style={{ color: '#DC2626' }}>입주권 탈락 위험</span>
+                  <span>기준일 이후 신축이라</span>
+                  <span style={{ color: '#DC2626' }}>입주권이 안 나옵니다</span>
                 </div>
               </div>
             </div>
@@ -276,7 +276,7 @@ export default async function OpenGraphImage() {
                   fontWeight: 700,
                 }}
               >
-                <span style={{ color: '#64748B' }}>서울시 도시정비조례 부칙 경계 대조</span>
+                <span style={{ color: '#64748B' }}>서울시 신통기획 소급 기준일 대조</span>
                 <span style={{ color: '#DC2626' }}>+168일 초과</span>
               </div>
 
@@ -284,7 +284,7 @@ export default async function OpenGraphImage() {
                 style={{
                   position: 'relative',
                   width: '382px',
-                  height: '126px',
+                  height: '132px',
                   display: 'flex',
                   flexDirection: 'row',
                   borderRadius: '10px',
@@ -296,7 +296,7 @@ export default async function OpenGraphImage() {
                 <div
                   style={{
                     width: '191px',
-                    height: '126px',
+                    height: '132px',
                     backgroundColor: '#F8FAFC',
                     padding: '12px',
                     display: 'flex',
@@ -308,7 +308,7 @@ export default async function OpenGraphImage() {
                     안전 구간
                   </span>
                   <span style={{ fontSize: '10px', fontWeight: 400, color: '#94A3B8' }}>
-                    2003.12.30 이전
+                    2022.01.28 이전
                   </span>
                 </div>
 
@@ -316,44 +316,41 @@ export default async function OpenGraphImage() {
                 <div
                   style={{
                     width: '191px',
-                    height: '126px',
+                    height: '132px',
                     backgroundColor: '#FEF2F2',
                     padding: '12px',
                     display: 'flex',
                     flexDirection: 'column',
-                    justifyContent: 'space-between',
+                    justifyContent: 'flex-start',
                     alignItems: 'flex-end',
                   }}
                 >
                   <span style={{ fontSize: '11px', fontWeight: 700, color: '#DC2626' }}>
                     현금청산 위험 구간
                   </span>
-                  <span style={{ fontSize: '10px', fontWeight: 400, color: '#DC2626' }}>
-                    기준일 이후 전환
-                  </span>
                 </div>
 
                 {/* 중앙 세로 점선 + 가로 기준축 SVG 오버레이 */}
                 <svg
                   width="382"
-                  height="126"
-                  viewBox="0 0 382 126"
+                  height="132"
+                  viewBox="0 0 382 132"
                   style={{ position: 'absolute', left: 0, top: 0 }}
                 >
                   <line
                     x1="191"
                     y1="0"
                     x2="191"
-                    y2="126"
+                    y2="132"
                     stroke="#0F172A"
                     strokeWidth="2"
                     strokeDasharray="4 4"
                   />
-                  <line x1="16" y1="66" x2="191" y2="66" stroke="#CBD5E1" strokeWidth="2" />
-                  <line x1="191" y1="66" x2="366" y2="66" stroke="#DC2626" strokeWidth="2" />
-                  <circle cx="191" cy="66" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
-                  <circle cx="282" cy="66" r="11" fill="rgba(220, 38, 38, 0.2)" />
-                  <circle cx="282" cy="66" r="6" fill="#DC2626" />
+                  <line x1="16" y1="68" x2="191" y2="68" stroke="#CBD5E1" strokeWidth="2" />
+                  <line x1="191" y1="68" x2="366" y2="68" stroke="#DC2626" strokeWidth="2" />
+                  <circle cx="191" cy="68" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+                  <circle cx="284" cy="68" r="11" fill="rgba(220, 38, 38, 0.2)" />
+                  <circle cx="284" cy="68" r="6" fill="#DC2626" />
                 </svg>
 
                 {/* 상단 마지노선 배지 */}
@@ -361,7 +358,7 @@ export default async function OpenGraphImage() {
                   style={{
                     position: 'absolute',
                     left: '146px',
-                    top: '8px',
+                    top: '10px',
                     width: '90px',
                     display: 'flex',
                     justifyContent: 'center',
@@ -376,13 +373,13 @@ export default async function OpenGraphImage() {
                   입주권 마지노선
                 </div>
 
-                {/* 우측 전환일 핀 라벨 */}
+                {/* 우측 신축 준공 핀 라벨 */}
                 <div
                   style={{
                     position: 'absolute',
-                    left: '216px',
-                    top: '80px',
-                    width: '132px',
+                    left: '214px',
+                    top: '86px',
+                    width: '148px',
                     display: 'flex',
                     justifyContent: 'center',
                     backgroundColor: '#FFFFFF',
@@ -390,11 +387,11 @@ export default async function OpenGraphImage() {
                     color: '#DC2626',
                     fontSize: '10px',
                     fontWeight: 700,
-                    padding: '2px 6px',
+                    padding: '3px 6px',
                     borderRadius: '4px',
                   }}
                 >
-                  2004.06.15 (+168일)
+                  2022.07.15 준공 (+168일)
                 </div>
               </div>
             </div>
@@ -410,10 +407,10 @@ export default async function OpenGraphImage() {
             >
               <div style={{ width: '50%', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <span style={{ fontSize: '11px', fontWeight: 400, color: '#64748B' }}>
-                  입주권 마지노선
+                  입주권 마지노선 (소급)
                 </span>
                 <span style={{ fontSize: '16px', fontWeight: 700, color: '#0F172A' }}>
-                  2003.12.30
+                  2022.01.28
                 </span>
               </div>
               <div
@@ -427,10 +424,10 @@ export default async function OpenGraphImage() {
                 }}
               >
                 <span style={{ fontSize: '11px', fontWeight: 400, color: '#64748B' }}>
-                  이 집 다세대 전환일
+                  이 집 신축 준공일
                 </span>
                 <span style={{ fontSize: '16px', fontWeight: 700, color: '#DC2626' }}>
-                  2004.06.15
+                  2022.07.15
                 </span>
               </div>
             </div>

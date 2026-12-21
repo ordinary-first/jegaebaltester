@@ -49,7 +49,7 @@ const CONTRAST_ROWS = [
 
 const ALL_17_RULES = [
   'R01. 권리산정기준일 4시점(허가·착공·사용승인·보존등기) 대조',
-  'R02. 다가구→다세대 전환 (2003.12.30 부칙 · 60㎡ 기준)',
+  'R02. 다가구→다세대 전환 (서울시 조례 기준일 부칙 · 60㎡ 기준)',
   'R03. 도심공공주택복합사업 우선공급기준일',
   'R04. 필지 분할 및 서울 전역 사도(지목: 도로) 토허제',
   'R05. 투기과열지구 조합원 지위 양도 제한 (2018.1.24·지연 예외)',
@@ -334,7 +334,7 @@ export function WeaponDemoAndRulesSection() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-4">
               <p className="text-xs sm:text-sm font-bold text-[#0F172A]">
-                톤을 눌러보세요 — 내 매물 주소·자치구가 자동 입력된 카톡 문구가 생성됩니다
+                톤을 눌러보세요. 내 매물 주소와 자치구가 자동 입력된 카톡 문구가 생성됩니다.
               </p>
               <div className="inline-flex rounded-lg bg-[#F6F7F9] border border-[#E5E7EB] p-1 gap-1">
                 {(['mild', 'standard', 'firm'] as const).map((t) => (
@@ -601,12 +601,12 @@ export function FinalCtaAndStickyBar() {
       <section className="bg-[#0B1120] px-4 py-14 sm:py-20 text-center text-white">
         <div className="mx-auto max-w-3xl space-y-5">
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.28]">
-            3년 뒤 후회할지, 오늘 1분 확인할지
+            3년 뒤에 후회할지, 오늘 1분 확인할지.
             <br />
-            가계약금 보내기 전에만 선택할 수 있습니다
+            가계약금 보내기 전에만 고를 수 있습니다.
           </h2>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            확신을 갖고 결정하거나, 3억의 손실을 피하거나 — 둘 중 하나입니다.
+            안심하고 계약하거나, 몇억의 손실을 피하거나. 둘 중 하나입니다.
           </p>
           <div className="pt-2">
             <button

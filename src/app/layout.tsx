@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'ko_KR',
     url: '/',
-    siteName: '물딱지검사기 — 서울정비사업 리서치팀',
+    siteName: '물딱지검사기 · 서울정비사업 리서치팀',
     title: '물딱지검사기 | 가계약금 쏘기 전 1분, 서울 재개발 빌라 현금청산 X-ray',
     description:
       '지번과 등기부 PDF 1장으로 서울시보 소급 권리산정기준일·조례 5대 부칙·17대 현금청산 함정을 1분 만에 대조합니다.',
@@ -100,7 +100,7 @@ export default function RootLayout({
         <footer className="border-t border-[#E5E7EB] bg-[#F6F7F9]">
           <div className="mx-auto max-w-6xl px-4 py-10 text-xs leading-relaxed text-[#64748B] space-y-2.5">
             <p className="font-bold text-[#0F172A]">
-              물딱지검사기 서울정비사업 리서치팀 — 서울특별시 25개 자치구 정비사업 공부 대조 소프트웨어
+              물딱지검사기 서울정비사업 리서치팀 · 서울특별시 25개 자치구 정비사업 공부 대조 소프트웨어
             </p>
             <p>
               본 서비스는 매물 알선·중개 광고를 일절 받지 않으며, 사용자가 입력한 정보와 공개된 국가법령·서울시보 고시·공부 자료를 자동 대조하는 참고용 분석 소프트웨어입니다. 변호사법상 법률 감정이나 조합원 입주권 배정에 대한 법적 보증이 아니므로 최종 분양자격은 반드시 관할 구청 주거정비과 및 조합 정관을 통해 확인하시기 바랍니다.
