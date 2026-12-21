@@ -1,4 +1,4 @@
-export const RULE_ENGINE_VERSION = 'v2.0.0';
+export const RULE_ENGINE_VERSION = 'v2.1.0';
 
 export const SEOUL_ORDINANCE_DATES = {
   UNLICENSED_CUTOFF: '1989-01-24', // 서울시 특정무허가건축물('뚜껑') 기준일

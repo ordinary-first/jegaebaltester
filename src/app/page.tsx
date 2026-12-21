@@ -13,6 +13,7 @@ import {
 } from '@/components/home/LandingInteractiveSections';
 import XrayTimelinePreview from '@/components/xray/XrayTimelinePreview';
 import RegistryStrikethroughMock from '@/components/xray/RegistryStrikethroughMock';
+import MultiOwnerStoryCard from '@/components/MultiOwnerStoryCard';
 import { formatCutoffDate, getVerifiedZones } from '@/lib/seo/zones';
 
 export const revalidate = 3600;
@@ -25,6 +26,49 @@ export default async function HomePage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10 space-y-10 sm:space-y-12">
       {/* 0. 데스크톱 2컬럼 스플릿 히어로 + 모바일 컴팩트 첫 화면 */}
       <HeroSplitSection />
+
+      {/* 0.5. v2.1 2단계 안전 프로토콜 OS & 초보자 4문장 공식 설명 (전문 용어 0%) */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5">
+        <div className="space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-extrabold text-[#1D4ED8]">
+            2단계 안전 프로토콜 OS (집 X-ray + 집주인 방어 키트)
+          </span>
+          <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+            재개발에서는 &lsquo;집&rsquo;이 멀쩡해도 &lsquo;집주인&rsquo; 때문에 새 아파트를 못 받을 수 있습니다
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-4xl">
+            법적으로 집주인(배우자·가족 포함)이 같은 구역에 집을 여러 채 갖고 있어도 새 아파트 입주권은 딱 1개만 나오기 때문입니다. 재개발 조합이 생긴 뒤 이런 집주인에게 집 1채를 덜컥 사면, 나는 단독으로 새 아파트를 받지 못하고 집주인과 1채를 나눠 갖거나(합산 분양) 감정가 현금만 받고 밀려나게 됩니다.
+            <br className="hidden sm:inline" /> 문제는 개인정보보호법상 집주인이 다른 집을 더 갖고 있는지는 구청 공무원 외에 대한민국 어떤 앱도, 중개사도 조회할 수 없다는 점입니다.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-1.5">
+            <span className="inline-flex rounded-md bg-[#1D4ED8] px-2 py-0.5 text-[10px] font-extrabold text-white">
+              1단계 · 100% 자동 판독
+            </span>
+            <h3 className="text-sm font-extrabold text-slate-900">
+              서류로 확인되는 &lsquo;집(물건)의 17대 함정&rsquo; 1분 X-ray
+            </h3>
+            <p className="text-xs text-slate-700 leading-relaxed">
+              서울시보 권리산정기준일, 2003년 다세대 전환, 근생빌라, 사도 토허제, 등기부 취소선까지 23대 경계값 룰셋으로 자동 대조합니다.
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-300 bg-[#0B1220] text-slate-100 p-4 space-y-1.5">
+            <span className="inline-flex rounded-md bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 text-[10px] font-extrabold text-sky-300">
+              2단계 · 계약 현장 거짓말 탐지기 키트
+            </span>
+            <h3 className="text-sm font-extrabold text-white">
+              전산에 안 나오는 &lsquo;집주인의 숨은 집&rsquo; 차단 무기 4종
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              중개사 카톡 요청문 3종(순한맛·표준·단호한맛), 상대방 거부 반응 거짓말 탐지기, 자동 주입 안전 특약·집주인 확인서(도정법 제122조) PDF, 구청·조합 30초 전화 대본까지 한 번에 드립니다.
+            </p>
+          </div>
+        </div>
+
+        <MultiOwnerStoryCard defaultOpen={false} compact />
+      </section>
 
       {/* 1. 실제 적발 패턴 X-ray 3선 (각 카드 상단에 미니 시각화 증거 삽입) */}
       <section className="space-y-4">

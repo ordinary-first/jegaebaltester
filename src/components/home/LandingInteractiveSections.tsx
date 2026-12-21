@@ -36,13 +36,13 @@ const CONTRAST_ROWS = [
     criteria: '서울 조례 5대 부칙',
     agent: '1989·2003·2008·2010 경과규정 혼동',
     chatgpt: '날짜 경계값·예외에서 환각 발생',
-    ours: '100% 결정론적 코드 (v2.0 · 22대 경계값 검증)',
+    ours: '100% 결정론적 코드 (v2.1 · 23대 경계값 검증)',
   },
   {
     criteria: '계약 직전 실행 무기',
-    agent: '구두 설명 위주',
+    agent: '구두 설명 위주 (집주인 숨은 집 조회 불가)',
     chatgpt: '일반론 조언',
-    ours: '계약서 복붙 방어 특약 + 구청 30초 전화 대본',
+    ours: '중개사 카톡 3종 + 거짓말 탐지기 + 안전 특약·확인서 PDF + 구청 30초 대본',
   },
 ];
 
@@ -201,11 +201,11 @@ export function ContrastAndRulesSection() {
               결정론적 법령 룰셋 엔진
             </span>
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-              서울 재개발 대표 4대 치명 함정 + 17대 정밀 대조 범위 (v2.0)
+              서울 재개발 대표 4대 치명 함정 + 17대 정밀 대조 범위 (v2.1)
             </h2>
           </div>
           <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 font-mono-num">
-            22대 경계값 테스트 검증
+            23대 경계값 테스트 검증
           </span>
         </div>
 
@@ -329,8 +329,8 @@ export function WeaponPreviewSection() {
               },
               {
                 id: 'R02',
-                grade: 'PASS',
-                style: 'bg-emerald-100 text-[#059669]',
+                grade: '미검출',
+                style: 'bg-blue-100 text-[#1D4ED8]',
                 title: '2003.12.30 부칙 다가구→다세대 전환 해당 신호 미검출',
                 law: '서울시 도시정비조례 부칙',
               },

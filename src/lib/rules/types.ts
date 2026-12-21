@@ -1,5 +1,26 @@
 export type Severity = 'RED' | 'ORANGE' | 'YELLOW' | 'PASS';
 
+/**
+ * v2.1 최상위 종합 등급:
+ * 단일 'PASS' 배지로 인한 다물권자 과신 사고를 방지하기 위해
+ * 'PASS'를 영구 폐기하고 'PROPERTY_CLEAR'(1단계 집 검사 통과 — 2단계 집주인 확인 필수)만 사용한다.
+ */
+export type OverallGrade = 'RED' | 'ORANGE' | 'YELLOW' | 'PROPERTY_CLEAR';
+
+export interface HumanDefenseChecklist {
+  kakaoSent: boolean;
+  callChecked: boolean;
+  clauseInserted: boolean;
+  declarationSigned: boolean;
+}
+
+export const DEFAULT_HUMAN_DEFENSE_CHECKLIST: HumanDefenseChecklist = {
+  kakaoSent: false,
+  callChecked: false,
+  clauseInserted: false,
+  declarationSigned: false,
+};
+
 export type ProjectLaw =
   | 'URBAN_REDEV'
   | 'MOA_TOWN'
@@ -171,7 +192,7 @@ export interface RuleCounts {
 
 export interface RuleEngineOutput {
   engineVersion: string;
-  overallGrade: Severity;
+  overallGrade: OverallGrade;
   counts: RuleCounts;
   results: RuleResult[];
 }

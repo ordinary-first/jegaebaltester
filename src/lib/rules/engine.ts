@@ -11,6 +11,7 @@ import {
 } from './constants';
 import type {
   OutcomeType,
+  OverallGrade,
   ProjectStage,
   RuleCounts,
   RuleEngineOutput,
@@ -1230,7 +1231,7 @@ export function evaluateAllRules(input: RuleInput): RuleEngineOutput {
     else counts.pass += 1;
   }
 
-  let overallGrade: Severity = 'PASS';
+  let overallGrade: OverallGrade = 'PROPERTY_CLEAR';
   if (counts.red > 0) overallGrade = 'RED';
   else if (counts.orange > 0) overallGrade = 'ORANGE';
   else if (counts.yellow > 0) overallGrade = 'YELLOW';

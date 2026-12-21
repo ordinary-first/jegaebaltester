@@ -91,13 +91,27 @@ describe('서버 사이드 페이월 강제 DTO 검증', () => {
     expect(serialized).not.toContain('2026-04-25');
   });
 
-  it('is_unlocked=true일 때 전체 17대 판정 결과와 방어 키트를 정상 반환한다', () => {
+  it('is_unlocked=true일 때 전체 17대 판정 결과와 방어 키트·2단계 체크리스트를 정상 반환한다', () => {
     const dto = buildReportResponseDTO(makeStoredReport(true));
     expect(dto.isUnlocked).toBe(true);
     if (dto.isUnlocked) {
       expect(dto.ruleResults).toHaveLength(17);
       expect(dto.ruleResults[0]?.severity).toBe('RED'); // 심각도 내림차순 정렬 확인
       expect(dto.defenseKit?.contractClauses.length).toBeGreaterThan(0);
+      expect(dto.humanDefenseChecklist).toEqual({
+        kakaoSent: false,
+        callChecked: false,
+        clauseInserted: false,
+        declarationSigned: false,
+      });
     }
+  });
+
+  it('과거 DB 레코드의 overall_grade="PASS"도 v2.1 PROPERTY_CLEAR로 자동 정규화된다', () => {
+    const legacy = makeStoredReport(false);
+    legacy.overall_grade = 'PASS';
+    const dto = buildReportResponseDTO(legacy);
+    expect(dto.overallGrade).toBe('PROPERTY_CLEAR');
+    expect('humanDefenseChecklist' in dto).toBe(false);
   });
 });

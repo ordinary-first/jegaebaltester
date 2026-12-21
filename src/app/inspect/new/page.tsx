@@ -14,6 +14,7 @@ import LocalPdfMaskUploader from '@/components/LocalPdfMaskUploader';
 import BlindSpotQuestions, {
   type BlindSpotAnswers,
 } from '@/components/BlindSpotQuestions';
+import MultiOwnerStoryCard from '@/components/MultiOwnerStoryCard';
 import type { LocalPdfMaskResult } from '@/lib/parsers/maskPiiClient';
 import type { LookupSuccessData } from '@/components/FreeLookupResultCard';
 
@@ -226,6 +227,9 @@ function InspectNewContent() {
         showManualLedgerHint={lookupMeta?.requiresManualBuildingLedger}
         manualLedgerReason={lookupMeta?.manualBuildingLedgerReason}
       />
+
+      {/* 5초 이해 초보자 스토리 카드 (왜 집주인의 숨은 집을 확인해야 하는가) */}
+      <MultiOwnerStoryCard defaultOpen={false} compact />
 
       {/* Step 2: 사각지대 3~5문항 */}
       <BlindSpotQuestions

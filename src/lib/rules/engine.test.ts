@@ -68,7 +68,7 @@ function findRule(results: RuleResult[], ruleId: RuleResult['ruleId']): RuleResu
   return found;
 }
 
-describe('17대 결정론적 Rule Engine v2.0.0 — 필수 경계값 단위 테스트 (T01~T22)', () => {
+describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테스트 (T01~T23)', () => {
   it('T01: 권리산정기준일 익일(초과) 신축·착공 시 R01 RED', () => {
     const out = evaluateAllRules(
       makeCleanBaseInput({
@@ -77,7 +77,7 @@ describe('17대 결정론적 Rule Engine v2.0.0 — 필수 경계값 단위 테�
         constructionStartDate: '2026-04-25',
       })
     );
-    expect(out.engineVersion).toBe('v2.0.0');
+    expect(out.engineVersion).toBe('v2.1.0');
     expect(out.results).toHaveLength(17);
     expect(findRule(out.results, 'R01').severity).toBe('RED');
     expect(out.overallGrade).toBe('RED');
@@ -336,5 +336,16 @@ describe('17대 결정론적 Rule Engine v2.0.0 — 필수 경계값 단위 테�
     const r16 = findRule(out.results, 'R16');
     expect(r16.severity).toBe('RED');
     expect(r16.outcomeType).toBe('MERGED_ALLOCATION');
+  });
+
+  // === v2.1 듀얼 실드 안전 등급 전환 검증 (T23) ===
+
+  it('T23: 공부상 17대 결격 신호 0건일 때 단일 PASS가 아닌 PROPERTY_CLEAR 반환', () => {
+    const out = evaluateAllRules(makeCleanBaseInput());
+    expect(out.counts.red).toBe(0);
+    expect(out.counts.orange).toBe(0);
+    expect(out.counts.yellow).toBe(0);
+    expect(out.counts.pass).toBe(17);
+    expect(out.overallGrade).toBe('PROPERTY_CLEAR');
   });
 });

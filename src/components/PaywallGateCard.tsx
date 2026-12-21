@@ -154,17 +154,40 @@ export default function PaywallGateCard({
   return (
     <>
       <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg space-y-4">
-        {/* 상단 헤더 */}
-        <div className="space-y-1.5">
+        {/* 상단 헤더 + v2.1 2단계 가치 스태킹 */}
+        <div className="space-y-2.5">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
             <Lock className="h-3.5 w-3.5 text-[#1D4ED8]" />
-            상세 17대 판정 · 방어 특약 · 구청 대본 잠금 해제
+            2단계 듀얼 실드 리포트 전체 잠금 해제
           </div>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-            {flaggedCount > 0
-              ? `발견된 위험·확인 신호 ${flaggedCount}건의 근거와 방어 특약을 지금 열어보세요`
-              : '17대 정밀 X-ray 리포트와 실전 계약 방어 키트를 지금 열어보세요'}
+            집의 17대 함정부터, 등기부에 안 나오는 집주인의 숨은 집까지 한 번에 막으세요
           </h2>
+          {flaggedCount > 0 && (
+            <p className="text-xs font-semibold text-[#EA580C]">
+              이미 감지된 주의 신호 {flaggedCount}건의 상세 근거와 계약 현장 방어 무기가 준비되었습니다.
+            </p>
+          )}
+
+          {/* 2단 가치 스태킹 요약 박스 */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2 text-[11px] leading-snug">
+            <div className="flex items-start gap-2">
+              <span className="inline-flex rounded bg-[#1D4ED8] px-1.5 py-0.5 text-[10px] font-extrabold text-white shrink-0">
+                1단계
+              </span>
+              <p className="text-slate-700">
+                <strong className="text-slate-900">집(물건) 자동 X-ray 완료분 즉시 열람</strong> — 17대 상세 판정 + 법령 원문 링크 + 타임라인 X-ray + 분담금 시뮬레이터
+              </p>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="inline-flex rounded bg-[#0B1220] px-1.5 py-0.5 text-[10px] font-extrabold text-sky-300 shrink-0">
+                2단계
+              </span>
+              <p className="text-slate-700">
+                <strong className="text-slate-900">집주인 숨은 집 차단 현장 무기 4종 포함</strong> — 중개사 카톡 3종 + 거부 반응 거짓말 탐지기 + 안전 특약·확인서 PDF + 구청·조합 30초 전화 대본
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* 라디오 선택형 2단 가격 카드 (항상 100% 선명한 활성 상태) */}

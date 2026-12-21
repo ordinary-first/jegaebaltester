@@ -11,13 +11,20 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { ReportResponseDTO, UnlockedReportDTO } from '@/lib/reports/paywallDto';
-import type { Severity } from '@/lib/rules/types';
+import type { OverallGrade } from '@/lib/rules/types';
 
-const GRADE_BADGE: Record<Severity, string> = {
+const GRADE_BADGE: Record<OverallGrade, string> = {
   RED: 'bg-red-600 text-white',
   ORANGE: 'bg-orange-600 text-white',
   YELLOW: 'bg-yellow-600 text-white',
-  PASS: 'bg-emerald-600 text-white',
+  PROPERTY_CLEAR: 'bg-[#1D4ED8] text-white',
+};
+
+const GRADE_LABEL: Record<OverallGrade, string> = {
+  RED: 'RED (가계약 보류)',
+  ORANGE: 'ORANGE (구청 확인)',
+  YELLOW: 'YELLOW (주의)',
+  PROPERTY_CLEAR: '1단계 통과 (집주인 확인 필수)',
 };
 
 function estimateContribution84Man(report: UnlockedReportDTO): number {
@@ -183,7 +190,7 @@ export default function ComparePage() {
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    [{r.overallGrade}] {r.meta.address} {r.meta.unitName ?? ''}
+                    [{r.overallGrade === 'PROPERTY_CLEAR' ? '1단계 통과' : r.overallGrade}] {r.meta.address} {r.meta.unitName ?? ''}
                   </button>
                 );
               })}
@@ -210,13 +217,13 @@ export default function ComparePage() {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-slate-600">종합 위험 등급</td>
+                  <td className="px-4 py-3 font-semibold text-slate-600">1단계 집 검사 등급</td>
                   {compared.map((r) => (
                     <td key={r.reportId} className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-md px-2.5 py-1 text-xs font-bold ${GRADE_BADGE[r.overallGrade]}`}
                       >
-                        {r.overallGrade}
+                        {GRADE_LABEL[r.overallGrade]}
                       </span>
                     </td>
                   ))}
@@ -228,7 +235,7 @@ export default function ComparePage() {
                       <span className="font-bold text-red-600">RED {r.counts.red}</span> ·{' '}
                       <span className="font-bold text-orange-600">ORANGE {r.counts.orange}</span> ·{' '}
                       <span className="font-bold text-yellow-700">YELLOW {r.counts.yellow}</span> ·{' '}
-                      <span className="text-emerald-700">PASS {r.counts.pass}</span>
+                      <span className="text-[#1D4ED8]">미검출 {r.counts.pass}</span>
                     </td>
                   ))}
                 </tr>

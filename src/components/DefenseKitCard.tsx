@@ -29,11 +29,17 @@ export default function DefenseKitCard({ kit }: { kit: DefenseKit }) {
     .join('\n\n')}`;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white overflow-hidden print-break-inside-avoid">
-      <div className="border-b border-slate-200 bg-slate-900 px-5 py-4 text-white">
-        <h2 className="text-base font-bold">실전 계약 방어 키트 (Stage 3)</h2>
+    <section
+      id="defense-kit-section"
+      className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs print-break-inside-avoid"
+    >
+      <div className="border-b border-slate-200 bg-[#0B1220] px-5 py-4 text-white">
+        <span className="inline-flex rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-sky-300 mb-1">
+          2단계 집주인 방어 · 무기 3
+        </span>
+        <h2 className="text-base font-bold">계약서 안전 특약 · 구청 30초 대본 · 매도인 확인서 PDF</h2>
         <p className="mt-0.5 text-xs text-slate-300">
-          가계약서 특약 복붙, 관할 구청 30초 녹취 대본, 매도인 다물권자 미보유 확인서를 바로 활용하세요.
+          계약서에 바로 복사해 넣는 안전 특약, 구청·조합 확인 전화 대본, 집주인이 &ldquo;나 이 동네에 집 1채뿐이야&rdquo;라고 직접 도장 찍는 확인서(도정법 제122조)를 제공합니다.
         </p>
       </div>
 
@@ -41,9 +47,9 @@ export default function DefenseKitCard({ kit }: { kit: DefenseKit }) {
       <div className="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold no-print">
         {(
           [
-            { key: 'clauses', label: '계약서 방어 특약', icon: Shield },
-            { key: 'script', label: '구청 30초 전화 대본', icon: PhoneCall },
-            { key: 'declaration', label: '매도인 확인서 양식', icon: FileText },
+            { key: 'clauses', label: '계약서 안전 특약', icon: Shield },
+            { key: 'script', label: '구청·조합 30초 대본', icon: PhoneCall },
+            { key: 'declaration', label: '집주인 확인서(122조)', icon: FileText },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -174,27 +180,36 @@ export default function DefenseKitCard({ kit }: { kit: DefenseKit }) {
 
         {activeTab === 'declaration' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500">
-                매도인 서명·날인을 받아 매매계약서 별첨으로 보관하세요.
+                집주인이 &ldquo;이 동네에 집 1채뿐&rdquo;임을 직접 서명·날인하는 확인서(도정법 제122조)입니다. 인쇄해 매매계약서 별첨으로 보관하세요.
               </p>
-              <button
-                type="button"
-                onClick={() => void copyText('declaration', kit.sellerDeclarationText)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer no-print"
-              >
-                {copiedId === 'declaration' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    양식 복사됨
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    확인서 전문 복사
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+                >
+                  A4 PDF 인쇄
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void copyText('declaration', kit.sellerDeclarationText)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                >
+                  {copiedId === 'declaration' ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      양식 복사됨
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      확인서 전문 복사
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
             <pre className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans">
               {kit.sellerDeclarationText}

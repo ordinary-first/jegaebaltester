@@ -34,24 +34,24 @@ export default function BlindSpotQuestions({
           Step 2
         </span>
         <h2 className="text-base font-bold text-slate-900">
-          PDF로 판별 불가한 3대 사각지대 확인
+          등기부에 안 나오는 &lsquo;집주인의 숨은 집&rsquo; 등 3대 사각지대 확인
         </h2>
         <p className="mt-1 text-xs text-slate-500">
-          등기부 PDF만으로 절대 알 수 없는 3가지(다물권자·재당첨·실거주)를 체크하면 맞춤형 계약서 방어 특약이 자동 생성됩니다.
+          등기부 PDF만으로 절대 알 수 없는 3가지(집주인 숨은 집·재당첨·실거주)를 체크하면 중개사 요청 카톡과 맞춤형 계약서 안전 특약이 자동 생성됩니다.
         </p>
       </div>
 
       {/* Q1: 매도인 다물권자 여부 */}
       <div className="space-y-2">
         <p className="text-sm font-semibold text-slate-900">
-          Q1. 매도인(세대 분리된 배우자·미혼 19세 미만 자녀 포함)이 이 구역 또는 결합개발 인접 구역 내에 다른 빌라·주택·토지를 추가 보유하고 있는지 확인하셨나요?
+          Q1. 집주인(세대 분리된 배우자·미혼 19세 미만 자녀 포함)이 같은 구역에 다른 집·토지를 여러 채 갖고 있는지(다물권자) 확인하셨나요?
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {(
             [
-              { key: 'CONFIRMED_SINGLE', label: '단독 보유 확인', desc: '구역 내 1물건만 보유' },
-              { key: 'MULTI', label: '다물권자임', desc: '구역 내 2건 이상 보유' },
-              { key: 'UNKNOWN', label: '아직 모름 / 미확인', desc: '중개사·매도인 미확인' },
+              { key: 'CONFIRMED_SINGLE', label: '이 구역에 집 1채뿐 확인', desc: '단독 보유 (1물권자 확인)' },
+              { key: 'MULTI', label: '같은 구역에 집 여러 채임', desc: '다물권자 · 합산 분양 위험' },
+              { key: 'UNKNOWN', label: '아직 모름 / 미확인', desc: '계약 전 재산세 서류로 확인 필요' },
             ] as const
           ).map((opt) => {
             const selected = value.sellerMultiPropertyConfirmed === opt.key;

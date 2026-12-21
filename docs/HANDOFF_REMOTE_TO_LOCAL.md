@@ -51,9 +51,10 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 - [x] **[LOCAL 완료] A+B 하이브리드 결제 해제 완성**: 래피드 상품 3종 공식 Webhook 연동(12/27까지 자동 해제) + `/admin/sync` 1클릭 수동 승인 UI(12/27 이후 0원 운영) + `DEMO-UNLOCK` 프로덕션 완전 차단 및 6단계 실전 검증 완료 (`b3af7a5`)
 - [x] **[LOCAL 완료] 래피드 판매페이지 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 마케팅 OS 카피 동기화**: `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 섹션 2 기준 상품명·상세 본문·`YnnAR` 필수 질문 반영 및 공개 페이지 3곳 정상 노출 검증 완료 (기존 썸네일·인포그래픽 이미지 유지)
 - [x] **[LOCAL 완료] 법률 레드팀 감사 반영 룰 엔진 `v2.0.0` 풀스택 업그레이드**: `docs/11_LEGAL_REDTEAM_AUDIT_AND_V2_RULES_PATCH.md`, `0003_v2_rules_patch.sql`, `R01~R17` + `T01~T22`, Vision 3필드, Stage 3 결과 3분화·도정법 제122조 확인서, `/inspect/new` 조건부 Q5 및 `/report/[id]` 3분화 배지 연동, `.github/workflows/ci.yml` 추가 완료
+- [x] **[REMOTE 완료] v2.1 인적 리스크 '듀얼 실드(Dual-Shield)' & 초보자 UX 업그레이드**: `docs/12_HUMAN_RISK_DUAL_SHIELD_UX_SPEC.md`, `0004_v2_1_dual_shield.sql`, 룰 엔진 `v2.1.0` (`PASS` 폐기 → `PROPERTY_CLEAR`, T01~T23), `PATCH /api/reports/[id]/checklist`, 신규 UX 4종(`MultiOwnerStoryCard`, `DualShieldHeader`, `KakaoRequestGenerator`, `LieDetectorGuide`), 페이월 2단계 가치 스태킹 및 쉬운 말 번역표 전면 통합 완료
 
 ### 남은 작업 (운영자 확인 필요)
-- [ ] **[진행 중] 원격 Supabase DB(`swcurvexznsnvtcstdgd`)에 `supabase/migrations/0003_v2_rules_patch.sql` 적용** (브라우저 Supabase 로그인 후 SQL Editor 실행)
+- [ ] **[진행 중] 원격 Supabase DB(`swcurvexznsnvtcstdgd`)에 `supabase/migrations/0003_v2_rules_patch.sql` 및 `supabase/migrations/0004_v2_1_dual_shield.sql` 적용** (브라우저 Supabase 로그인 후 SQL Editor 실행 — 적용 전에도 앱은 무중단 하위 호환으로 정상 동작함)
 - [ ] **[운영자 직접]** 유료 결제 실제 개시 전 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
 
 ---

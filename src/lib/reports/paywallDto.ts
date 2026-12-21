@@ -1,5 +1,13 @@
 import type { DefenseKit } from '@/lib/ai/defenseKit';
-import type { RuleCounts, RuleInput, RuleResult, Severity } from '@/lib/rules/types';
+import {
+  DEFAULT_HUMAN_DEFENSE_CHECKLIST,
+  type HumanDefenseChecklist,
+  type OverallGrade,
+  type RuleCounts,
+  type RuleInput,
+  type RuleResult,
+  type Severity,
+} from '@/lib/rules/types';
 import { sortRuleResultsBySeverity } from '@/lib/rules/engine';
 
 export interface StoredAuditReport {
@@ -16,13 +24,14 @@ export interface StoredAuditReport {
   zone_snapshot_json: Record<string, unknown>;
   rule_results_json: RuleResult[];
   defense_kit_json: DefenseKit | null;
-  overall_grade: Severity;
+  overall_grade: OverallGrade | 'PASS';
   red_count: number;
   orange_count: number;
   yellow_count: number;
   pass_count: number;
   is_unlocked: boolean;
   unlocked_at: string | null;
+  human_defense_checklist?: HumanDefenseChecklist | null;
   created_at: string;
 }
 
@@ -36,13 +45,15 @@ export interface LockedTeaserHighlight {
 export interface LockedReportDTO {
   reportId: string;
   isUnlocked: false;
-  overallGrade: Severity;
+  overallGrade: OverallGrade;
   counts: RuleCounts;
   lockedRuleHeadlines: string[];
   teaserHighlight: LockedTeaserHighlight | null;
   meta: {
     address: string;
     unitName: string | null;
+    guName: string;
+    dongName: string;
     zoneName: string;
     lawSnapshotDate: string;
     ruleEngineVersion: string;
@@ -53,15 +64,18 @@ export interface LockedReportDTO {
 export interface UnlockedReportDTO {
   reportId: string;
   isUnlocked: true;
-  overallGrade: Severity;
+  overallGrade: OverallGrade;
   counts: RuleCounts;
   ruleResults: RuleResult[];
   defenseKit: DefenseKit | null;
   zoneSnapshot: Record<string, unknown>;
   normalizedInput: RuleInput;
+  humanDefenseChecklist: HumanDefenseChecklist;
   meta: {
     address: string;
     unitName: string | null;
+    guName: string;
+    dongName: string;
     zoneName: string;
     lawSnapshotDate: string;
     ruleEngineVersion: string;
@@ -73,6 +87,48 @@ export interface UnlockedReportDTO {
 export type ReportResponseDTO = LockedReportDTO | UnlockedReportDTO;
 
 /**
+ * v2.1 등급 정규화:
+ * 과거 DB 레코드의 'PASS'를 포함해 단일 안전 등급을 모두 'PROPERTY_CLEAR'로 변환한다.
+ */
+export function normalizeOverallGrade(grade: string | null | undefined): OverallGrade {
+  if (grade === 'RED' || grade === 'ORANGE' || grade === 'YELLOW') {
+    return grade;
+  }
+  return 'PROPERTY_CLEAR';
+}
+
+export function normalizeHumanDefenseChecklist(raw: unknown): HumanDefenseChecklist {
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_HUMAN_DEFENSE_CHECKLIST };
+  }
+  const obj = raw as Record<string, unknown>;
+  return {
+    kakaoSent: Boolean(obj.kakaoSent),
+    callChecked: Boolean(obj.callChecked),
+    clauseInserted: Boolean(obj.clauseInserted),
+    declarationSigned: Boolean(obj.declarationSigned),
+  };
+}
+
+export function countCompletedChecklistItems(checklist: HumanDefenseChecklist): number {
+  return (
+    (checklist.kakaoSent ? 1 : 0) +
+    (checklist.callChecked ? 1 : 0) +
+    (checklist.clauseInserted ? 1 : 0) +
+    (checklist.declarationSigned ? 1 : 0)
+  );
+}
+
+function extractDistrictFromAddress(address: string): { guName: string; dongName: string } {
+  const guMatch = address.match(/([가-힣]+구)/);
+  const dongMatch = address.match(/([가-힣0-9]+동(?:[0-9]+가)?)/);
+  return {
+    guName: guMatch?.[1] ?? '해당 자치구',
+    dongName: dongMatch?.[1] ?? '해당 법정동',
+  };
+}
+
+/**
  * 서버 사이드 페이월 강제 DTO 변환기 (스펙 00번 4원칙 & 06번 2.1절).
  * is_unlocked === false일 때 상세 rule_results 텍스트와 defense_kit은
  * 응답 객체에 절대 포함되지 않는다.
@@ -82,6 +138,18 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
     typeof report.zone_snapshot_json?.zoneName === 'string'
       ? report.zone_snapshot_json.zoneName
       : '공식 정비구역 미지정 (서울 일반 지역)';
+
+  const fallbackDistrict = extractDistrictFromAddress(report.full_address);
+  const guName =
+    typeof report.zone_snapshot_json?.guName === 'string' && report.zone_snapshot_json.guName
+      ? report.zone_snapshot_json.guName
+      : fallbackDistrict.guName;
+  const dongName =
+    typeof report.zone_snapshot_json?.dongName === 'string' && report.zone_snapshot_json.dongName
+      ? report.zone_snapshot_json.dongName
+      : fallbackDistrict.dongName;
+
+  const overallGrade = normalizeOverallGrade(report.overall_grade);
 
   const counts: RuleCounts = {
     red: report.red_count,
@@ -99,7 +167,7 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
     return {
       reportId: report.report_id,
       isUnlocked: false,
-      overallGrade: report.overall_grade,
+      overallGrade,
       counts,
       lockedRuleHeadlines:
         lockedRuleHeadlines.length > 0
@@ -116,6 +184,8 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
       meta: {
         address: report.full_address,
         unitName: report.unit_name,
+        guName,
+        dongName,
         zoneName,
         lawSnapshotDate: report.law_snapshot_date,
         ruleEngineVersion: report.rule_engine_version,
@@ -127,15 +197,18 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
   return {
     reportId: report.report_id,
     isUnlocked: true,
-    overallGrade: report.overall_grade,
+    overallGrade,
     counts,
     ruleResults: sortRuleResultsBySeverity(report.rule_results_json),
     defenseKit: report.defense_kit_json,
     zoneSnapshot: report.zone_snapshot_json,
     normalizedInput: report.normalized_input,
+    humanDefenseChecklist: normalizeHumanDefenseChecklist(report.human_defense_checklist),
     meta: {
       address: report.full_address,
       unitName: report.unit_name,
+      guName,
+      dongName,
       zoneName,
       lawSnapshotDate: report.law_snapshot_date,
       ruleEngineVersion: report.rule_engine_version,

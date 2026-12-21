@@ -11,7 +11,7 @@
 | :--- | :--- | :---: | :--- |
 | **GitHub** | `ordinary-first/jegaebaltester` (`main`) | **완료** | Vercel 자동 배포 연결됨 |
 | **Vercel 프로덕션** | 프로젝트 `jegaebaltester` (`prj_bbCAmx8gza7cBw6jFntlVEqiIovi`)<br>팀 `ordinaryindividuality-6666s-projects` (`team_oOdGXtnDKQ2tUyWaVTf3sKzJ`) | **라이브 (`READY`)** | URL: `https://jegaebaltester.vercel.app`<br>`ssoProtection: null` (공개 접속 허용 완료) |
-| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **0003 적용 대기** | `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 적용 완료, `0003_v2_rules_patch.sql` SQL 생성 완료(원격 적용 대기 중, 코드는 하위 호환 유지) |
+| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **0003·0004 적용 대기** | `0001_initial_schema.sql` + `0002_pricing_v1_1.sql` 적용 완료, `0003_v2_rules_patch.sql` + `0004_v2_1_dual_shield.sql` SQL 생성 완료(원격 적용 대기 중, 코드는 무중단 하위 호환 유지) |
 | **Vercel 환경변수 (19종 등록됨)** | 기존 18종 + `LATPEED_WEBHOOK_SECRET` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
 | **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
 | **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드 · 카피 동기화 완료)** | 상품 3종 마케팅 OS 카피 패치 반영·공개 노출 검증 완료, Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
@@ -21,6 +21,50 @@
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-21 | REMOTE] v2.1 제품 재설계 — 인적 리스크 '듀얼 실드(Dual-Shield)' & 초보자 UX 풀스택 구현
+
+#### 1) 변경사항
+- **문서 및 DB 마이그레이션 추가**:
+  - `docs/12_HUMAN_RISK_DUAL_SHIELD_UX_SPEC.md`: CEO v2.1 인적 리스크 듀얼 실드 & 초보자 UX 명세서 저장
+  - `supabase/migrations/0004_v2_1_dual_shield.sql`: `audit_reports.overall_grade` CHECK 제약조건에 `'PROPERTY_CLEAR'` 추가 및 `human_defense_checklist JSONB` 컬럼 추가 DDL 작성 *(기존 `0003_v2_rules_patch.sql`과 충돌을 피하기 위해 `0004` 순번 채택)*
+- **룰 엔진 `v2.1.0` & 상태 모델 전환 (`src/lib/rules/`, `src/lib/reports/`, `src/lib/store/`)**:
+  - `types.ts`, `constants.ts`, `engine.ts`: 최상위 안전 등급 `'PASS'`를 영구 폐기하고 `OverallGrade = 'RED' | 'ORANGE' | 'YELLOW' | 'PROPERTY_CLEAR'` 도입, `RULE_ENGINE_VERSION = 'v2.1.0'`, `HumanDefenseChecklist` 타입 정의
+  - `engine.test.ts`: T01~T22 전체 v2.1.0 호환 갱신 + **T23(결격 신호 0건 시 `PROPERTY_CLEAR` 반환)** 신규 추가
+  - `paywallDto.ts`, `paywallDto.test.ts`: 과거 DB 레코드의 `'PASS'`를 `'PROPERTY_CLEAR'`로 자동 정규화(`normalizeOverallGrade`), 잠금 해제 시에만 `humanDefenseChecklist` 및 자치구·법정동 메타(`guName`, `dongName`) 반환
+  - `reportStore.ts`: `updateAuditReportChecklist()` 추가 및 원격 DB에 `0004_v2_1_dual_shield.sql` 적용 전에도 `saveAuditReport()`/`updateAuditReportChecklist()`가 무중단 동작하는 하위 호환 폴백 구현
+  - `src/app/api/reports/[id]/checklist/route.ts`: `PATCH /api/reports/[id]/checklist` 구현 (Zod 검증 + 잠금 리포트 차단 + `guest_session_hash` 소유권 검증 + 0~4 완료율 반환)
+- **신규 v2.1 UX 컴포넌트 4종 (`src/components/`)**:
+  - `MultiOwnerStoryCard.tsx`: 5초 이해 '집주인 김 씨' 1컷 스토리 카드 (부동산 초보자용 다물권자 함정 설명)
+  - `DualShieldHeader.tsx`: 50:50 듀얼 실드 헤더(1단계 집 X-ray + 2단계 집주인 방어 0/4~4/4 진행률 게이지 + 계약 당일 4단계 클릭형 체크모드 + `RED` 검출 시 2단계 잠금·보류 예외 UI)
+  - `KakaoRequestGenerator.tsx`: 중개사 발송용 3톤(🟢 순한맛 / 🟡 표준 / 🔴 단호한맛) 재산세 서류 요청 카톡 자동 치환 생성기 (`{주소}`, `{호수}`, `{자치구}`, `{구역명}`)
+  - `LieDetectorGuide.tsx`: 상대방 거부 반응 4대 단골 멘트 클릭형 '거짓말 탐지기' 판독기 + 즉시 대처 멘트 복사
+- **전 퍼널 UI 통합 (쉬운 말 번역표 & 2단계 가치 스태킹)**:
+  - `src/app/report/[id]/page.tsx`: 잠금 해제 화면 상단에 `DualShieldHeader`, `MultiOwnerStoryCard`, `KakaoRequestGenerator`, `LieDetectorGuide` 통합, 잠금 화면 및 해제 화면 전체에서 단일 `PASS` 배지 완전 제거
+  - `src/components/DefenseKitCard.tsx`: 쉬운 말 탭 라벨(`계약서 안전 특약`, `구청·조합 30초 대본`, `집주인 확인서(122조)`), 섹션 앵커 및 `A4 PDF 인쇄` 버튼 추가
+  - `src/components/PaywallGateCard.tsx`: v2.1 헤드라인 및 **2단계 가치 스태킹 박스**(1단계 집 17대 X-ray + 2단계 집주인 현장 무기 4종) 적용 (기존 100% 선명 결제 CTA 및 미체크 shake 경고 보존)
+  - `src/app/inspect/new/page.tsx`, `src/components/BlindSpotQuestions.tsx`: `MultiOwnerStoryCard` 배치 및 Q1·헤더에 쉬운 말 번역표 적용
+  - `src/app/page.tsx`, `src/components/home/LandingInteractiveSections.tsx`, `src/app/compare/page.tsx`: 4문장 초보자 공식 설명(전문 용어 0%) + 2단계 안전 프로토콜 OS 섹션 추가, 비교표 `PROPERTY_CLEAR`(`1단계 통과 (집주인 확인 필수)`) 적용
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck`: TypeScript `strict` 에러 **0건**
+  - `npm run test`: **9개 테스트 파일 / 47개 테스트 100% PASS** (T01~T23 포함)
+  - `npm run build`: Next.js 15 프로덕션 빌드 및 신규 API(`/api/reports/[id]/checklist`) 포함 전 라우트 통과
+  - 법적 금칙어·비밀키 누출 검사: **0건**
+- **남은 항목 (운영자/로컬 확인 필요)**:
+  - 원격 Supabase(`swcurvexznsnvtcstdgd`) SQL Editor에서 `supabase/migrations/0003_v2_rules_patch.sql`과 `supabase/migrations/0004_v2_1_dual_shield.sql` 순서대로 1회 실행 *(실행 전에도 앱은 무중단 하위 호환으로 정상 동작)*
+
+#### 3) 결정 사유 (Why)
+- 명세서에는 `0003_v2_1_dual_shield.sql`로 기재되어 있었으나 로컬 에이전트가 이미 `0003_v2_rules_patch.sql`을 생성했으므로 마이그레이션 순번 충돌 방지를 위해 `0004_v2_1_dual_shield.sql`로 명명했다.
+- `overallGrade`만 `'PROPERTY_CLEAR'`로 전환하고 개별 17대 룰의 내부 `Severity`는 `'PASS'`를 유지하되 UI 표기는 `'미검출'`로 통일해 기존 룰 엔진 로직과 23개 경계값 테스트의 결정론적 안정성을 100% 보존했다.
+- 원격 DB에 `0004`가 적용되기 전이라도 사용자가 체크리스트를 클릭하거나 리포트를 저장할 때 에러가 나지 않도록 `reportStore.ts` DB 폴백 + `DualShieldHeader.tsx` `localStorage` 백업을 이중으로 구성했다.
+
+#### 4) 주의사항 (Gotchas)
+- `audit_reports`에 `0004_v2_1_dual_shield.sql`이 원격 적용되기 전에는 `human_defense_checklist`가 서버 메모리/브라우저 `localStorage`로 폴백 저장되므로, 멀티 기기 영구 동기화를 위해 가급적 빠르게 Supabase SQL Editor에서 `0003` + `0004`를 실행할 것.
+- `DualShieldHeader`에서 `overallGrade === 'RED'`일 때 우측 2단계 박스를 잠금 처리하고 가계약 즉시 보류를 안내하는 예외 UI는 과신 방지용 핵심 가드레일이므로 해제하지 말 것.
+
+---
 
 ### [2026-12-20 | LOCAL] 법률 레드팀 감사 반영 — 룰 엔진 `v2.0.0` (R01~R17 · T01~T22), Vision 파서, Stage 3 방어키트, 풀스택 UI 업그레이드
 

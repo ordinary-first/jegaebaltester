@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   FileCheck2,
   Lock,
+  MessageCircle,
   PhoneCall,
   Scale,
   ShieldAlert,
@@ -20,48 +21,54 @@ import DefenseKitCard from '@/components/DefenseKitCard';
 import ContributionSimulator from '@/components/ContributionSimulator';
 import PrintReportButton from '@/components/PrintReportButton';
 import XrayTimelinePreview from '@/components/xray/XrayTimelinePreview';
-import type { Severity } from '@/lib/rules/types';
+import DualShieldHeader from '@/components/DualShieldHeader';
+import MultiOwnerStoryCard from '@/components/MultiOwnerStoryCard';
+import KakaoRequestGenerator, {
+  buildKakaoRequestMessages,
+} from '@/components/KakaoRequestGenerator';
+import LieDetectorGuide from '@/components/LieDetectorGuide';
+import type { OverallGrade, Severity } from '@/lib/rules/types';
 
 export const dynamic = 'force-dynamic';
 
 // Agent 02 필수 가드레일: 개인 진단 리포트는 검색엔진 색인 원천 차단
 export const metadata: Metadata = {
-  title: '17대 물딱지 정밀 X-ray 리포트',
+  title: '17대 물딱지 정밀 X-ray · 듀얼 실드 리포트',
   robots: {
     index: false,
     follow: false,
   },
 };
 
-const GRADE_BANNER_STYLE: Record<Severity, { bg: string; border: string; text: string }> = {
+const GRADE_BANNER_STYLE: Record<OverallGrade, { bg: string; border: string; text: string }> = {
   RED: { bg: 'bg-red-50', border: 'border-red-300', text: 'text-[#DC2626]' },
   ORANGE: { bg: 'bg-orange-50', border: 'border-orange-300', text: 'text-[#EA580C]' },
   YELLOW: { bg: 'bg-yellow-50', border: 'border-yellow-300', text: 'text-yellow-800' },
-  PASS: { bg: 'bg-emerald-50', border: 'border-emerald-300', text: 'text-[#059669]' },
+  PROPERTY_CLEAR: { bg: 'bg-blue-50', border: 'border-blue-300', text: 'text-[#1D4ED8]' },
 };
 
 const SEVERITY_CHIP_STYLE: Record<Severity, string> = {
   RED: 'bg-[#DC2626] text-white',
   ORANGE: 'bg-[#EA580C] text-white',
   YELLOW: 'bg-yellow-600 text-white',
-  PASS: 'bg-[#059669] text-white',
+  PASS: 'bg-[#1D4ED8] text-white',
 };
 
 function buildDynamicGradeHeadline(
-  grade: Severity,
+  grade: OverallGrade,
   counts: { red: number; orange: number; yellow: number }
 ): string {
   const total = counts.red + counts.orange + counts.yellow;
   if (grade === 'RED') {
-    return `가계약 보류 권고 — 치명적 현금청산 위험(RED) ${counts.red}건 포함 총 ${total}건의 주의 신호가 감지되었습니다`;
+    return `🔴 가계약 보류 권고 — 치명적 현금청산·합산 위험(RED) ${counts.red}건 포함 총 ${total}건의 주의 신호가 감지되었습니다`;
   }
   if (grade === 'ORANGE') {
-    return `계약 전 구청 확인 필수 — 현장·서류 검증이 필요한 신호 ${counts.orange}건이 감지되었습니다`;
+    return `🟠 계약 전 구청·현장 확인 필수 — 서류·예외 검증이 필요한 신호 ${counts.orange}건이 감지되었습니다`;
   }
   if (grade === 'YELLOW') {
-    return `대출·감평·하자 조건 점검 필요 — 주의 신호(YELLOW) ${counts.yellow}건이 감지되었습니다`;
+    return `🟡 대출·감평·하자 조건 점검 필요 — 주의 신호(YELLOW) ${counts.yellow}건이 감지되었습니다`;
   }
-  return '공부상 17대 결격 신호 미검출 — 단, PDF 사각지대(다물권자·분양신청 등) 방어 특약과 구청 확인이 필요합니다';
+  return '🔵 1단계 집 검사 통과 (공부상 17대 결격 신호 0건) — 단, 등기부에 안 나오는 집주인의 숨은 집(다물권자) 2단계 현장 방어가 필수입니다';
 }
 
 export default async function ReportDetailPage({
@@ -83,6 +90,20 @@ export default async function ReportDetailPage({
   const totalRuleCount =
     dto.counts.red + dto.counts.orange + dto.counts.yellow + dto.counts.pass;
   const outcomeBreakdown = dto.isUnlocked ? classifyOutcomeRisks(dto.ruleResults) : null;
+
+  const allClausesText =
+    dto.isUnlocked && dto.defenseKit
+      ? dto.defenseKit.contractClauses
+          .map((c, idx) => `${idx + 1}. ${c.title}\n${c.body}`)
+          .join('\n\n')
+      : '';
+
+  const defaultKakaoText = buildKakaoRequestMessages({
+    fullAddress: dto.meta.address,
+    unitName: dto.meta.unitName,
+    guName: dto.meta.guName,
+    zoneName: dto.meta.zoneName,
+  }).standard;
 
   return (
     <div
@@ -108,12 +129,12 @@ export default async function ReportDetailPage({
         <strong>{dto.meta.ruleEngineVersion}</strong> | 리포트 ID #{dto.reportId.slice(0, 8)} | 최종 입주권 자격은 반드시 관할 구청 주거정비과 및 조합 정관을 통해 재확인하세요.
       </div>
 
-      {/* 상태 분기: A (결제 전 잠금 — 데스크톱 60:40 2컬럼 + 첫 화면 결제 구조) vs B (결제 후 전체 공개) */}
+      {/* 상태 분기: A (결제 전 잠금 — 데스크톱 60:40 2컬럼 + 첫 화면 결제 구조) vs B (결제 후 전체 공개 — 듀얼 실드 OS) */}
       {!dto.isUnlocked ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* 좌측 60% (7/12): 위험 등급 요약 + 검출 1건 맛보기 + 실제 리포트 서식 반투명 티저 */}
+          {/* 좌측 60% (7/12): 1단계 집 X-ray 요약 + 검출 1건 맛보기 + 초보자 5초 이해 카드 + 실제 리포트 서식 티저 */}
           <div className="lg:col-span-7 space-y-5">
-            {/* 종합 신호등 요약 히어로 */}
+            {/* 종합 신호등 요약 히어로 (단일 PASS 배지 영구 폐기 → PROPERTY_CLEAR 적용) */}
             <section className={`rounded-2xl border ${banner.border} ${banner.bg} p-5 space-y-4`}>
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-slate-600">
@@ -147,9 +168,9 @@ export default async function ReportDetailPage({
                     {dto.counts.yellow}
                   </p>
                 </div>
-                <div className="rounded-xl border border-emerald-200 bg-white p-2.5 sm:p-3 text-center">
-                  <p className="text-[11px] font-bold text-[#059669]">PASS</p>
-                  <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-[#059669]">
+                <div className="rounded-xl border border-blue-200 bg-white p-2.5 sm:p-3 text-center">
+                  <p className="text-[11px] font-bold text-[#1D4ED8]">미검출</p>
+                  <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-[#1D4ED8]">
                     {dto.counts.pass}
                   </p>
                 </div>
@@ -162,7 +183,7 @@ export default async function ReportDetailPage({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
                     <AlertTriangle className="h-4 w-4 text-[#EA580C]" />
-                    핵심 검출 항목 1건 맛보기 공개
+                    1단계 집(물건) 핵심 검출 항목 1건 맛보기 공개
                   </span>
                   <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
                     실제 판정 결과 {totalRuleCount}건 중 1건
@@ -176,7 +197,10 @@ export default async function ReportDetailPage({
                         SEVERITY_CHIP_STYLE[dto.teaserHighlight.severity]
                       }`}
                     >
-                      {dto.teaserHighlight.ruleId} · {dto.teaserHighlight.severity}
+                      {dto.teaserHighlight.ruleId} ·{' '}
+                      {dto.teaserHighlight.severity === 'PASS'
+                        ? '미검출'
+                        : dto.teaserHighlight.severity}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600">
                       <Scale className="h-3 w-3 text-slate-400" />
@@ -206,14 +230,17 @@ export default async function ReportDetailPage({
               </section>
             )}
 
-            {/* 실제 리포트 서식 티저 (타임라인 X-ray + 계약서 방어 특약 서식 위에 backdrop-blur-md + 자물쇠 오버레이) */}
+            {/* 초보자 5초 이해 1컷 스토리 카드 (왜 2단계 집주인 방어 키트가 필수인지 직관 설명) */}
+            <MultiOwnerStoryCard defaultOpen={false} compact />
+
+            {/* 실제 리포트 서식 티저 (1단계 타임라인 X-ray + 2단계 집주인 방어 현장 무기 4종) */}
             <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-extrabold text-slate-900">
-                  잠금 해제 시 즉시 열람되는 실제 리포트 구성
+                  잠금 해제 시 즉시 열리는 2단계 듀얼 실드 리포트 구성
                 </h2>
                 <span className="text-[11px] font-semibold text-slate-500">
-                  총 {totalRuleCount}대 판정 · 타임라인 · 특약 · 전화 대본
+                  1단계 {totalRuleCount}대 판정 + 2단계 현장 무기 4종
                 </span>
               </div>
 
@@ -230,23 +257,32 @@ export default async function ReportDetailPage({
                   compact
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+                    <p className="font-bold text-slate-900 flex items-center gap-1.5">
+                      <MessageCircle className="h-3.5 w-3.5 text-amber-600" />
+                      중개사 카톡 3종 &amp; 거짓말 탐지기
+                    </p>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      순한맛·표준·단호한맛 재산세 서류 요청 카톡과 상대방 거부 반응 4대 대처 멘트...
+                    </p>
+                  </div>
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
                     <p className="font-bold text-slate-900 flex items-center gap-1.5">
                       <FileCheck2 className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                      계약서 복붙 맞춤 방어 특약 3~5조항
+                      계약서 안전 특약 &amp; 확인서 PDF
                     </p>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      [계약 해제 및 원상회복 특약] 잔금 전 구청 확인 결과 분양자격 제한 사유 판명 시 매수인은 위약금 없이 해제하며 매도인은 계약금 전액을 즉시 반환한다...
+                      숨은 집 귀책 시 계약 해제·전액 반환 특약과 도정법 제122조 집주인 날인 확인서...
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
                     <p className="font-bold text-slate-900 flex items-center gap-1.5">
                       <PhoneCall className="h-3.5 w-3.5 text-[#059669]" />
-                      관할 구청 30초 확인 전화 대본 &amp; 확인서
+                      관할 구청·조합 30초 전화 대본
                     </p>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      1) 구역 경계 내부 포함 여부 확인 · 2) 권리산정기준일 소급 고시 확인 · 3) 매도인 다물권 미보유 확인서 서식 포함...
+                      1) 구역 경계·기준일 소급 확인 · 2) 분양신청 접수 확인 · 3) 다물권 체크 질문...
                     </p>
                   </div>
                 </div>
@@ -259,10 +295,10 @@ export default async function ReportDetailPage({
                     <Lock className="h-5 w-5" />
                   </div>
                   <p className="text-sm font-extrabold text-slate-900">
-                    {totalRuleCount}대 상세 판정 · 타임라인 · 맞춤 방어 키트 대기 중
+                    1단계 집 {totalRuleCount}대 판정 + 2단계 집주인 거짓말 탐지기 대기 중
                   </p>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    우측(모바일 하단)에서 이용권을 선택하시면 결제 즉시 모든 항목과 복사 가능한 특약 전문이 열립니다.
+                    우측(모바일 하단)에서 이용권을 선택하시면 결제 즉시 모든 항목과 복사 가능한 카톡·특약·확인서 전문이 열립니다.
                   </p>
                 </div>
               </div>
@@ -276,89 +312,29 @@ export default async function ReportDetailPage({
         </div>
       ) : (
         <div className="space-y-6">
-          {/* 잠금 해제 상태 상단 신호등 히어로 */}
-          <section className={`rounded-2xl border ${banner.border} ${banner.bg} p-5 sm:p-6 space-y-4`}>
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-600">
-                {dto.meta.address} {dto.meta.unitName ?? ''} · {dto.meta.zoneName}
-              </p>
-              <div className="flex items-start gap-2.5">
-                <ShieldAlert className={`h-6 w-6 shrink-0 mt-0.5 ${banner.text}`} />
-                <h1 className={`text-lg sm:text-2xl font-extrabold leading-snug ${banner.text}`}>
-                  {dynamicHeadline}
-                </h1>
-              </div>
-            </div>
+          {/* v2.1 듀얼 실드(Dual-Shield) 헤더 & 계약 당일 4단계 체크모드 */}
+          <DualShieldHeader
+            reportId={dto.reportId}
+            address={dto.meta.address}
+            unitName={dto.meta.unitName}
+            guName={dto.meta.guName}
+            zoneName={dto.meta.zoneName}
+            lawSnapshotDate={dto.meta.lawSnapshotDate}
+            ruleEngineVersion={dto.meta.ruleEngineVersion}
+            overallGrade={dto.overallGrade}
+            counts={dto.counts}
+            outcomeCounts={{
+              cashLiquidationCount: outcomeBreakdown?.cashLiquidation.length ?? 0,
+              mergedAllocationCount: outcomeBreakdown?.mergedAllocation.length ?? 0,
+              partialLiquidationCount: outcomeBreakdown?.partialLiquidation.length ?? 0,
+            }}
+            initialChecklist={dto.humanDefenseChecklist}
+            allClausesText={allClausesText}
+            defaultKakaoText={defaultKakaoText}
+          />
 
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 font-mono-num">
-              <div className="rounded-xl border border-red-200 bg-white p-3 text-center">
-                <p className="text-[11px] font-bold text-[#DC2626]">RED</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-[#DC2626]">
-                  {dto.counts.red}
-                </p>
-              </div>
-              <div className="rounded-xl border border-orange-200 bg-white p-3 text-center">
-                <p className="text-[11px] font-bold text-[#EA580C]">ORANGE</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-[#EA580C]">
-                  {dto.counts.orange}
-                </p>
-              </div>
-              <div className="rounded-xl border border-yellow-200 bg-white p-3 text-center">
-                <p className="text-[11px] font-bold text-yellow-800">YELLOW</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-yellow-600">
-                  {dto.counts.yellow}
-                </p>
-              </div>
-              <div className="rounded-xl border border-emerald-200 bg-white p-3 text-center">
-                <p className="text-[11px] font-bold text-[#059669]">PASS</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-[#059669]">
-                  {dto.counts.pass}
-                </p>
-              </div>
-            </div>
-
-            {/* v2.0 결과 유형 3분화 배지 스트립 */}
-            {outcomeBreakdown && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
-                <div
-                  className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between ${
-                    outcomeBreakdown.cashLiquidation.length > 0
-                      ? 'border-red-300 bg-red-100/80 text-red-900'
-                      : 'border-slate-200 bg-white/80 text-slate-500'
-                  }`}
-                >
-                  <span className="font-bold">현금청산 위험 (권리 0)</span>
-                  <span className="font-extrabold font-mono-num">
-                    {outcomeBreakdown.cashLiquidation.length}건
-                  </span>
-                </div>
-                <div
-                  className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between ${
-                    outcomeBreakdown.mergedAllocation.length > 0
-                      ? 'border-purple-300 bg-purple-100/80 text-purple-900'
-                      : 'border-slate-200 bg-white/80 text-slate-500'
-                  }`}
-                >
-                  <span className="font-bold">합산 분양 위험 (N명→1채 공유)</span>
-                  <span className="font-extrabold font-mono-num">
-                    {outcomeBreakdown.mergedAllocation.length}건
-                  </span>
-                </div>
-                <div
-                  className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between ${
-                    outcomeBreakdown.partialLiquidation.length > 0
-                      ? 'border-amber-300 bg-amber-100/80 text-amber-900'
-                      : 'border-slate-200 bg-white/80 text-slate-500'
-                  }`}
-                >
-                  <span className="font-bold">일부 지분 청산 위험</span>
-                  <span className="font-extrabold font-mono-num">
-                    {outcomeBreakdown.partialLiquidation.length}건
-                  </span>
-                </div>
-              </div>
-            )}
-          </section>
+          {/* 5초 이해 초보자용 1컷 스토리 카드 (접이식) */}
+          <MultiOwnerStoryCard defaultOpen={false} compact />
 
           {/* 핵심 3줄 브리핑 카드 */}
           {dto.defenseKit && (
@@ -377,13 +353,20 @@ export default async function ReportDetailPage({
             </section>
           )}
 
-          {/* 타임라인 충돌 X-ray */}
+          {/* 1단계: 집(물건) 타임라인 충돌 X-ray & 17대 판정표 */}
           <TimelineXrayChart input={dto.normalizedInput} />
-
-          {/* 14대 판정표 아코디언 */}
           <RuleResultAccordion results={dto.ruleResults} />
 
-          {/* Stage 3 실전 방어 키트 */}
+          {/* 2단계: 집주인 숨은 집 차단 실전 무기 1 & 2 (카톡 생성기 + 거짓말 탐지기) */}
+          <KakaoRequestGenerator
+            fullAddress={dto.meta.address}
+            unitName={dto.meta.unitName}
+            guName={dto.meta.guName}
+            zoneName={dto.meta.zoneName}
+          />
+          <LieDetectorGuide guName={dto.meta.guName} dongName={dto.meta.dongName} />
+
+          {/* 2단계: 집주인 방어 무기 3 (자동 주입 계약서 안전 특약 · 구청 30초 대본 · 도정법 제122조 확인서) */}
           {dto.defenseKit && <DefenseKitCard kit={dto.defenseKit} />}
 
           {/* 공사비별 추가분담금 시뮬레이터 */}
@@ -401,18 +384,16 @@ export default async function ReportDetailPage({
             }
           />
 
-          {/* v1.1 리스크 리버설: RED 적발 축하 50% 할인 쿠폰 */}
+          {/* RED 검출 시 물딱지 적발 보상 50% 쿠폰 안내 */}
           {dto.overallGrade === 'RED' && (
-            <section className="rounded-xl border border-orange-300 bg-orange-50 p-5 space-y-2 no-print">
-              <p className="text-sm font-extrabold text-orange-900">
-                치명적 위험(RED) 신호를 사전에 발견하셨습니다 — 다음 후보 물건 50% 할인 쿠폰 발급
+            <section className="rounded-xl border border-red-200 bg-red-50/70 p-5 space-y-2 no-print">
+              <p className="text-sm font-bold text-[#DC2626]">
+                물딱지(RED) 적발 보상 — 다음 후보 매물 50% 할인 안내
               </p>
-              <p className="text-xs text-orange-800 leading-relaxed">
-                가계약 전 물딱지 위험을 걸러내신 고객님께 다음 임장 후보 매물 1건 50% 할인 코드를 드립니다. 결제 시 쿠폰란에 아래 코드를 입력해 주세요.
+              <p className="text-xs text-slate-700 leading-relaxed">
+                치명적 위험 신호가 검출되어 가계약을 보류하신 경우, 다른 후보 매물을 부담 없이 다시 검증하실 수 있도록 50% 할인 코드(14,500원)를 지원합니다. 결제 확인 이메일 또는 문의 채널에 본 리포트 ID(
+                <strong>#{dto.reportId.slice(0, 8)}</strong>)를 남겨주세요.
               </p>
-              <div className="inline-flex items-center gap-2 rounded-lg border border-orange-300 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-900 font-mono-num">
-                RED-SAVE50-{dto.reportId.slice(0, 6).toUpperCase()}
-              </div>
             </section>
           )}
         </div>
