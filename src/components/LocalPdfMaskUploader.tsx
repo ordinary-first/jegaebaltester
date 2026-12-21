@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Link from 'next/link';
 import {
   ArrowRight,
   Check,
@@ -23,8 +24,8 @@ const PDF_REQUEST_KAKAO_TEXT =
 
 interface LocalPdfMaskUploaderProps {
   onMaskedReady: (result: LocalPdfMaskResult | null) => void;
-  useSampleDemo: boolean;
-  onToggleSampleDemo: (enabled: boolean) => void;
+  useSampleDemo?: boolean;
+  onToggleSampleDemo?: (enabled: boolean) => void;
   showManualLedgerHint?: boolean;
   manualLedgerReason?: string | null;
 }
@@ -38,7 +39,7 @@ const IROS_STEPS = [
   {
     no: '02',
     title: '말소사항 포함 필수 체크',
-    desc: '과거 임차권·가압류 취소선 판독을 위해 반드시 [말소사항 포함] 선택',
+    desc: '과거 임차권·가압류 취소선 확인을 위해 반드시 [말소사항 포함] 선택',
   },
   {
     no: '03',
@@ -49,7 +50,7 @@ const IROS_STEPS = [
 
 export default function LocalPdfMaskUploader({
   onMaskedReady,
-  useSampleDemo,
+  useSampleDemo = false,
   onToggleSampleDemo,
   showManualLedgerHint,
   manualLedgerReason,
@@ -83,7 +84,7 @@ export default function LocalPdfMaskUploader({
     setProcessing(true);
     setProgressText('내 브라우저에서 주민번호·성명 자동 마스킹 중...');
     setFileName(file.name);
-    onToggleSampleDemo(false);
+    onToggleSampleDemo?.(false);
 
     const startedAt = Date.now();
     try {
@@ -121,50 +122,54 @@ export default function LocalPdfMaskUploader({
   }
 
   return (
-    <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-5">
+    <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
       <div className="space-y-1">
         <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
           1단계 · 등기부 PDF 로컬 마스킹 업로드
         </p>
-        <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A]">
+        <h2 className="text-base sm:text-lg font-extrabold text-[#111827]">
           등기부등본 PDF 1장 업로드 (말소사항 포함 권장)
         </h2>
       </div>
 
-      {/* P0-1: 텍스트 잘림 0% 풀-와이드 1줄 가로 프로세스 바 */}
-      <div className="rounded-lg bg-[#0B1120] px-4 py-3 text-xs text-slate-200">
+      {/* P2 라이트 가로 스텝퍼 (드롭존 시선 집중) */}
+      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-[#334155]">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
           <div className="flex items-center gap-2">
-            <Lock className="h-3.5 w-3.5 text-slate-300 shrink-0" />
-            <span>
-              <strong className="text-white">① 원본 PDF 선택</strong>{' '}
-              <span className="text-slate-400">(서버 전송 안 됨)</span>
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
+              1
             </span>
+            <span className="font-semibold text-[#111827]">브라우저 로컬 마스킹</span>
           </div>
-          <ArrowRight className="hidden md:block h-3.5 w-3.5 text-slate-500 shrink-0" />
-          <div>
-            <strong className="text-white">② 브라우저 Canvas 로컬 마스킹</strong>
+          <ArrowRight className="hidden md:block h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
+              2
+            </span>
+            <span className="font-semibold text-[#111827]">개인정보 자동 삭제</span>
           </div>
-          <ArrowRight className="hidden md:block h-3.5 w-3.5 text-slate-500 shrink-0" />
-          <div>
-            <strong className="text-white">③ 비식별 텍스트만 17대 법령 대조</strong>{' '}
-            <span className="text-slate-400">(원본 저장 0초)</span>
+          <ArrowRight className="hidden md:block h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
+              3
+            </span>
+            <span className="font-semibold text-[#111827]">17대 법령 즉시 대조</span>
           </div>
         </div>
       </div>
 
-      {/* 핵심 블록 1: 풀-와이드 주인공 PDF 드롭존 (중립 슬레이트 보더 + #0F172A 단일 액션 버튼) */}
+      {/* 핵심 블록 1: 풀-와이드 주인공 PDF 드롭존 */}
       {useSampleDemo ? (
-        <div className="rounded-xl border border-[#0F172A] bg-[#F6F7F9] p-5 flex flex-col justify-center space-y-2 text-sm text-[#334155]">
+        <div className="rounded-[14px] border border-[#CBD5E1] bg-[#F8FAFC] p-5 flex flex-col justify-center space-y-2 text-sm text-[#334155]">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-extrabold text-[#0F172A] flex items-center gap-1.5">
+            <p className="font-extrabold text-[#111827] flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-[#0F172A]" />
               30초 샘플 등기부 체험 모드가 선택되었습니다
             </p>
             <button
               type="button"
-              onClick={() => onToggleSampleDemo(false)}
-              className="text-xs font-bold text-[#64748B] hover:text-[#0F172A] underline cursor-pointer"
+              onClick={() => onToggleSampleDemo?.(false)}
+              className="text-xs font-bold text-[#64748B] hover:text-[#111827] underline cursor-pointer"
             >
               해제
             </button>
@@ -181,7 +186,7 @@ export default function LocalPdfMaskUploader({
             const f = e.dataTransfer.files?.[0];
             if (f) void handleFileSelect(f);
           }}
-          className="w-full rounded-xl border-2 border-dashed border-[#CBD5E1] bg-[#F6F7F9]/60 px-6 py-10 sm:py-12 text-center hover:border-[#0F172A] hover:bg-[#F6F7F9] transition-colors flex flex-col items-center justify-center"
+          className="w-full rounded-[14px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/70 px-6 py-9 sm:py-10 text-center hover:border-[#0F172A] hover:bg-[#F8FAFC] transition-colors flex flex-col items-center justify-center"
         >
           <input
             ref={fileInputRef}
@@ -299,32 +304,18 @@ export default function LocalPdfMaskUploader({
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (!useSampleDemo) {
-                handleReset();
-                onToggleSampleDemo(true);
-              } else {
-                onToggleSampleDemo(false);
-              }
-            }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
-              useSampleDemo
-                ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0F172A] hover:bg-[#F6F7F9]'
-            }`}
+          <Link
+            href="/sample-report"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {useSampleDemo
-              ? '30초 샘플 체험 선택됨 (해제하려면 클릭)'
-              : '등기부 없이 30초 샘플 리포트 먼저 보기'}
-          </button>
+            등기부 없이 30초 샘플 리포트 먼저 보기
+          </Link>
         </div>
       </div>
 
       {/* 핵심 블록 3: 인터넷등기소 가이드 기본 접힘 아코디언 */}
-      <div className="border-t border-[#E5E7EB] pt-3">
+      <div className="border-t border-[#E2E8F0] pt-3">
         <button
           type="button"
           aria-expanded={irosOpen}
@@ -339,11 +330,11 @@ export default function LocalPdfMaskUploader({
           />
         </button>
         {irosOpen && (
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#E5E7EB] pt-3">
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#F1F5F9] pt-3">
             {IROS_STEPS.map((s) => (
               <div key={s.no} className="space-y-1">
                 <span className="text-[11px] font-bold text-[#64748B] font-mono-num">
-                  STEP {s.no}
+                  {s.no}단계
                 </span>
                 <p className="text-xs font-bold text-[#0F172A]">{s.title}</p>
                 <p className="text-xs text-[#475569] leading-relaxed">{s.desc}</p>

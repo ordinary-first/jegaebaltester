@@ -23,11 +23,11 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
   const [selectedGu, setSelectedGu] = useState<string>('ALL');
 
   const guTabs = useMemo(() => {
-    const counts = new Map<string, number>();
+    const unique = new Set<string>();
     for (const z of zones) {
-      counts.set(z.guName, (counts.get(z.guName) ?? 0) + 1);
+      unique.add(z.guName);
     }
-    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+    return Array.from(unique).sort((a, b) => a.localeCompare(b, 'ko'));
   }, [zones]);
 
   const filteredZones = useMemo(() => {
@@ -36,12 +36,12 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
   }, [zones, selectedGu]);
 
   return (
-    <div className="space-y-6">
-      {/* 상단 자치구 필터 탭 (괄호 숫자·카운터 노출 절제) */}
-      <div className="flex flex-col gap-3 border-b border-[#E5E7EB] pb-5">
+    <div className="space-y-5">
+      {/* 단일 행 가로 스크롤 가능한 알약형(Pill) 자치구 필터 */}
+      <div className="flex flex-col gap-3 border-b border-[#E2E8F0] pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-            <MapPin className="h-4 w-4 text-[#0F172A]" />
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#111827]">
+            <MapPin className="h-3.5 w-3.5 text-[#475569]" />
             <span>서울특별시 고시 검수 구역 필터</span>
           </div>
           <span className="text-xs font-medium text-[#64748B]">
@@ -52,23 +52,23 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
         <div
           role="tablist"
           aria-label="서울 자치구 필터"
-          className="flex flex-wrap gap-2"
+          className="flex items-center gap-2 overflow-x-auto pb-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedGu === 'ALL'}
             onClick={() => setSelectedGu('ALL')}
-            className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
               selectedGu === 'ALL'
                 ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                : 'border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A]'
+                : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8] hover:text-[#111827]'
             }`}
           >
             전체
           </button>
 
-          {guTabs.map(([guName]) => {
+          {guTabs.map((guName) => {
             const active = selectedGu === guName;
             return (
               <button
@@ -77,10 +77,10 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedGu(guName)}
-                className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   active
                     ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                    : 'border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A]'
+                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8] hover:text-[#111827]'
                 }`}
               >
                 {guName}
@@ -90,46 +90,45 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
         </div>
       </div>
 
-      {/* 데스크톱 3열 균일 그리드 (1440px 우측 50% 공백 완전 해소) */}
+      {/* 데스크톱 3열 균일 화이트 카드 (1px #E2E8F0 · 내부 1px #F1F5F9 실선) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredZones.map((zone) => (
           <Link
             key={zone.slug}
             href={`/zones/${zone.slug}`}
-            className="group rounded-lg border border-[#E5E7EB] bg-white p-5 hover:border-[#0F172A] transition-colors flex flex-col justify-between gap-4"
+            className="group rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-[#94A3B8] transition-colors flex flex-col justify-between gap-4"
           >
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-bold text-[#0F172A]">
-                  {zone.guName} · {zone.dongName}
-                </span>
-                <span className="rounded border border-[#E5E7EB] bg-[#F6F7F9] px-2 py-0.5 font-semibold text-[#334155]">
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-[11px] font-medium text-[#64748B]">
+                    {zone.guName} {zone.dongName} · {zone.projectLawLabel}
+                  </p>
+                  <h2 className="text-[15px] font-bold text-[#111827] leading-snug group-hover:underline underline-offset-4">
+                    {zone.zoneName}
+                  </h2>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
                   {zone.stageLabel}
                 </span>
               </div>
-
-              <div className="space-y-1">
-                <p className="text-[11px] font-semibold text-[#64748B]">
-                  {zone.projectLawLabel}
-                </p>
-                <h2 className="text-[15px] font-extrabold text-[#0F172A] leading-snug group-hover:underline underline-offset-4">
-                  {zone.zoneName}
-                </h2>
-              </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3 text-xs">
-              <span className="text-[#475569] font-mono-num">
-                기준일{' '}
+            <div className="flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-[#64748B] font-mono-num">
+                {zone.isCutoffMissing && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626] shrink-0" />
+                )}
+                <span>기준일</span>
                 <strong
                   className={
-                    zone.isCutoffMissing ? 'text-[#DC2626]' : 'text-[#0F172A]'
+                    zone.isCutoffMissing ? 'text-[#DC2626]' : 'text-[#111827]'
                   }
                 >
                   {zone.cutoffDateFormatted}
                 </strong>
               </span>
-              <span className="inline-flex items-center gap-1 font-bold text-[#0F172A]">
+              <span className="inline-flex items-center gap-1 font-bold text-[#111827]">
                 상세 보기
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>

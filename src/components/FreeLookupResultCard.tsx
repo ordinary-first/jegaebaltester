@@ -78,7 +78,7 @@ export default function FreeLookupResultCard({
         ? '토허제 실거주 2년 필수'
         : '사도(도로) 토허제'
       : '전면 토허제 미지정';
-    const summaryText = `[물딱지검사기 1차 무료 조회]\n📍 ${data.parcel.fullAddress}${effectiveUnit ? ` ${effectiveUnit}` : ''}\n🏷️ 구역: ${data.zone?.zoneName ?? '공식 구역 미지정'}\n📅 권리산정기준일: ${cutoffText}\n🛡️ 토허제: ${toheojeText}\n👉 내 물건 조회: https://jegaebaltester.vercel.app`;
+    const summaryText = `[물딱지검사기 1차 무료 조회]\n· 대상: ${data.parcel.fullAddress}${effectiveUnit ? ` ${effectiveUnit}` : ''}\n· 구역: ${data.zone?.zoneName ?? '공식 구역 미지정'}\n· 권리산정기준일: ${cutoffText}\n· 토허제: ${toheojeText}\n· 조회 링크: https://jegaebaltester.vercel.app`;
 
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
@@ -98,19 +98,19 @@ export default function FreeLookupResultCard({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-md">
-      {/* 상단 다크 인스펙션 헤더 */}
-      <div className="border-b border-slate-800 bg-[#0B1220] px-5 py-4 text-[#F8FAFC]">
+    <section className="rounded-[14px] border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      {/* 상단 라이트 인스펙션 헤더 */}
+      <div className="border-b border-[#F1F5F9] bg-[#F8FAFC] px-5 py-4 text-[#111827]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-sky-400 shrink-0" />
-            <h2 className="text-base font-extrabold">
+            <MapPin className="h-4 w-4 text-[#111827] shrink-0" />
+            <h2 className="text-base font-extrabold text-[#111827]">
               {data.zone ? data.zone.zoneName : `${data.parcel.fullAddress} (공식 구역 미지정)`}
             </h2>
           </div>
           <div className="flex items-center gap-2">
             {data.zone && (
-              <span className="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-slate-100">
+              <span className="inline-flex items-center rounded-full bg-white border border-[#E2E8F0] px-2.5 py-0.5 text-xs font-semibold text-[#334155]">
                 {LAW_LABELS[data.zone.projectLaw] ?? data.zone.projectLaw} ·{' '}
                 {STAGE_LABELS[data.zone.currentStage] ?? data.zone.currentStage}
               </span>
@@ -118,11 +118,11 @@ export default function FreeLookupResultCard({
             <button
               type="button"
               onClick={() => void handleShareSummary()}
-              className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#111827] cursor-pointer"
             >
               {sharedCopied ? (
                 <>
-                  <Check className="h-3 w-3 text-emerald-300" />
+                  <Check className="h-3 w-3 text-[#111827]" />
                   요약 복사됨
                 </>
               ) : (
@@ -134,7 +134,7 @@ export default function FreeLookupResultCard({
             </button>
           </div>
         </div>
-        <p className="mt-1.5 text-xs text-slate-300 font-mono-num">
+        <p className="mt-1.5 text-xs text-[#64748B] font-mono-num">
           조회 지번: {data.parcel.fullAddress}
           {effectiveUnit ? ` ${effectiveUnit}` : ''} · 지목: {data.parcel.landCategory}
           {data.parcel.totalLandAreaM2 ? ` · 토지면적 ${data.parcel.totalLandAreaM2}㎡` : ''} · PNU{' '}
@@ -143,12 +143,12 @@ export default function FreeLookupResultCard({
       </div>
 
       {/* 경고 배너들 */}
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-[#F1F5F9]">
         {data.isRoadParcelToheoje && (
-          <div className="bg-red-50 px-5 py-3 text-xs sm:text-sm text-[#DC2626] flex items-start gap-2.5">
+          <div className="bg-[#FEF2F2] px-5 py-3 text-xs sm:text-sm text-[#DC2626] flex items-start gap-2.5">
             <ShieldAlert className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
             <p>
-              <strong>사도(지목: 도로) 긴급 경보:</strong> 지목상 도로 필지는 서울시 전역 사도 토지거래허가제 및 도로 지분 쪼개기 현금청산 위험(R04 RED) 대상입니다.
+              <strong>사도(지목: 도로) 긴급 경보:</strong> 지목상 도로 필지는 서울시 전역 사도 토지거래허가제 및 도로 지분 쪼개기 현금청산 위험 대상입니다.
             </p>
           </div>
         )}
@@ -271,7 +271,7 @@ export default function FreeLookupResultCard({
         if (approvalYear && (approvalYear <= 2003 || approvalYear >= 2021)) {
           dynamicHooks.push({
             level: 'amber',
-            text: '전환·신축 시점 정밀 대조 필요: 2003.12.30 부칙 및 권리산정기준일 전후 지분 쪼개기 이력을 등기부로 확인하세요.',
+            text: '전환·신축 시점 정밀 대조 필요: 서울시 도시정비조례 전환 부칙 및 권리산정기준일 전후 지분 쪼개기 이력을 등기부로 확인하세요.',
           });
         }
 
@@ -285,19 +285,19 @@ export default function FreeLookupResultCard({
         return (
           <>
             {dynamicHooks.length > 0 && (
-              <div className="border-t border-slate-200 bg-red-50/40 px-5 py-3.5 space-y-2">
+              <div className="border-t border-[#E2E8F0] bg-[#FEF2F2]/40 px-5 py-3.5 space-y-2">
                 {dynamicHooks.map((hook) => (
                   <div
                     key={hook.text}
-                    className={`rounded-xl border px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-[13px] font-bold leading-snug ${
+                    className={`rounded-[12px] border px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-[13px] font-bold leading-snug ${
                       hook.level === 'red'
-                        ? 'border-red-300 bg-red-50 text-[#DC2626]'
-                        : 'border-amber-300 bg-amber-50 text-amber-950'
+                        ? 'border-red-200 bg-[#FEF2F2] text-[#DC2626]'
+                        : 'border-amber-200 bg-[#FFFBEB] text-amber-950'
                     }`}
                   >
                     <AlertTriangle
                       className={`h-4 w-4 shrink-0 mt-0.5 ${
-                        hook.level === 'red' ? 'text-[#DC2626]' : 'text-amber-600'
+                        hook.level === 'red' ? 'text-[#DC2626]' : 'text-[#D97706]'
                       }`}
                     />
                     <span>{hook.text}</span>
@@ -306,19 +306,20 @@ export default function FreeLookupResultCard({
               </div>
             )}
 
-            {/* Section 4.1 개인화 Open Loop 2단계 정밀 X-ray 대기 유도 카드 (emerald 버튼 폐기 → 고대비 화이트 CTA 통일) */}
-            <div className="border-t border-[#E5E7EB] bg-[#0B1120] p-5 space-y-4 text-white">
-              <div className="space-y-1.5 text-xs sm:text-sm">
-                <p className="text-[11px] font-mono tracking-wider uppercase text-amber-300 font-bold">
-                  NEXT STEP · 2단계 정밀 X-RAY 대기 중
+            {/* 2단계 정밀 X-ray 대기 유도 영역 (라이트 경량화 · NEXT STEP 영문 제거) */}
+            <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] p-5 space-y-3.5">
+              <div className="space-y-1 text-xs sm:text-sm">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#111827]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
+                  2단계 정밀 X-ray 대기 중
                 </p>
-                <p className="text-slate-200 leading-relaxed">
-                  방금 조회된 <strong className="text-white">&lsquo;{dynamicCueText}&rsquo;</strong>만으로는 입주권 생존 여부를 확정할 수 없습니다. 등기부 취소선·지분 쪼개기 17대 대조는 <strong className="text-white">요약까지 무료</strong>로 확인됩니다.
+                <p className="text-[#334155] leading-relaxed">
+                  방금 조회된 <strong className="text-[#111827]">&lsquo;{dynamicCueText}&rsquo;</strong>만으로는 입주권 생존 여부를 확정할 수 없습니다. 등기부 취소선·지분 쪼개기 17대 대조는 <strong className="text-[#111827]">요약까지 무료</strong>로 확인됩니다.
                 </p>
               </div>
               <Link
                 href={inspectHref}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3.5 text-sm sm:text-base font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 transition-colors"
               >
                 <span>등기부 PDF 올리고 위험 등급 무료 확인하기 (1분)</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

@@ -22,6 +22,48 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 21번 재개발뷰 벤치마크 UI 경량화 + 22번 5단 정밀 리포트 본체·`/report/[id]` 500 수정·`/sample-report` 100% 공개 신설
+
+#### 1) 변경사항
+- **문서 보관**:
+  - `docs/21_JAEVIEW_CRAFT_BENCHMARK_PATCH.md` (재개발뷰 벤치마크 표면 경량화·영문 제거·높이 압축 패치)
+  - `docs/22_REPORT_ENGINE_AND_SAMPLE_SPEC.md` (5단 정밀 X-ray 리포트 본체·`/report/[id]` 장애 수정·`/sample-report` 100% 공개·A4 2장 PDF 명세)
+- **[P0 치명 버그 수정] `/report/[id]` HTTP 500·무한 로딩·빈 화면 완전 해결**:
+  - 원인 규명: 기존 `src/app/report/[id]/page.tsx` (Server Component)가 `'use client'` 모듈(`KakaoRequestGenerator.tsx`)의 `buildKakaoRequestMessages()` 함수를 직접 호출하면서 Next.js 런타임 HTTP 500이 발생했고, 에러 바운더리/타임아웃 가드가 없어 `/inspect/new`에서 이동 시 무한 로딩 또는 빈 화면으로 이어짐.
+  - 수정: 순수 공용 데이터 모델·어댑터(`src/lib/reports/reportModel.ts`) 분리, `src/app/report/[id]/page.tsx`에 5초 서버 타임아웃(`Promise.race`) + 데이터 무결성 검증 적용, 명시적 에러·복구 UI(`src/components/report/ReportRecoveryView.tsx`) 및 `error.tsx`, `not-found.tsx`, 5초 타임아웃 `loading.tsx` 세트 추가.
+- **5단 정밀 X-ray 리포트 본체 & A4 2장 PDF 출력 (`src/components/report/PrecisionXrayReport.tsx`, `src/app/globals.css`)**:
+  - `/report/[id]`(결제 해제)와 `/sample-report`가 100% 동일한 공용 5단 리포트(`max-w-[920px]`, `#F8FAFC` 배경 + 순백 `#FFFFFF` `1px #E2E8F0` `14px` 카드) 렌더링.
+  - [1단] 3초 결론·종합 판정·3칸 미니 상태 필·지금 당장 해야 할 행동 1가지(4단 탭 스크롤 직결)·PDF 저장·가족 공유 / [2단] 위험·주의 항목 집중 해부(가로 타임라인 바 + 4열 근거 대조표 + 쉬운 2줄 해석) / [3단] 17대 전수 점검표(알약형 필터 + 5열 표) / [4단] 매물 정보 자동 연동 방어 키트 4종(중개사 카톡 3톤+말풍선+원클릭 복사 토스트, 거부 멘트 4종 아코디언, 복붙 방어 특약, 구청 30초 전화 대본) / [5단] 체크박스 3개(`localStorage` 영속) + 법적 고지.
+  - 전용 A4 2장 인쇄 레이아웃(`hidden print:block` + `@page A4` + `.print-page-break`): 1페이지(물딱지 X-ray 종합 진단서 요약 + 17대 표 + 법적 고지), 2페이지(매도인 다물권 부존재 확인서 및 방어 특약 + 매도인/매수인/공인중개사 서명·날인란) 정확히 **2장** 출력 검증 완료.
+- **100% 공개 전용 샘플 페이지 신설 (`src/app/sample-report/page.tsx`, `src/lib/reports/sampleReportData.ts`)**:
+  - `force-static` 정적 프리렌더(DB/API 호출 0건, 0.015초 로드), 상단 56px 고정 전환 바(`내 매물 1분 만에 검사하기 (29,000원)`), 상도15구역 2022.01.28 소급 사례(위험 1 · 주의 2 · 1단계 미검출 14) 100% 무모자이크 공개.
+  - 3곳 직통 연결 완료: 랜딩 히어로 진단서 카드 하단(`XrayReportMockCard.tsx`), 랜딩 섹션 05 요금제 하단(`src/app/page.tsx`), `/inspect/new`의 `등기부 없이 30초 샘플 리포트 먼저 보기`(`LocalPdfMaskUploader.tsx`).
+- **21번 재개발뷰 벤치마크 UI 경량화 및 전 페이지 영문·금지어 0건 정비**:
+  - `src/app/globals.css`, `src/app/page.tsx`, `src/components/home/*`, `src/components/AddressSearchForm.tsx`, `src/app/zones/page.tsx`, `src/components/zones/ZonesFilterGrid.tsx`, `src/app/compare/page.tsx`, `src/app/inspect/new/page.tsx`, `src/components/FreeLookupResultCard.tsx`, `src/components/PaywallGateCard.tsx`, `src/app/opengraph-image.tsx`, `src/app/zones/[slug]/page.tsx`:
+  - 모눈 그리드(`.bg-cadastre-grid`), 2px 검은 테두리, 좌측 굵은 세로 바(`border-l-4`), 다크 대형 블록(최하단 CTA 1곳만 유지) 제거; 카드 `1px solid #E2E8F0` + `14px` + 미세 그림자 통일.
+  - 화면 렌더링 텍스트에서 `RED`, `ORANGE`, `YELLOW`, `PASS`, `R01~R17`, `14대`, `NEXT STEP`, `—`, `판독하기`, `~경우 다수`, 이모지 0건 제거 → `[6px 원형 점] 위험 / 주의 / 1단계 미검출` 100% 한국어 표기.
+  - `/zones` 실제 DB 카운트 기반 3열 KPI + 가로스크롤 Pill 필터, `/compare` 한국어 상태 요약바·우위 후보 하이라이트·슬림 화이트 하단 바, `/inspect/new` 라이트 3단 스텝퍼 적용.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 47/47 PASS / Next.js 36/36 프로덕션 빌드 통과**
+  - 전 경로 실측 검증: `/`, `/zones`, `/compare`, `/inspect/new`, `/sample-report` (`0.015s`), 실제 DB `/report/[id]`(잠금·해제 2건 모두 HTTP 500 → 200 복구), 잘못된 ID(`/report/invalid-id-9999` → 명시적 복구 UI 표시)
+  - A4 인쇄 PDF 실측: **정확히 2페이지** (1페이지 종합 진단서 + 2페이지 매도인 확인서 서명란) 시각 검수 완료
+  - 1280px 랜딩 세로 높이 실측: **5,300px 이하** 달성 / 390px 모바일 `/sample-report` 및 1200×630 OG PNG 한글 렌더링 시각 검수 완료
+- **남은 항목 (운영자 직접 확인 사항)**:
+  - 유료 결제 정식 개시 시 Vercel 환경변수(`NEXT_PUBLIC_BIZ_*`, `NEXT_PUBLIC_SUPPORT_EMAIL`, 전용 도메인 `NEXT_PUBLIC_SITE_URL`) 입력 및 래피드 입금 계좌 등록
+
+#### 3) 결정 사유 (Why)
+- **전용 A4 인쇄 DOM (`hidden print:block`) 분리**: 화면의 인터랙티브 탭·필터 상태에 관계없이 사용자가 어느 탭을 보고 있다가 PDF 저장을 눌러도 17대 전수 점검표와 방어 특약·서명란이 항상 깔끔하게 2장 고정 서식으로 출력되도록 설계했다.
+- **21번 명세서 추천 필 대체**: 21번 명세서 §4.2의 `가장 많이 선택` 예시는 기존 허위 과장 금지 QA 가드레일에 저촉되므로 `추천 · 2채 이상 비교`로 대체하여 법적·신뢰 기준을 모두 충족했다.
+- **UI 표시 문자열 자동 정화 (`sanitizeDisplayText`)**: 기존 Supabase DB에 과거 버전(`R01`, `RED`, `—` 등) 텍스트가 저장된 리포트를 열더라도 `adaptUnlockedReportToPrecisionData`가 출력 직전에 자연스러운 한국어로 정화하도록 방어했다.
+
+#### 4) 주의사항 (Gotchas)
+- **Next.js Server Component에서 `'use client'` 모듈의 일반 유틸 함수를 절대 import·호출하지 말 것** (런타임 HTTP 500 유발). 공용 헬퍼는 반드시 `'use client'` 지시어가 없는 `src/lib/**` 모듈에 배치해야 한다.
+- `src/app/report/[id]/page.tsx`는 서버 사이드 페이월 강제(`buildReportResponseDTO`)를 유지하므로 잠금 상태(`!dto.isUnlocked`)에서 상세 `ruleResults`나 `defenseKit`을 절대 클라이언트로 내려주지 말 것.
+
+---
+
 ### [2026-12-21 | REMOTE] 20번 8차 최신 실제 사례 교체 · 통합 3열 비교 표 리디자인 · 네이티브 한국어 교정 (P0-1~P0-3 완료)
 
 #### 1) 변경사항

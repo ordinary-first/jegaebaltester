@@ -3,9 +3,9 @@
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --color-canvas: #FFFFFF;
-  --color-surface: #F6F7F9;
+  --color-surface: #F8FAFC;
   --color-obsidian: #0B1120;
-  --color-hairline: #E5E7EB;
+  --color-hairline: #E2E8F0;
   --color-action-primary: #0F172A;
   --color-status-red: #DC2626;
   --color-status-orange: #D97706;
@@ -14,11 +14,11 @@
 :root {
   color-scheme: light;
   --bg-canvas: #FFFFFF;
-  --bg-surface: #F6F7F9;
+  --bg-surface: #F8FAFC;
   --bg-obsidian: #0B1120;
-  --border-hairline: #E5E7EB;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
+  --border-hairline: #E2E8F0;
+  --text-primary: #111827;
+  --text-secondary: #334155;
   --text-muted: #64748B;
   --action-primary: #0F172A;
   --status-red: #DC2626;
@@ -28,7 +28,7 @@
 html,
 body {
   background-color: #FFFFFF;
-  color: #0F172A;
+  color: #111827;
   font-family: var(--font-sans);
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -44,15 +44,6 @@ h2 {
 .font-mono-num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
-}
-
-/* 순백 캔버스 위 미세 24px 지적도/계측기 모눈 그리드 (불투명도 ~2.8%) */
-.bg-cadastre-grid {
-  background-color: #FFFFFF;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 
 @keyframes shakeX {
@@ -80,16 +71,30 @@ h2 {
   animation: shakeX 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
 @media print {
   header,
   footer,
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background-color: #FFFFFF !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .print-break-inside-avoid {
     break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
   }
 }

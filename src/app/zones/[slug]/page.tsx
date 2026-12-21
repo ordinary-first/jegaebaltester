@@ -201,14 +201,18 @@ export default async function ZoneDetailPage({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                     risk.severity === 'RED'
-                      ? 'border-red-200 bg-red-50 text-red-700'
-                      : 'border-orange-200 bg-orange-50 text-orange-800'
+                      ? 'border-red-200 bg-[#FEF2F2] text-[#DC2626]'
+                      : 'border-amber-200 bg-[#FFFBEB] text-[#B45309]'
                   }`}
                 >
-                  <AlertTriangle className="h-3 w-3" />
-                  {risk.ruleCode} · {risk.severity === 'RED' ? '치명적 위험 주의' : '현장·서류 검증 필수'}
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      risk.severity === 'RED' ? 'bg-[#DC2626]' : 'bg-[#D97706]'
+                    }`}
+                  />
+                  {risk.severity === 'RED' ? '위험 · 치명적 주의' : '주의 · 현장 서류 확인'}
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">{risk.lawRef}</span>
               </div>

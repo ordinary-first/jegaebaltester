@@ -158,7 +158,7 @@ function InspectNewContent() {
 
     if (!maskedPdf && !useSampleDemo) {
       setErrorMsg(
-        '등기부등본 PDF를 업로드하거나 하단의 [등기부 없이 30초 샘플 리포트 먼저 보기]를 선택해 주세요.'
+        '등기부등본 PDF를 업로드해 주세요. 등기부가 없다면 [등기부 없이 30초 샘플 리포트 먼저 보기]에서 100% 공개 완성본을 바로 확인하실 수 있습니다.'
       );
       return;
     }
@@ -227,12 +227,12 @@ function InspectNewContent() {
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:py-8 space-y-5">
       {/* Section 3.3 선택 플랜 향기 유지 배지 바 */}
       {selectedPlanInfo && (
-        <div className="rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#0F172A] bg-[#F6F7F9] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#0F172A]">
-          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0F172A]">
-            <Tag className="h-3.5 w-3.5" />
+        <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#111827]">
+          <span className="inline-flex items-center gap-1.5 font-bold text-[#111827]">
+            <Tag className="h-3.5 w-3.5 text-[#475569]" />
             선택 플랜: {selectedPlanInfo.badge}
           </span>
-          <span className="text-[11px] font-semibold text-[#475569]">
+          <span className="text-[11px] font-medium text-[#64748B]">
             위험 등급 요약 확인 후 결제 여부를 결정하실 수 있습니다
           </span>
         </div>

@@ -31,18 +31,31 @@ interface CompareCandidate {
   reportId: string | null;
 }
 
-const GRADE_BADGE: Record<OverallGrade, string> = {
-  RED: 'bg-red-50 text-[#DC2626] border border-red-200',
-  ORANGE: 'bg-amber-50 text-[#D97706] border border-amber-200',
-  YELLOW: 'bg-amber-50 text-[#D97706] border border-amber-200',
-  PROPERTY_CLEAR: 'bg-slate-100 text-[#0F172A] border border-slate-300',
-};
-
-const GRADE_LABEL: Record<OverallGrade, string> = {
-  RED: 'RED · 현금청산 고위험',
-  ORANGE: 'ORANGE · 구청 확인 필수',
-  YELLOW: 'YELLOW · 대출·하자 주의',
-  PROPERTY_CLEAR: '1단계 미검출 · 집주인 확인 필수',
+const GRADE_STYLE: Record<OverallGrade, { pill: string; dot: string; label: string; short: string }> = {
+  RED: {
+    pill: 'bg-[#FEF2F2] text-[#DC2626]',
+    dot: 'bg-[#DC2626]',
+    label: '위험 · 현금청산 고위험',
+    short: '위험',
+  },
+  ORANGE: {
+    pill: 'bg-[#FFFBEB] text-[#B45309]',
+    dot: 'bg-[#D97706]',
+    label: '주의 · 구청 확인 필수',
+    short: '주의',
+  },
+  YELLOW: {
+    pill: 'bg-[#FFFBEB] text-[#B45309]',
+    dot: 'bg-[#D97706]',
+    label: '주의 · 대출·하자 확인',
+    short: '주의',
+  },
+  PROPERTY_CLEAR: {
+    pill: 'bg-[#F1F5F9] text-[#334155]',
+    dot: 'bg-[#64748B]',
+    label: '1단계 미검출',
+    short: '1단계 미검출',
+  },
 };
 
 const DEMO_CANDIDATES: CompareCandidate[] = [
@@ -130,9 +143,9 @@ function dtoToCandidate(dto: ReportResponseDTO): CompareCandidate {
       flaggedRules.length > 0
         ? flaggedRules
             .slice(0, 2)
-            .map((r) => `${r.ruleId} (${r.lawRef})`)
+            .map((r) => r.lawRef)
             .join(' · ')
-        : '공부상 17대 결격 조문 미검출 (2단계 집주인 확인 필수)';
+        : '공부상 17대 결격 조문 미검출';
     const clauseCount = dto.defenseKit?.contractClauses.length ?? 0;
 
     return {
@@ -155,7 +168,7 @@ function dtoToCandidate(dto: ReportResponseDTO): CompareCandidate {
       hasViolationFlag: dto.meta.hasViolationFlag,
       flaggedRuleSummary: ruleSummary,
       contribution84Text: formatManWon(estimateContribution84Man(dto)),
-      defenseSummary: `맞춤 특약 ${clauseCount}종 · 카톡 3톤 · 구청 대본 포함`,
+      defenseSummary: `맞춤 특약 ${clauseCount}종 · 카톡 3톤`,
       reportId: dto.reportId,
     };
   }
@@ -197,10 +210,6 @@ function deduplicateReports(list: ReportResponseDTO[]): ReportResponseDTO[] {
   return deduped;
 }
 
-/**
- * 실제 유저 리포트가 3건 미만일 때, 동일 동과 겹치지 않는 비식별 비교 샘플로 3열을 채워
- * 데스크톱 우측 공백 없이 3열 풀-그리드 비교 효용을 즉시 체감하게 한다.
- */
 function buildInitialThreeColumns(realCandidates: CompareCandidate[]): {
   all: CompareCandidate[];
   initialSelected: string[];
@@ -310,37 +319,47 @@ export default function ComparePage() {
 
   const comparedCount = compared.length;
 
+  // 위험 건수가 가장 적은 우위 후보 식별 (동점 시 clear 높은 후보)
+  const safestId =
+    compared.length > 0
+      ? [...compared].sort((a, b) => {
+          const scoreA = a.counts.red * 10 + a.counts.orange * 2 + a.counts.yellow;
+          const scoreB = b.counts.red * 10 + b.counts.orange * 2 + b.counts.yellow;
+          return scoreA - scoreB || b.counts.clear - a.counts.clear;
+        })[0]?.id ?? null
+      : null;
+
   return (
     <div className="bg-white min-h-screen">
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-7 pb-36 space-y-4">
-        <section className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E5E7EB] pb-4">
+        <section className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E2E8F0] pb-4">
           <div className="space-y-1">
             <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.02em] text-[#64748B]">
               <Columns3 className="h-3.5 w-3.5 text-[#0F172A]" />
               후보 비교표 · 17대 법령 기준
             </p>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F172A]">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111827]">
               임장 후보 최대 3건 나란히 리스크·분담금 비교
             </h1>
           </div>
           <Link
             href="/inspect/new?plan=pack3"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             새 매물 정밀 검사하기
           </Link>
         </section>
 
-        {/* 비교표 샘플 안내 라인 (파스텔 제거 · 모노크롬 보더) */}
+        {/* 비교표 샘플 안내 (좌측 4px 바 제거 · 경량 라운드 박스) */}
         {hasDemoSupplement && (
-          <div className="rounded-lg border border-[#E5E7EB] border-l-4 border-l-[#0F172A] bg-[#F6F7F9] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155]">
+          <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155]">
             <p>
-              <strong className="text-[#0F172A]">3열 비교표 미리보기:</strong> 아직 검사한 후보가 3건 미만이어서 서로 다른 비식별 샘플을 함께 배치했습니다. 내 후보를 추가하면 실제 데이터로 즉시 대체됩니다.
+              <strong className="text-[#111827]">3열 비교표 미리보기:</strong> 검사한 후보가 3건 미만이어서 비식별 샘플을 함께 배치했습니다. 내 후보를 추가하면 즉시 대체됩니다.
             </p>
             <Link
               href="/inspect/new?plan=pack3"
-              className="font-bold text-[#0F172A] underline underline-offset-4 hover:text-slate-600 shrink-0"
+              className="font-bold text-[#111827] underline underline-offset-4 hover:text-slate-600 shrink-0"
             >
               내 매물 검사 추가 →
             </Link>
@@ -348,20 +367,17 @@ export default function ComparePage() {
         )}
 
         {/* 리포트 ID 직접 추가 */}
-        <form
-          onSubmit={handleAddReportById}
-          className="flex flex-col sm:flex-row gap-2"
-        >
+        <form onSubmit={handleAddReportById} className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={manualIdInput}
             onChange={(e) => setManualIdInput(e.target.value)}
             placeholder="다른 기기에서 검사한 리포트 ID를 입력해 비교표에 추가하세요"
-            className="flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs sm:text-sm text-[#0F172A] focus:border-[#0F172A] focus:outline-none"
+            className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs sm:text-sm text-[#111827] focus:border-[#0F172A] focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-lg border border-[#0F172A] bg-white px-4 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#F6F7F9] cursor-pointer"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#111827] hover:border-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer"
           >
             비교표에 추가
           </button>
@@ -372,156 +388,200 @@ export default function ComparePage() {
         )}
 
         {loading ? (
-          <div className="border-y border-[#E5E7EB] py-16 text-center text-sm text-[#64748B] flex items-center justify-center gap-2">
+          <div className="rounded-[14px] border border-[#E2E8F0] py-16 text-center text-sm text-[#64748B] flex items-center justify-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
             비교 데이터를 불러오는 중...
           </div>
         ) : (
           <>
-            {/* 비교 후보 선택 칩 */}
+            {/* 비교 후보 알약형(Pill) 선택 칩 */}
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#64748B] tabular-nums">
+              <p className="text-xs font-semibold text-[#64748B] font-mono-num">
                 비교 대상 선택 (최대 3건 · 현재 {comparedCount}채 비교 중)
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {candidates.map((c) => {
                   const selected = selectedIds.includes(c.id);
+                  const gradeInfo = GRADE_STYLE[c.overallGrade];
                   return (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => toggleSelect(c.id)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                         selected
                           ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                          : 'border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0F172A]'
+                          : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]'
                       }`}
                     >
-                      [{c.overallGrade === 'PROPERTY_CLEAR' ? '1단계 미검출' : c.overallGrade}]{' '}
-                      {c.address} {c.unitName ?? ''}
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          selected ? 'bg-white' : gradeInfo.dot
+                        }`}
+                      />
+                      <span>
+                        [{gradeInfo.short}] {c.address} {c.unitName ?? ''}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* 금융 상품 비교표 스타일 1px 헤어라인 3열 매트릭스 */}
-            <div className="overflow-x-auto border-y border-[#E5E7EB]">
+            {/* 2초 스캔 비교 매트릭스 (영문 RED/ORANGE/R01~R17 0건 · 우위 후보 연한 하이라이트) */}
+            <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
               <table className="w-full min-w-[720px] table-fixed border-collapse text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F6F7F9]">
-                    <th className="w-44 px-4 py-3 font-bold text-[#475569]">비교 항목</th>
-                    {compared.map((c) => (
-                      <th key={c.id} className="px-4 py-3 align-top">
-                        <p className="font-extrabold text-[#0F172A] leading-snug">
-                          {c.unitName ? `${c.unitName} · ` : ''}
-                          {c.address}
-                        </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
-                          {c.zoneName}
-                        </p>
-                      </th>
-                    ))}
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                    <th className="w-40 px-4 py-3 font-bold text-[#64748B]">비교 항목</th>
+                    {compared.map((c) => {
+                      const isSafest = c.id === safestId;
+                      return (
+                        <th
+                          key={c.id}
+                          className={`px-4 py-3 align-top border-l border-[#F1F5F9] ${
+                            isSafest ? 'bg-[#F8FAFC]' : 'bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="font-bold text-[#111827] leading-snug truncate">
+                              {c.unitName ? `${c.unitName} · ` : ''}
+                              {c.address}
+                            </p>
+                            {isSafest && (
+                              <span className="shrink-0 rounded-full bg-[#0F172A] px-2 py-0.5 text-[10px] font-bold text-white">
+                                비교 우위
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-[11px] font-medium text-[#64748B] truncate">
+                            {c.zoneName}
+                          </p>
+                          {/* 열 헤더 1줄 위험·주의 요약 바 (영문 제거 · 6px 상태 점) */}
+                          <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-mono-num font-bold">
+                            <span className="inline-flex items-center gap-1 text-[#DC2626]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
+                              위험 {c.counts.red}
+                            </span>
+                            <span className="text-[#CBD5E1]">·</span>
+                            <span className="inline-flex items-center gap-1 text-[#B45309]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
+                              주의 {c.counts.orange}
+                            </span>
+                          </div>
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-[#F1F5F9]">
                   {/* 공개 행 1 */}
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-[#475569]">
-                      1단계 집 검사 등급
-                    </td>
-                    {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${GRADE_BADGE[c.overallGrade]}`}
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">1단계 집 검사</td>
+                    {compared.map((c) => {
+                      const isSafest = c.id === safestId;
+                      const g = GRADE_STYLE[c.overallGrade];
+                      return (
+                        <td
+                          key={c.id}
+                          className={`px-4 py-3 border-l border-[#F1F5F9] ${
+                            isSafest ? 'bg-[#F8FAFC]/70' : ''
+                          }`}
                         >
-                          {GRADE_LABEL[c.overallGrade]}
-                        </span>
-                      </td>
-                    ))}
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${g.pill}`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${g.dot}`} />
+                            {g.label}
+                          </span>
+                        </td>
+                      );
+                    })}
                   </tr>
 
                   {/* 공개 행 2 */}
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-[#475569]">
-                      신호등 건수 (17대 기준)
-                    </td>
-                    {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3 font-mono-num text-xs">
-                        <span className="font-bold text-[#DC2626]">RED {c.counts.red}</span>
-                        <span className="mx-1.5 text-slate-300">·</span>
-                        <span className="font-bold text-[#D97706]">ORANGE {c.counts.orange}</span>
-                        <span className="mx-1.5 text-slate-300">·</span>
-                        <span className="font-semibold text-[#0F172A]">
-                          1단계 미검출 {c.counts.clear}
-                        </span>
-                      </td>
-                    ))}
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">권리산정기준일</td>
+                    {compared.map((c) => {
+                      const isSafest = c.id === safestId;
+                      return (
+                        <td
+                          key={c.id}
+                          className={`px-4 py-3 font-bold font-mono-num border-l border-[#F1F5F9] ${
+                            isSafest ? 'bg-[#F8FAFC]/70' : ''
+                          } ${c.rightsCutoffDate ? 'text-[#111827]' : 'text-[#DC2626]'}`}
+                        >
+                          {c.rightsCutoffDate ?? '미지정 (소급 주의)'}
+                        </td>
+                      );
+                    })}
                   </tr>
 
                   {/* 공개 행 3 */}
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-[#475569]">
-                      권리산정기준일
-                    </td>
-                    {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3 font-bold text-[#0F172A] font-mono-num">
-                        {c.rightsCutoffDate ?? '미지정(소급 주의)'}
-                      </td>
-                    ))}
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">토허제 여부</td>
+                    {compared.map((c) => {
+                      const isSafest = c.id === safestId;
+                      return (
+                        <td
+                          key={c.id}
+                          className={`px-4 py-3 text-xs font-semibold border-l border-[#F1F5F9] ${
+                            isSafest ? 'bg-[#F8FAFC]/70' : ''
+                          }`}
+                        >
+                          {c.isToheoje ? (
+                            <span className="text-[#DC2626]">
+                              {c.toheojeScope === 'ROAD_ONLY'
+                                ? '사도 한정 토허제'
+                                : '실거주 2년 필수'}
+                            </span>
+                          ) : (
+                            <span className="text-[#475569]">미지정</span>
+                          )}
+                        </td>
+                      );
+                    })}
                   </tr>
 
                   {/* 공개 행 4 */}
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-[#475569]">토허제 여부</td>
-                    {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3 text-xs font-semibold">
-                        {c.isToheoje ? (
-                          <span className="text-[#DC2626]">
-                            {c.toheojeScope === 'ROAD_ONLY'
-                              ? '사도(도로) 한정 토허제'
-                              : '실거주 2년 필수 (전면)'}
-                          </span>
-                        ) : (
-                          <span className="text-[#475569]">전면 토허제 미지정</span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-
-                  {/* 공개 행 5 */}
-                  <tr>
-                    <td className="px-4 py-3 font-semibold text-[#475569]">
-                      건축HUB 위반 표기
-                    </td>
-                    {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3 text-xs font-semibold">
-                        {c.hasViolationFlag ? (
-                          <span className="text-[#DC2626]">위반건축물 등재</span>
-                        ) : (
-                          <span className="text-[#475569]">위반표기 없음</span>
-                        )}
-                      </td>
-                    ))}
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">위반건축물 표기</td>
+                    {compared.map((c) => {
+                      const isSafest = c.id === safestId;
+                      return (
+                        <td
+                          key={c.id}
+                          className={`px-4 py-3 text-xs font-semibold border-l border-[#F1F5F9] ${
+                            isSafest ? 'bg-[#F8FAFC]/70' : ''
+                          }`}
+                        >
+                          {c.hasViolationFlag ? (
+                            <span className="text-[#DC2626]">위반건축물 등재</span>
+                          ) : (
+                            <span className="text-[#475569]">위반 표기 없음</span>
+                          )}
+                        </td>
+                      );
+                    })}
                   </tr>
 
                   {/* 잠금 행 1 */}
-                  <tr className="bg-[#F6F7F9]/60">
-                    <td className="px-4 py-3 font-semibold text-[#475569]">
-                      적발된 구체적 법령 조문
-                      <span className="block text-[11px] font-normal text-[#64748B]">
-                        R01~R17 상세 근거
+                  <tr className="bg-[#F8FAFC]/40">
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">
+                      적발 법령 근거
+                      <span className="block text-[11px] font-normal text-[#94A3B8]">
+                        17대 항목 상세
                       </span>
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3 text-xs">
+                      <td key={c.id} className="px-4 py-3 text-xs border-l border-[#F1F5F9]">
                         {c.isUnlocked && c.flaggedRuleSummary ? (
-                          <span className="font-semibold text-[#0F172A]">
+                          <span className="font-semibold text-[#111827]">
                             {c.flaggedRuleSummary}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-                            <Lock className="h-3.5 w-3.5 text-[#0F172A]" />
+                            <Lock className="h-3.5 w-3.5 text-[#475569]" />
                             잠금 해제 후 확인
                           </span>
                         )}
@@ -530,20 +590,23 @@ export default function ComparePage() {
                   </tr>
 
                   {/* 잠금 행 2 */}
-                  <tr className="bg-[#F6F7F9]/60">
-                    <td className="px-4 py-3 font-semibold text-[#475569]">
-                      84㎡ 추정 추가분담금
-                      <span className="block text-[11px] font-normal text-[#64748B]">
-                        공사비 850만·비례율 100%
+                  <tr className="bg-[#F8FAFC]/40">
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">
+                      84㎡ 추정 분담금
+                      <span className="block text-[11px] font-normal text-[#94A3B8]">
+                        공사비 850만 기준
                       </span>
                     </td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3 font-bold text-[#0F172A] font-mono-num">
+                      <td
+                        key={c.id}
+                        className="px-4 py-3 font-bold text-[#111827] font-mono-num border-l border-[#F1F5F9]"
+                      >
                         {c.isUnlocked && c.contribution84Text ? (
                           c.contribution84Text
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] font-sans">
-                            <Lock className="h-3.5 w-3.5 text-[#0F172A]" />
+                            <Lock className="h-3.5 w-3.5 text-[#475569]" />
                             잠금 해제 후 확인
                           </span>
                         )}
@@ -552,17 +615,15 @@ export default function ComparePage() {
                   </tr>
 
                   {/* 잠금 행 3 */}
-                  <tr className="bg-[#F6F7F9]/60">
-                    <td className="px-4 py-3 font-semibold text-[#475569]">
-                      물건별 맞춤 방어 특약 · 카톡
-                    </td>
+                  <tr className="bg-[#F8FAFC]/40">
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">맞춤 방어 특약</td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3 text-xs">
+                      <td key={c.id} className="px-4 py-3 text-xs border-l border-[#F1F5F9]">
                         {c.isUnlocked && c.defenseSummary ? (
-                          <span className="font-semibold text-[#0F172A]">{c.defenseSummary}</span>
+                          <span className="font-semibold text-[#111827]">{c.defenseSummary}</span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-                            <Lock className="h-3.5 w-3.5 text-[#0F172A]" />
+                            <Lock className="h-3.5 w-3.5 text-[#475569]" />
                             잠금 해제 후 확인
                           </span>
                         )}
@@ -572,12 +633,12 @@ export default function ComparePage() {
 
                   {/* 상세 리포트 이동 */}
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-[#475569]">상세 리포트</td>
+                    <td className="px-4 py-3 font-semibold text-[#64748B]">상세 리포트</td>
                     {compared.map((c) => (
-                      <td key={c.id} className="px-4 py-3">
+                      <td key={c.id} className="px-4 py-3 border-l border-[#F1F5F9]">
                         <Link
                           href={c.reportId ? `/report/${c.reportId}` : '/inspect/new?plan=pack3'}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#0F172A] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#111827] hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors"
                         >
                           {c.isUnlocked
                             ? '리포트 열기'
@@ -596,27 +657,27 @@ export default function ComparePage() {
         )}
       </div>
 
-      {/* 하단 고정 3건 패스 전환 바 — 초기 0채 플래시 방지 + 로드 후 선택 건수({comparedCount}채) 동적 바인딩 */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-[#0B1120] px-4 py-3.5 text-white">
-        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3">
+      {/* 경량 화이트 플로팅 하단 바 (초기 0채 플래시 방지 · 엠대시 제거) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#CBD5E1] bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-2.5">
           {loading ? (
-            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-300">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" />
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#64748B]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#64748B]" />
               비교 후보 불러오는 중...
             </p>
           ) : (
-            <p className="text-xs sm:text-sm font-bold text-slate-100 text-center sm:text-left font-mono-num">
+            <p className="text-xs sm:text-sm font-bold text-[#111827] text-center sm:text-left font-mono-num">
               지금 비교 중인{' '}
-              <span className="text-white underline underline-offset-4">{comparedCount}채</span>{' '}
-              전체 잠금 해제 — <span>3건 60일 패스 59,000원</span>{' '}
-              <span className="text-slate-400 font-normal font-sans">
+              <span className="underline underline-offset-4">{comparedCount}채</span> 전체 잠금 해제 ·{' '}
+              <span>3건 60일 패스 59,000원</span>{' '}
+              <span className="text-[#64748B] font-normal font-sans">
                 (단건 3회 대비 28,000원 절약)
               </span>
             </p>
           )}
           <Link
             href="/inspect/new?plan=pack3"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors shrink-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-slate-800 transition-colors shrink-0"
           >
             <span>3건 패스로 전체 리포트 열기</span>
             <ArrowRight className="h-4 w-4" />

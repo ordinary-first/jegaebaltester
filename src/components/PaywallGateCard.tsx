@@ -172,14 +172,14 @@ export default function PaywallGateCard({
 
   return (
     <>
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 shadow-xs space-y-4">
-        {/* Section 4.4 RED 적발 시 동적 3건 패스 업셀 배너 */}
+      <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
+        {/* Section 4.4 위험 적발 시 동적 3건 패스 업셀 배너 */}
         {redCount >= 1 && (
-          <div className="rounded-lg border border-red-200 border-l-4 border-l-[#DC2626] bg-red-50/60 px-3.5 py-3 flex items-start gap-2.5 text-xs text-red-950">
+          <div className="rounded-[12px] border border-red-200 bg-[#FEF2F2] px-3.5 py-3 flex items-start gap-2.5 text-xs text-red-950">
             <AlertCircle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              이 매물에서 <strong className="text-[#DC2626]">현금청산 고위험(RED)</strong> 신호가 포착되었습니다. 계약 포기 후 다른 후보를 보실 가능성이 높다면{' '}
-              <strong className="text-[#0F172A] underline underline-offset-2">3건 패스(59,000원)</strong>가 훨씬 유리합니다.
+              이 매물에서 <strong className="text-[#DC2626]">현금청산 고위험</strong> 신호가 포착되었습니다. 계약 포기 후 다른 후보를 보실 가능성이 높다면{' '}
+              <strong className="text-[#111827] underline underline-offset-2">3건 패스(59,000원)</strong>가 훨씬 유리합니다.
             </p>
           </div>
         )}
@@ -187,34 +187,34 @@ export default function PaywallGateCard({
         {/* 상단 헤더 + v2.1 2단계 가치 스태킹 */}
         <div className="space-y-2.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#475569]">
-            <Lock className="h-3.5 w-3.5 text-[#0F172A]" />
+            <Lock className="h-3.5 w-3.5 text-[#111827]" />
             2단계 듀얼 실드 리포트 전체 잠금 해제
           </div>
-          <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] leading-snug">
+          <h2 className="text-base sm:text-lg font-extrabold text-[#111827] leading-snug">
             집의 17대 함정부터, 등기부에 안 나오는 집주인의 숨은 집까지 한 번에 막으세요
           </h2>
           {flaggedCount > 0 && (
-            <p className="text-xs font-semibold text-[#D97706]">
+            <p className="text-xs font-semibold text-[#B45309]">
               이미 감지된 주의 신호 {flaggedCount}건의 상세 근거와 계약 현장 방어 무기가 준비되었습니다.
             </p>
           )}
 
           {/* 2단 가치 스태킹 요약 박스 */}
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] p-3 space-y-2 text-[11px] leading-snug">
+          <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2 text-[11px] leading-snug">
             <div className="flex items-start gap-2">
-              <span className="inline-flex rounded bg-[#0F172A] px-1.5 py-0.5 text-[10px] font-extrabold text-white shrink-0">
+              <span className="inline-flex rounded-full bg-[#0F172A] px-2 py-0.5 text-[10px] font-bold text-white shrink-0">
                 1단계
               </span>
               <p className="text-[#334155]">
-                <strong className="text-[#0F172A]">집(물건) 자동 X-ray 완료분 즉시 열람</strong> — 17대 상세 판정 + 법령 원문 링크 + 타임라인 X-ray + 분담금 시뮬레이터
+                <strong className="text-[#111827]">집(물건) 자동 X-ray 완료분 즉시 열람:</strong> 17대 상세 점검표 · 공부 근거 대조 · 타임라인 분석
               </p>
             </div>
             <div className="flex items-start gap-2">
-              <span className="inline-flex rounded border border-[#CBD5E1] bg-white px-1.5 py-0.5 text-[10px] font-extrabold text-[#0F172A] shrink-0">
+              <span className="inline-flex rounded-full border border-[#CBD5E1] bg-white px-2 py-0.5 text-[10px] font-bold text-[#111827] shrink-0">
                 2단계
               </span>
               <p className="text-[#334155]">
-                <strong className="text-[#0F172A]">집주인 숨은 집 차단 현장 무기 4종 포함</strong> — 중개사 카톡 3종 + 거부 반응 거짓말 탐지기 + 안전 특약·확인서 PDF + 구청·조합 30초 전화 대본
+                <strong className="text-[#111827]">집주인 숨은 집 차단 현장 무기 4종 포함:</strong> 중개사 카톡 3톤 · 거짓말 탐지기 · 안전 특약·A4 확인서 · 구청 30초 대본
               </p>
             </div>
           </div>
@@ -231,16 +231,16 @@ export default function PaywallGateCard({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => setSelectedPlan(plan.planType)}
-                className={`w-full text-left rounded-lg border-2 p-3.5 transition-all cursor-pointer ${
+                className={`w-full text-left rounded-[12px] p-3.5 transition-all cursor-pointer ${
                   isSelected
-                    ? 'border-[#0F172A] bg-[#F6F7F9]'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#94A3B8]'
+                    ? 'border-[1.5px] border-[#0F172A] bg-[#F8FAFC]'
+                    : 'border border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <span
-                      className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
+                      className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                         isSelected ? 'border-[#0F172A] bg-[#0F172A]' : 'border-[#CBD5E1] bg-white'
                       }`}
                     >
@@ -248,7 +248,7 @@ export default function PaywallGateCard({
                     </span>
                     <div className="space-y-1">
                       <span
-                        className={`inline-flex rounded px-2 py-0.5 text-[10px] font-extrabold ${
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           plan.badgePrimary
                             ? 'bg-[#0F172A] text-white'
                             : 'bg-[#F1F5F9] text-[#475569]'
@@ -256,12 +256,12 @@ export default function PaywallGateCard({
                       >
                         {plan.badge}
                       </span>
-                      <p className="text-sm font-extrabold text-[#0F172A]">{plan.title}</p>
+                      <p className="text-sm font-extrabold text-[#111827]">{plan.title}</p>
                     </div>
                   </div>
                   <div className="text-right shrink-0 font-mono-num">
                     <p className="text-[11px] text-[#94A3B8] line-through">{plan.anchorPrice}</p>
-                    <p className="text-base font-extrabold text-[#0F172A]">
+                    <p className="text-base font-extrabold text-[#111827]">
                       {plan.priceText}
                     </p>
                   </div>
@@ -278,10 +278,10 @@ export default function PaywallGateCard({
         <div
           key={shakeTick}
           ref={agreementBoxRef}
-          className={`rounded-lg border p-3 transition-colors ${
+          className={`rounded-[12px] border p-3 transition-colors ${
             agreementWarning
-              ? 'animate-shake border-[#DC2626] bg-red-50/70'
-              : 'border-[#E5E7EB] bg-[#F6F7F9] hover:border-[#CBD5E1]'
+              ? 'animate-shake border-[#DC2626] bg-[#FEF2F2]'
+              : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
           }`}
         >
           <label className="flex items-start gap-2.5 text-[11px] text-[#334155] leading-relaxed cursor-pointer">
@@ -311,7 +311,7 @@ export default function PaywallGateCard({
         </div>
 
         {notice && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+          <div className="rounded-[12px] border border-amber-300 bg-[#FFFBEB] p-3 text-xs text-amber-900">
             {notice}
           </div>
         )}
@@ -322,11 +322,11 @@ export default function PaywallGateCard({
           </p>
         )}
 
-        {/* 단일 초대형 고대비 CTA 버튼 — 절대 회색 disabled 처리하지 않음 */}
+        {/* 단일 고대비 CTA 버튼 (절대 회색 disabled 처리하지 않음) */}
         <button
           type="button"
           onClick={() => void handleCheckoutClick()}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-5 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 active:scale-[0.99] transition-all cursor-pointer font-mono-num"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-5 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 active:scale-[0.99] transition-all cursor-pointer font-mono-num"
         >
           {loading ? (
             <>
@@ -341,24 +341,24 @@ export default function PaywallGateCard({
           )}
         </button>
 
-        {/* 리스크 리버설 3종 — 차분한 중립 톤 3행 컴팩트 리스트 (CTA보다 시선 빼앗지 않음) */}
-        <ul className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-3.5 py-3 space-y-2 text-[11px] text-[#334155]">
+        {/* 리스크 리버설 3종 */}
+        <ul className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3 space-y-2 text-[11px] text-[#334155]">
           <li className="flex items-center gap-2">
-            <ShieldCheck className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
             <span>
-              <strong className="text-slate-900">오파싱 24시간 내 100% 환불</strong> — 날짜·취소선·면적 오인식 시 전액 환불
+              <strong className="text-[#111827]">오파싱 24시간 내 100% 환불:</strong> 날짜·취소선·면적 오인식 시 전액 환불
             </span>
           </li>
           <li className="flex items-center gap-2">
-            <Gift className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+            <Gift className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
             <span>
-              <strong className="text-slate-900">RED 적발 시 다음 매물 50% 할인</strong> — 위험 적발 시 보상 쿠폰 자동 발급
+              <strong className="text-[#111827]">위험 적발 시 다음 매물 50% 할인:</strong> 계약 포기 시 재검사 쿠폰 지원
             </span>
           </li>
           <li className="flex items-center gap-2">
-            <RefreshCw className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+            <RefreshCw className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
             <span>
-              <strong className="text-slate-900">7일 내 3만 원 차액 업그레이드</strong> — 단건 이용 후 2건 추가 전환 가능
+              <strong className="text-[#111827]">7일 내 3만 원 차액 업그레이드:</strong> 단건 이용 후 2건 추가 전환 가능
             </span>
           </li>
         </ul>

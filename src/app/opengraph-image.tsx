@@ -245,24 +245,61 @@ export default async function OpenGraphImage() {
               </div>
             </div>
 
-            {/* 텍스트 요약 스트립 */}
+            {/* 3칸 미니 상태 필 (영문 RED/ORANGE 제거) */}
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: '10px',
-                fontSize: '12px',
+                gap: '8px',
+                fontSize: '11px',
                 fontWeight: 700,
                 paddingBottom: '12px',
-                borderBottom: '1px solid #E5E7EB',
+                borderBottom: '1px solid #F1F5F9',
               }}
             >
-              <span style={{ color: '#DC2626' }}>위험(RED) 1</span>
-              <span style={{ color: '#CBD5E1' }}>·</span>
-              <span style={{ color: '#D97706' }}>주의(ORANGE) 1</span>
-              <span style={{ color: '#CBD5E1' }}>·</span>
-              <span style={{ color: '#334155' }}>1단계 미검출 15</span>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#FEF2F2',
+                  color: '#DC2626',
+                  borderRadius: '9999px',
+                  padding: '3px 9px',
+                }}
+              >
+                <div style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#DC2626' }} />
+                <span>위험 1</span>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#FFFBEB',
+                  color: '#B45309',
+                  borderRadius: '9999px',
+                  padding: '3px 9px',
+                }}
+              >
+                <div style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#D97706' }} />
+                <span>주의 1</span>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#F1F5F9',
+                  color: '#334155',
+                  borderRadius: '9999px',
+                  padding: '3px 9px',
+                }}
+              >
+                <div style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#64748B' }} />
+                <span>1단계 미검출 15</span>
+              </div>
             </div>
 
             {/* 입주권 마지노선 돌파 2분할 면적 타임라인 */}

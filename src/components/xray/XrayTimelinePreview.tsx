@@ -16,7 +16,7 @@ export default function XrayTimelinePreview({
   cutoffLabel = '구역 권리산정기준일',
   eventDate = '2026-04-25',
   eventLabel = '착공 / 전환일',
-  deltaBadge = '+1일 초과 · RED',
+  deltaBadge = '+1일 초과 · 위험',
   lawChip = '도정법 제77조',
   theme = 'dark',
   compact = false,
