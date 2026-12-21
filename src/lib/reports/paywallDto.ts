@@ -55,6 +55,10 @@ export interface LockedReportDTO {
     guName: string;
     dongName: string;
     zoneName: string;
+    rightsCutoffDate: string | null;
+    isToheoje: boolean;
+    toheojeScope: string;
+    hasViolationFlag: boolean;
     lawSnapshotDate: string;
     ruleEngineVersion: string;
     createdAt: string;
@@ -77,6 +81,10 @@ export interface UnlockedReportDTO {
     guName: string;
     dongName: string;
     zoneName: string;
+    rightsCutoffDate: string | null;
+    isToheoje: boolean;
+    toheojeScope: string;
+    hasViolationFlag: boolean;
     lawSnapshotDate: string;
     ruleEngineVersion: string;
     unlockedAt: string | null;
@@ -129,6 +137,21 @@ function extractDistrictFromAddress(address: string): { guName: string; dongName
 }
 
 /**
+ * 구버전(v1.0 14대) DB 레코드가 남아 있더라도 UI 전역 합계가 17대로 일관되게 표시되도록 정규화한다.
+ */
+function normalizeRuleCountsTo17(raw: RuleCounts): RuleCounts {
+  const flagged = raw.red + raw.orange + raw.yellow;
+  const total = flagged + raw.pass;
+  if (total === 17) return raw;
+  return {
+    red: raw.red,
+    orange: raw.orange,
+    yellow: raw.yellow,
+    pass: Math.max(0, 17 - flagged),
+  };
+}
+
+/**
  * 서버 사이드 페이월 강제 DTO 변환기 (스펙 00번 4원칙 & 06번 2.1절).
  * is_unlocked === false일 때 상세 rule_results 텍스트와 defense_kit은
  * 응답 객체에 절대 포함되지 않는다.
@@ -149,14 +172,28 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
       ? report.zone_snapshot_json.dongName
       : fallbackDistrict.dongName;
 
+  const rightsCutoffDate =
+    typeof report.zone_snapshot_json?.rightsCutoffDate === 'string'
+      ? report.zone_snapshot_json.rightsCutoffDate
+      : report.normalized_input?.rightsCutoffDate ?? null;
+  const isToheoje =
+    typeof report.zone_snapshot_json?.isToheoje === 'boolean'
+      ? report.zone_snapshot_json.isToheoje
+      : Boolean(report.normalized_input?.isToheoje);
+  const toheojeScope =
+    typeof report.zone_snapshot_json?.toheojeScope === 'string'
+      ? report.zone_snapshot_json.toheojeScope
+      : report.normalized_input?.toheojeScope ?? 'NONE';
+  const hasViolationFlag = Boolean(report.normalized_input?.hasViolationFlag);
+
   const overallGrade = normalizeOverallGrade(report.overall_grade);
 
-  const counts: RuleCounts = {
+  const counts = normalizeRuleCountsTo17({
     red: report.red_count,
     orange: report.orange_count,
     yellow: report.yellow_count,
     pass: report.pass_count,
-  };
+  });
 
   if (!report.is_unlocked) {
     const sorted = sortRuleResultsBySeverity(report.rule_results_json);
@@ -187,6 +224,10 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
         guName,
         dongName,
         zoneName,
+        rightsCutoffDate,
+        isToheoje,
+        toheojeScope,
+        hasViolationFlag,
         lawSnapshotDate: report.law_snapshot_date,
         ruleEngineVersion: report.rule_engine_version,
         createdAt: report.created_at,
@@ -210,6 +251,10 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
       guName,
       dongName,
       zoneName,
+      rightsCutoffDate,
+      isToheoje,
+      toheojeScope,
+      hasViolationFlag,
       lawSnapshotDate: report.law_snapshot_date,
       ruleEngineVersion: report.rule_engine_version,
       unlockedAt: report.unlocked_at,

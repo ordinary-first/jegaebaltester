@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
+  ArrowRight,
   ArrowUp,
   CheckCircle2,
   ChevronDown,
@@ -351,6 +353,17 @@ export function WeaponDemoAndRulesSection() {
                 {KAKAO_DEMO_TONES[kakaoTone].message}
               </div>
             </div>
+
+            {/* Section 3.5 카톡 3톤 탭 하단 직결 링크 */}
+            <div className="flex justify-end">
+              <Link
+                href="/inspect/new?plan=pack3"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800 transition-colors"
+              >
+                <span>내 매물 주소로 맞춤 카톡·특약 패키지 만들기</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         )}
 
@@ -407,6 +420,7 @@ export function WeaponDemoAndRulesSection() {
       <div className="border-t border-slate-100 pt-3">
         <button
           type="button"
+          aria-expanded={showAll17}
           onClick={() => setShowAll17((v) => !v)}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
         >
@@ -455,10 +469,15 @@ export function LandingFaqSection() {
       <div className="divide-y divide-slate-200 border-t border-slate-200">
         {LANDING_FAQS.map((faq, idx) => {
           const isOpen = openIdx === idx;
+          const buttonId = `landing-faq-btn-${idx + 1}`;
+          const panelId = `landing-faq-panel-${idx + 1}`;
           return (
             <div key={faq.q}>
               <button
+                id={buttonId}
                 type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
                 onClick={() => setOpenIdx(isOpen ? null : idx)}
                 className="w-full py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:text-[#1D4ED8] transition-colors"
               >
@@ -471,11 +490,15 @@ export function LandingFaqSection() {
                   }`}
                 />
               </button>
-              {isOpen && (
-                <p className="pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {faq.a}
-                </p>
-              )}
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={buttonId}
+                hidden={!isOpen}
+                className={isOpen ? 'pb-4' : 'hidden'}
+              >
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{faq.a}</p>
+              </div>
             </div>
           );
         })}

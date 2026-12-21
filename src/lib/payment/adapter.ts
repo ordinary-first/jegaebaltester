@@ -27,7 +27,7 @@ export const PLAN_CATALOG: Record<PlanType, PlanSpec> = {
     amountKrw: 59000,
     totalCredits: 3,
     validityDays: 60,
-    badge: '가장 많이 선택 · 건당 19,667원',
+    badge: '2채 이상 비교 시 1,000원 차이 · 건당 19,667원',
     description:
       '60일 내 3개 물건 정밀 X-ray 크레딧 (건당 19,667원) + 3건 나란히 리스크·분담금 비교표',
   },

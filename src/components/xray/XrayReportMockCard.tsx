@@ -110,6 +110,30 @@ export default function XrayReportMockCard() {
           </p>
         </div>
       )}
+
+      {/* Section 3.5 위젯 전환 직결 푸터 바 */}
+      <button
+        type="button"
+        onClick={() => {
+          const input = document.getElementById('seoul-address') as HTMLInputElement | null;
+          const hero = document.getElementById('hero-lookup-section');
+          if (hero) {
+            hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          if (input) {
+            setTimeout(() => {
+              input.focus({ preventScroll: true });
+              input.classList.add('ring-4', 'ring-[#1D4ED8]/40', 'border-[#1D4ED8]');
+              setTimeout(() => {
+                input.classList.remove('ring-4', 'ring-[#1D4ED8]/40');
+              }, 1400);
+            }, 300);
+          }
+        }}
+        className="w-full rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-center text-xs font-extrabold text-sky-300 hover:bg-sky-500/20 hover:text-white transition-colors cursor-pointer"
+      >
+        내 매물도 이렇게 1분 만에 판독하기 ↑
+      </button>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, MapPin, ShieldAlert } from 'lucide-react';
+import AddressSearchForm from '@/components/AddressSearchForm';
 import {
   formatCutoffDate,
   formatProjectLawLabel,
@@ -36,16 +37,21 @@ export default async function ZonesIndexPage() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12 space-y-8">
       <header className="space-y-3">
         <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          서울시보 고시 검수 완료(VERIFIED) 구역만 공개 · 총 {zones.length}개 구역
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+          서울 25개구 무료 조회 지원 · 핵심 정비구역 고시문 우선 검수 (매주 목요일 확대)
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
           서울 주요 정비구역 권리산정기준일 · 토허제 디렉토리
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
-          구역을 선택하면 해당 구역의 확정 권리산정기준일, 소급 적용 유형, 토지거래허가구역 만료일, 사업방식별 핵심 물딱지(현금청산) 위험 패턴 TOP 3와 지번 무료 조회를 바로 이용할 수 있습니다.
+          목록에 없는 서울 25개구 어느 주소든 바로 아래 조회창에서 10초 만에 무료 확인하실 수 있습니다. 구역을 선택하면 확정 권리산정기준일·토허제·물딱지 위험 패턴 TOP 3가 표시됩니다.
         </p>
       </header>
+
+      {/* Section 3.4 헤더 직하단 컴팩트 즉시 무료 조회 바 */}
+      <section className="space-y-2">
+        <AddressSearchForm hideSamples />
+      </section>
 
       <div className="space-y-8">
         {guNames.map((guName) => {

@@ -245,10 +245,10 @@ export default async function HomePage() {
             </div>
 
             <Link
-              href="/inspect/new"
+              href="/inspect/new?plan=single"
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-slate-900 bg-white px-4 py-3 text-sm font-extrabold text-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
             >
-              단건 29,000원으로 지금 1채 정밀 검사
+              1채만 급하게 확인 (29,000원 · 요약 무료)
             </Link>
           </div>
 
@@ -257,11 +257,8 @@ export default async function HomePage() {
             <div className="space-y-4">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex rounded-full bg-[#1D4ED8] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                    가장 많이 선택
-                  </span>
-                  <span className="inline-flex rounded-full bg-white border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] font-mono-num">
-                    주력 추천 · 건당 19,667원
+                  <span className="inline-flex rounded-full bg-[#1D4ED8] px-2.5 py-0.5 text-[11px] font-extrabold text-white font-mono-num">
+                    2채 이상 비교 시 1,000원 차이 · 건당 19,667원
                   </span>
                 </div>
                 <h3 className="text-lg font-extrabold text-slate-900">
@@ -303,10 +300,10 @@ export default async function HomePage() {
             </div>
 
             <Link
-              href="/inspect/new"
+              href="/inspect/new?plan=pack3"
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-[#1E40AF] transition-colors shadow-sm"
             >
-              59,000원 3건 패스로 안전하게 비교하기
+              후보 3채 비교 + 방어 키트 (59,000원 · 추천)
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

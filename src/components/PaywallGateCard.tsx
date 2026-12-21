@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -30,7 +30,7 @@ const SELECTABLE_PLANS: Array<{
 }> = [
   {
     planType: 'PACK3_59K',
-    badge: '★ 추천 · 건당 19,667원',
+    badge: '2채 이상 비교 시 1,000원 차이 · 건당 19,667원',
     badgePrimary: true,
     title: '임장 후보 3건 패스 (60일)',
     anchorPrice: '99,000원',
@@ -67,6 +67,23 @@ export default function PaywallGateCard({
 
   const checkboxRef = useRef<HTMLInputElement | null>(null);
   const agreementBoxRef = useRef<HTMLDivElement | null>(null);
+
+  // 메인/검사 페이지에서 선택한 플랜(?plan=single|pack3)을 티저 페이월까지 영속 유지
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('plan') ?? '').toLowerCase();
+      const stored = (window.sessionStorage.getItem('mtj_preferred_plan') ?? '').toLowerCase();
+      const pref = q || stored;
+      if (pref === 'single') {
+        setSelectedPlan('SINGLE_29K');
+      } else if (pref === 'pack3') {
+        setSelectedPlan('PACK3_59K');
+      }
+    } catch {
+      // 무시
+    }
+  }, []);
 
   const activePlan =
     SELECTABLE_PLANS.find((p) => p.planType === selectedPlan) ?? SELECTABLE_PLANS[0]!;

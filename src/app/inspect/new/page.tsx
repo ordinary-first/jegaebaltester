@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -9,12 +9,13 @@ import {
   Loader2,
   MapPin,
   ShieldCheck,
+  Sparkles,
+  Tag,
 } from 'lucide-react';
 import LocalPdfMaskUploader from '@/components/LocalPdfMaskUploader';
 import BlindSpotQuestions, {
   type BlindSpotAnswers,
 } from '@/components/BlindSpotQuestions';
-import MultiOwnerStoryCard from '@/components/MultiOwnerStoryCard';
 import type { LocalPdfMaskResult } from '@/lib/parsers/maskPiiClient';
 import type { LookupSuccessData } from '@/components/FreeLookupResultCard';
 
@@ -25,15 +26,36 @@ interface SanityModalState {
   conversionDate: string;
 }
 
+const PLAN_LABELS: Record<string, { badge: string; planQuery: 'single' | 'pack3' }> = {
+  pack3: {
+    badge: '임장 후보 3건 60일 패스 (59,000원) · 결제 전 요약 확인 무료',
+    planQuery: 'pack3',
+  },
+  single: {
+    badge: '단건 정밀 X-ray 리포트 (29,000원) · 결제 전 요약 확인 무료',
+    planQuery: 'single',
+  },
+};
+
 function InspectNewContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const addressInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [address, setAddress] = useState(
-    searchParams.get('address') ?? '서울특별시 영등포구 신길동 113-5'
-  );
-  const [unitName, setUnitName] = useState(searchParams.get('unitName') ?? '401호');
-  const [editingAddress, setEditingAddress] = useState(!searchParams.get('address'));
+  const rawPlanParam = (searchParams.get('plan') ?? '').toLowerCase();
+  const selectedPlanInfo =
+    rawPlanParam === 'single'
+      ? PLAN_LABELS.single
+      : rawPlanParam === 'pack3'
+        ? PLAN_LABELS.pack3
+        : null;
+
+  const initialAddressParam = searchParams.get('address') ?? '';
+  const initialUnitParam = searchParams.get('unitName') ?? '';
+
+  const [address, setAddress] = useState(initialAddressParam);
+  const [unitName, setUnitName] = useState(initialUnitParam);
+  const [editingAddress, setEditingAddress] = useState(!initialAddressParam);
   const [lookupMeta, setLookupMeta] = useState<LookupSuccessData | null>(null);
 
   const [maskedPdf, setMaskedPdf] = useState<LocalPdfMaskResult | null>(null);
@@ -52,8 +74,28 @@ function InspectNewContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sanityModal, setSanityModal] = useState<SanityModalState | null>(null);
 
+  // 선택 플랜을 티저 페이월 단계까지 유실되지 않도록 sessionStorage에 보존
   useEffect(() => {
-    if (!address.trim()) return;
+    if (!selectedPlanInfo) return;
+    try {
+      window.sessionStorage.setItem('mtj_preferred_plan', selectedPlanInfo.planQuery);
+    } catch {
+      // 무시
+    }
+  }, [selectedPlanInfo]);
+
+  // 주소 파라미터 없이 진입한 경우 빈 주소 입력창에 자동 포커스
+  useEffect(() => {
+    if (!initialAddressParam) {
+      addressInputRef.current?.focus();
+    }
+  }, [initialAddressParam]);
+
+  useEffect(() => {
+    if (!address.trim()) {
+      setLookupMeta(null);
+      return;
+    }
     let active = true;
     fetch('/api/lookup', {
       method: 'POST',
@@ -91,15 +133,32 @@ function InspectNewContent() {
       ['PROJECT_APPROVED', 'MGMT_DISPOSAL'].includes(lookupMeta.zone.currentStage)
   );
 
+  function fillSampleAddress() {
+    setAddress('서울특별시 영등포구 신길동 116-1');
+    setUnitName('101호');
+    setEditingAddress(false);
+  }
+
   async function submitInspection(confirmedOverrides?: {
     currentOwnerAcquiredDate?: string | null;
     landShareM2?: number | null;
     conversionDate?: string | null;
     skipSanityModal?: boolean;
   }) {
+    const effectiveAddress =
+      address.trim() || (useSampleDemo ? '서울특별시 영등포구 신길동 116-1' : '');
+    const effectiveUnit = unitName.trim() || (useSampleDemo ? '101호' : '');
+
+    if (!effectiveAddress) {
+      setErrorMsg('검사할 서울 지번 또는 도로명 주소를 먼저 입력해 주세요.');
+      setEditingAddress(true);
+      addressInputRef.current?.focus();
+      return;
+    }
+
     if (!maskedPdf && !useSampleDemo) {
       setErrorMsg(
-        '등기부등본 PDF를 업로드하거나 우측 상단의 [PDF 없이 샘플 체험]을 선택해 주세요.'
+        '등기부등본 PDF를 업로드하거나 하단의 [등기부 없이 30초 샘플 리포트 먼저 보기]를 선택해 주세요.'
       );
       return;
     }
@@ -116,8 +175,8 @@ function InspectNewContent() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          address,
-          unitName,
+          address: effectiveAddress,
+          unitName: effectiveUnit,
           maskedImages: maskedPdf ? maskedPdf.pages.map((p) => p.dataUrl) : [],
           nonPiiAuditTokens: maskedPdf ? maskedPdf.nonPiiAuditTokens : [],
           useSampleDemoRegistry: useSampleDemo,
@@ -152,7 +211,8 @@ function InspectNewContent() {
       }
 
       if (data.reportId) {
-        router.push(`/report/${data.reportId}`);
+        const planSuffix = selectedPlanInfo ? `?plan=${selectedPlanInfo.planQuery}` : '';
+        router.push(`/report/${data.reportId}${planSuffix}`);
       }
     } catch {
       setErrorMsg('서버 통신 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
@@ -164,52 +224,80 @@ function InspectNewContent() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:py-8 space-y-6">
-      {/* 상단 대상 물건 요약 바 */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <MapPin className="h-5 w-5 text-slate-900 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-slate-500">정밀 검사 대상 물건</p>
+    <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:py-8 space-y-5">
+      {/* Section 3.3 선택 플랜 향기 유지 배지 바 */}
+      {selectedPlanInfo && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800">
+          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1D4ED8]">
+            <Tag className="h-3.5 w-3.5" />
+            선택 플랜: {selectedPlanInfo.badge}
+          </span>
+          <span className="text-[11px] font-semibold text-slate-600">
+            위험 등급 요약 확인 후 결제 여부를 결정하실 수 있습니다
+          </span>
+        </div>
+      )}
+
+      {/* 상단 대상 물건 요약 / 입력 바 */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div className="flex items-start gap-2.5 flex-1">
+          <MapPin className="h-5 w-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+          <div className="space-y-1.5 flex-1">
+            <p className="text-xs font-bold text-slate-600">정밀 검사 대상 서울 주소</p>
             {editingAddress ? (
-              <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                <input
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="서울특별시 영등포구 신길동 113-5"
-                  className="rounded-md border border-slate-300 px-2.5 py-1.5 text-sm w-full sm:w-72"
-                />
-                <input
-                  type="text"
-                  value={unitName}
-                  onChange={(e) => setUnitName(e.target.value)}
-                  placeholder="401호"
-                  className="rounded-md border border-slate-300 px-2.5 py-1.5 text-sm w-full sm:w-28"
-                />
+              <div className="space-y-2">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    ref={addressInputRef}
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="서울 지번 또는 도로명 입력 (예: 영등포구 신길동 116-1)"
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-full sm:flex-1 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+                  />
+                  <input
+                    type="text"
+                    value={unitName}
+                    onChange={(e) => setUnitName(e.target.value)}
+                    placeholder="동 · 호수 (선택)"
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-full sm:w-32 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+                  />
+                </div>
+                {!address.trim() && (
+                  <button
+                    type="button"
+                    onClick={fillSampleAddress}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-[#1D4ED8]/40 hover:bg-blue-50/50 cursor-pointer"
+                  >
+                    <Sparkles className="h-3 w-3 text-[#1D4ED8]" />
+                    샘플 주소로 먼저 채우기 (영등포구 신길동 116-1)
+                  </button>
+                )}
               </div>
             ) : (
-              <p className="text-sm sm:text-base font-bold text-slate-900">
+              <p className="text-sm sm:text-base font-extrabold text-slate-900">
                 {address} {unitName}
               </p>
             )}
             {lookupMeta?.zone && (
               <p className="text-xs text-slate-500 tabular-nums">
                 {lookupMeta.zone.zoneName} · 권리산정기준일{' '}
-                {lookupMeta.zone.rightsCutoffDate ?? '미고시'}
+                {lookupMeta.zone.rightsCutoffDate ?? '미지정(소급 주의)'}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setEditingAddress((v) => !v)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            {editingAddress ? '주소 확정' : '주소 변경'}
-          </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {address.trim() && (
+            <button
+              type="button"
+              onClick={() => setEditingAddress((v) => !v)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              {editingAddress ? '주소 확정' : '주소 변경'}
+            </button>
+          )}
           <Link
             href="/"
             className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
@@ -219,17 +307,16 @@ function InspectNewContent() {
         </div>
       </div>
 
-      {/* Step 1: 로컬 PII 마스킹 업로더 */}
+      {/* Step 1: 로컬 PII 마스킹 업로더 (다이어트된 3개 핵심 블록) */}
       <LocalPdfMaskUploader
         onMaskedReady={setMaskedPdf}
         useSampleDemo={useSampleDemo}
         onToggleSampleDemo={setUseSampleDemo}
-        showManualLedgerHint={lookupMeta?.requiresManualBuildingLedger}
+        showManualLedgerHint={Boolean(
+          address.trim() && lookupMeta && lookupMeta.requiresManualBuildingLedger
+        )}
         manualLedgerReason={lookupMeta?.manualBuildingLedgerReason}
       />
-
-      {/* 5초 이해 초보자 스토리 카드 (왜 집주인의 숨은 집을 확인해야 하는가) */}
-      <MultiOwnerStoryCard defaultOpen={false} compact />
 
       {/* Step 2: 사각지대 3~5문항 */}
       <BlindSpotQuestions

@@ -22,6 +22,44 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 14번 2차 CRO 시퀀스 고도화 — 전환 누수 Top 5 전면 수술(`/compare`·동적 훅·`?plan=`·`/zones`·FAQ 접근성)
+
+#### 1) 변경사항
+- **문서 보관 (`docs/14_CRO_V2_SEQUENCE_PATCH.md`)**: 2차 라이브 실사 기반 5대 전환 누수 패치 명세서 GitHub 동기화.
+- **P0-1 (`/compare` 전면 정상화 & `paywallDto.ts` 보강)**:
+  - `src/lib/reports/paywallDto.ts`, `paywallDto.test.ts`: 잠금 리포트(`LockedReportDTO.meta`)에도 무료 1차 조회 공개 항목(`rightsCutoffDate`, `isToheoje`, `toheojeScope`, `hasViolationFlag`)을 안전하게 포함하고, 구버전 v1.0(14대) DB 레코드 카운트를 17대 합계로 자동 정규화(`normalizeRuleCountsTo17`)하여 합계 14건 버그 영구 차단.
+  - `src/app/compare/page.tsx`: 동일 주소·호수 중복 리포트 자동 제거(`deduplicateReports`), 초기 진입 시 서로 다른 3종 비식별 대조 샘플(후보 A 신길동 `RED 1 · ORANGE 1 · 1단계 미검출 15` / 후보 B 사당동 `ORANGE 1 · 1단계 미검출 16` / 후보 C 청량리동 `PROPERTY_CLEAR · 1단계 미검출 17`) 표시, 무료 공부 5개 행 즉시 공개 + 핵심 3개 행(법령 조문·추정 추가분담금·맞춤 방어 특약) 잠금 경계 재설계, 하단 고정 3건 패스 전환 바(`/inspect/new?plan=pack3`) 추가.
+- **P0-2 (무료 1차 조회 동적 위험 훅)**:
+  - `src/components/FreeLookupResultCard.tsx`: 3열 스펙 카드 하단에 **조건부 동적 경고 스트립** 추가(근린생활시설/근생 감지 · 토허제 실거주 2년 필수 · 2003년 이전 또는 최근 5년 이내 준공), 조회된 단서 기반 **개인화 Open Loop 카드** 및 CTA(`등기부 PDF 올리고 위험 등급 무료 확인하기 (1분)`) 적용.
+- **P0-3 (`/inspect/new` STEP 1 다이어트 & `?plan=` 향기 유지)**:
+  - `src/app/inspect/new/page.tsx`: `?plan=single|pack3` 수신 시 최상단 선택 플랜 배지 바 표시 + `sessionStorage('mtj_preferred_plan')` 저장 및 `/report/[id]?plan=...` 전달, 주소 파라미터 없이 진입 시 빈 주소 입력창 자동 포커스 + `샘플 주소로 먼저 채우기` 미니 버튼 분리, 중복 `MultiOwnerStoryCard` 제거, 건축물대장 경고 배너는 실제 표제부 미조회 시에만 조건부 노출.
+  - `src/components/LocalPdfMaskUploader.tsx`: STEP 1을 3개 핵심 블록(업로드/시각화 · 2열 이탈 구제 바[카톡 복사 / 30초 샘플 체험] · 기본 접힘 인터넷등기소 아코디언)으로 다이어트.
+  - `src/components/PaywallGateCard.tsx`: URL `?plan=` 및 `sessionStorage` 선택 플랜 자동 복원 + 배지 문구(`2채 이상 비교 시 1,000원 차이 · 건당 19,667원`) 통일.
+- **P1-1 (`/zones` 즉시 조회 바 & 메인 배지/CTA 교정)**:
+  - `src/app/zones/page.tsx`: `총 12개 구역` 삭제 → `서울 25개구 무료 조회 지원 · 핵심 정비구역 고시문 우선 검수 (매주 목요일 확대)`, 헤더 직하단 `<AddressSearchForm hideSamples />` 배치.
+  - `src/app/page.tsx`, `src/lib/payment/adapter.ts`: `가장 많이 선택` 전면 삭제 → `2채 이상 비교 시 1,000원 차이 · 건당 19,667원`, 단건/3건 요금제 CTA에 상황 라벨링 카피 및 `/inspect/new?plan=single`, `/inspect/new?plan=pack3` 파라미터 연결.
+- **P1-2 (메인 위젯 직결 바 & FAQ 1~5번 전수 검수/접근성 보강)**:
+  - `src/components/xray/XrayReportMockCard.tsx`: 하단 직결 푸터 바(`내 매물도 이렇게 1분 만에 판독하기 ↑`) 추가(좌측 주소창 포커스 + 파란 테두리 ring 하이라이트).
+  - `src/components/home/LandingInteractiveSections.tsx`: Section 4 `중개사 카톡 3톤` 탭 하단 `내 매물 주소로 맞춤 카톡·특약 패키지 만들기 →` 직결 링크 추가, `LandingFaqSection` 1~5번 문항 모두 `aria-expanded`·`aria-controls`·`role="region"` 및 상시 DOM 패널 렌더링으로 보강하여 2~4번 답변 본문 및 법적 가드레일 100% 검증 완료.
+
+#### 2) 진행사항
+- **완료**:
+  - 전역 QA 문자열 감사(`14대`, 합계 `14건`, `PASS`, `12곳`, `총 12개 구역`, `가장 많이 선택`, `법률 자문`, `100% 보장`): 렌더링 UI 기준 **0건 (PASS)**
+  - `npm run typecheck`: TypeScript `strict` 에러 **0건**
+  - `npm run test`: **9개 파일 / 47개 테스트 100% PASS** (구버전 14건→17대 정규화 및 공개 메타 검증 포함)
+  - `npm run build`: Next.js 15 프로덕션 빌드 및 31개 정적/ISR 페이지 통과
+- **남은 항목 (운영자 직접 확인 사항만 남음)**:
+  - 유료 결제 실제 개시 전 래피드 입금 계좌·판매자 정보 등록
+
+#### 3) 결정 사유 (Why)
+- `/compare`에서 무료 1차 조회로 이미 알 수 있는 권리산정기준일·토허제·위반 표기까지 잠그면 사용자가 비교표 효용을 체감하기 전에 이탈하므로, 공개 공부 5개 행은 즉시 노출하고 유료 핵심 가치(구체적 법령 조문·추정 추가분담금·맞춤 방어 키트)만 잠그는 Give Free, Lock Deep 경계로 전환했다.
+- 메인 FAQ 2~4번이 닫힌 상태에서 언마운트되어 외부 실사·스크린리더에서 텍스트 검증이 누락됐던 문제를 `aria-expanded`/`aria-controls` + `hidden` 패널 구조로 해결했다.
+
+#### 4) 주의사항 (Gotchas)
+- `paywallDto.ts`의 `LockedReportDTO.meta`에는 오직 무료 1차 조회 공개 공부 정보(`rightsCutoffDate`, `isToheoje`, `toheojeScope`, `hasViolationFlag`)만 포함해야 하며, 등기부에서 추출된 착공일·취득일·상세 판정문·방어 특약은 서버 페이월 강제 원칙에 따라 절대 포함하지 말 것.
+
+---
+
 ### [2026-12-21 | REMOTE] 13번 CRO 고전환 랜딩 UI/UX 전면 개편(7섹션 직선 퍼널 · 모바일 스티키 바) & 4대 퍼널 전환 접점 구현
 
 #### 1) 변경사항

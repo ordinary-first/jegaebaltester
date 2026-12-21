@@ -245,27 +245,91 @@ export default function FreeLookupResultCard({
         </div>
       </div>
 
-      {/* Section 4.1 Open Loop 2단계 정밀 X-ray 대기 유도 카드 */}
-      <div className="border-t border-slate-200 bg-slate-900 p-5 space-y-3.5 text-white">
-        <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 flex items-start gap-3 text-xs sm:text-sm">
-          <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <span className="inline-flex items-center rounded-md bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
-              2단계 정밀 X-ray 대기 중
-            </span>
-            <p className="text-slate-100 leading-relaxed">
-              <strong>등기부 취소선·지분 쪼개기·과거 임차권/가압류 이력</strong>은 건축물대장만으로 알 수 없으며, 등기부 PDF 1장 업로드 시 1분 내 확인됩니다.
-            </p>
-          </div>
-        </div>
-        <Link
-          href={inspectHref}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-emerald-600 transition-colors shadow-sm"
-        >
-          <span>등기부 PDF 올리고 17대 정밀 X-ray 시작하기</span>
-          <ArrowRight className="h-4 w-4 shrink-0" />
-        </Link>
-      </div>
+      {/* Section 3.2 동적 위험 태그(Dynamic Risk Hook) 조건부 경고 스트립 */}
+      {(() => {
+        const dynamicHooks: Array<{ level: 'red' | 'amber'; text: string }> = [];
+        const mainPurpose = data.building?.mainPurposeName ?? '';
+        const isGeunsaeng =
+          mainPurpose.includes('근린생활시설') ||
+          mainPurpose.includes('근생') ||
+          data.building?.exclusiveUsage === 'NEIGHBORHOOD_FACILITY';
+        if (isGeunsaeng) {
+          dynamicHooks.push({
+            level: 'red',
+            text: '근린생활시설(근생) 표기 감지: 주거용 무단 변경·입주권 결격 여부를 2단계 등기부·건축물대장 정밀 X-ray로 반드시 대조하세요.',
+          });
+        }
+        if (data.zone?.isToheoje) {
+          dynamicHooks.push({
+            level: 'amber',
+            text: '토허제 실거주 2년 필수 구역: 갭투자(전세 승계) 불가 조건 및 허가 요건 충돌을 2단계에서 점검합니다.',
+          });
+        }
+        const approvalYear = data.building?.approvalDate
+          ? Number(data.building.approvalDate.slice(0, 4))
+          : null;
+        if (approvalYear && (approvalYear <= 2003 || approvalYear >= 2021)) {
+          dynamicHooks.push({
+            level: 'amber',
+            text: '전환·신축 시점 정밀 대조 필요: 2003.12.30 부칙 및 권리산정기준일 전후 지분 쪼개기 이력을 등기부로 확인하세요.',
+          });
+        }
+
+        const cueParts: string[] = [];
+        if (mainPurpose) cueParts.push(mainPurpose);
+        if (data.zone?.isToheoje) cueParts.push('토허제 실거주 2년');
+        if (approvalYear) cueParts.push(`${approvalYear}년 준공`);
+        const dynamicCueText =
+          cueParts.length > 0 ? cueParts.join(' · ') : '건축물대장·구역 기본 정보';
+
+        return (
+          <>
+            {dynamicHooks.length > 0 && (
+              <div className="border-t border-slate-200 bg-red-50/40 px-5 py-3.5 space-y-2">
+                {dynamicHooks.map((hook) => (
+                  <div
+                    key={hook.text}
+                    className={`rounded-xl border px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-[13px] font-bold leading-snug ${
+                      hook.level === 'red'
+                        ? 'border-red-300 bg-red-50 text-[#DC2626]'
+                        : 'border-amber-300 bg-amber-50 text-amber-950'
+                    }`}
+                  >
+                    <AlertTriangle
+                      className={`h-4 w-4 shrink-0 mt-0.5 ${
+                        hook.level === 'red' ? 'text-[#DC2626]' : 'text-amber-600'
+                      }`}
+                    />
+                    <span>{hook.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Section 4.1 개인화 Open Loop 2단계 정밀 X-ray 대기 유도 카드 */}
+            <div className="border-t border-slate-200 bg-slate-900 p-5 space-y-3.5 text-white">
+              <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-4 flex items-start gap-3 text-xs sm:text-sm">
+                <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <span className="inline-flex items-center rounded-md bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
+                    주의 단서 포착 · 2단계 정밀 X-ray 대기 중
+                  </span>
+                  <p className="text-slate-100 leading-relaxed">
+                    방금 조회된 <strong>&lsquo;{dynamicCueText}&rsquo;</strong>만으로는 입주권 생존 여부를 확정할 수 없습니다. 등기부 취소선·지분 쪼개기 17대 대조는 <strong>요약까지 무료</strong>로 확인됩니다.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={inspectHref}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-emerald-600 transition-colors shadow-sm"
+              >
+                <span>등기부 PDF 올리고 위험 등급 무료 확인하기 (1분)</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
+              </Link>
+            </div>
+          </>
+        );
+      })()}
     </section>
   );
 }

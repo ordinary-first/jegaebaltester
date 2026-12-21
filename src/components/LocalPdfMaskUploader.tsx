@@ -4,6 +4,7 @@ import { useState, useRef } from 'react';
 import {
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   FileUp,
   Loader2,
@@ -43,7 +44,7 @@ const IROS_STEPS = [
   {
     no: '03',
     title: '700원 열람 후 PDF 저장',
-    desc: '결제 후 [인쇄] → [PDF로 저장]해 아래 영역에 업로드',
+    desc: '결제 후 [인쇄] → [PDF로 저장]해 위 영역에 업로드',
   },
 ];
 
@@ -61,6 +62,7 @@ export default function LocalPdfMaskUploader({
   const [fileName, setFileName] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pdfRequestCopied, setPdfRequestCopied] = useState(false);
+  const [irosOpen, setIrosOpen] = useState(false);
 
   async function handleCopyPdfRequest() {
     try {
@@ -120,51 +122,40 @@ export default function LocalPdfMaskUploader({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
-            Step 1 · Zero-PII 로컬 마스킹 업로드
-          </span>
-          <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-            등기부등본 PDF 1장 업로드 (말소사항 포함 권장)
-          </h2>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (!useSampleDemo) {
-              handleReset();
-              onToggleSampleDemo(true);
-            } else {
-              onToggleSampleDemo(false);
-            }
-          }}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-            useSampleDemo
-              ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-              : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'
-          }`}
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          {useSampleDemo ? '샘플 등기부 체험 선택됨' : 'PDF 없이 샘플 체험'}
-        </button>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <div>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+          Step 1
+        </span>
+        <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+          등기부등본 PDF 1장 업로드 (말소사항 포함 권장)
+        </h2>
       </div>
 
-      {/* 데스크톱 좌측(모바일 상단) LocalMaskingVisual + 우측 업로드 존 */}
+      {/* 핵심 블록 1: 좌측 Zero-PII 시각화 + 우측 PDF 업로드 드롭존 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-5 flex flex-col">
+        <div className="lg:col-span-5">
           <LocalMaskingVisual />
         </div>
 
         <div className="lg:col-span-7 flex flex-col justify-between">
           {useSampleDemo ? (
-            <div className="h-full rounded-xl border border-blue-200 bg-blue-50/50 p-5 text-sm text-slate-700 flex flex-col justify-center space-y-2">
-              <p className="font-extrabold text-slate-900">
-                샘플 등기부등본 체험 모드가 활성화되었습니다.
-              </p>
+            <div className="h-full rounded-xl border-2 border-[#1D4ED8] bg-blue-50/40 p-5 flex flex-col justify-center space-y-2.5 text-sm text-slate-700">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-extrabold text-[#1D4ED8] flex items-center gap-1.5">
+                  <Sparkles className="h-4 w-4" />
+                  30초 샘플 등기부 체험 모드가 선택되었습니다
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onToggleSampleDemo(false)}
+                  className="text-xs font-bold text-slate-500 hover:text-slate-900 underline cursor-pointer"
+                >
+                  해제
+                </button>
+              </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                실제 PDF를 준비하기 전에 17대 물딱지 X-ray 리포트와 방어 키트 전체 흐름을 바로 확인하실 수 있습니다. 실제 매물 검증 시에는 위 버튼을 해제하고 본 등기부 PDF를 올려주세요.
+                실제 PDF를 준비하기 전에 17대 물딱지 X-ray 리포트와 2단계 집주인 방어 키트 전체 흐름을 바로 체험할 수 있습니다. 하단 실행 버튼을 눌러 결과를 확인하세요.
               </p>
             </div>
           ) : !maskResult ? (
@@ -237,7 +228,8 @@ export default function LocalPdfMaskUploader({
                 <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800">
                   <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
                   <span>
-                    내 기기에서 개인정보 {maskResult.totalMaskedPiiCount}건 마스킹 완료 ({maskResult.processedPages}페이지)
+                    내 기기에서 개인정보 {maskResult.totalMaskedPiiCount}건 마스킹 완료 (
+                    {maskResult.processedPages}페이지)
                   </span>
                 </div>
                 <button
@@ -273,74 +265,101 @@ export default function LocalPdfMaskUploader({
         </div>
       </div>
 
-      {/* Section 4.3 'PDF 아직 없음' 유저 이탈 구제 버튼 */}
-      <div className="rounded-xl border border-yellow-300 bg-[#FEFCE8] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-start gap-2 text-xs text-slate-800">
-          <MessageCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
-          <p className="leading-snug">
-            <strong>등기부 PDF가 아직 없으신가요?</strong> 현장 중개사에게 바로 요청할 수 있는 카톡 문구를 1초 만에 복사해 드립니다.
-          </p>
+      {/* 핵심 블록 2: PDF가 아직 없는 유저 이탈 구제 2열 바 */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5">
+        <p className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+          <MessageCircle className="h-3.5 w-3.5 text-amber-600" />
+          PDF가 아직 없나요?
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCopyPdfRequest()}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-yellow-400 bg-[#FEFCE8] px-3.5 py-2.5 text-xs font-extrabold text-slate-900 hover:bg-yellow-100 transition-colors cursor-pointer"
+          >
+            {pdfRequestCopied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#059669]" />
+                요청 카톡 문구 복사 완료!
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-amber-700" />
+                중개사에게 PDF 요청 카톡 1초 복사
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!useSampleDemo) {
+                handleReset();
+                onToggleSampleDemo(true);
+              } else {
+                onToggleSampleDemo(false);
+              }
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-extrabold transition-colors cursor-pointer ${
+              useSampleDemo
+                ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
+                : 'border-slate-300 bg-white text-slate-800 hover:border-slate-900'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {useSampleDemo
+              ? '30초 샘플 체험 선택됨 (해제하려면 클릭)'
+              : '등기부 없이 30초 샘플 리포트 먼저 보기'}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => void handleCopyPdfRequest()}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-slate-800 shrink-0 cursor-pointer"
-        >
-          {pdfRequestCopied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
-              요청 카톡 문구 복사됨!
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" />
-              중개사에게 요청하는 카톡 문구 1초 복사
-            </>
-          )}
-        </button>
       </div>
 
-      {/* 인터넷등기소 PDF 발급 30초 가이드 — 모바일/PC 3단계 넘버링 카드 */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-extrabold text-slate-800">
-            인터넷등기소 PDF 발급 30초 가이드 (700원 열람용)
-          </p>
-          <span className="text-[11px] font-semibold text-slate-500">
-            PC · 모바일 동일
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {IROS_STEPS.map((s) => (
-            <div
-              key={s.no}
-              className="rounded-lg border border-slate-200 bg-white p-3 space-y-1"
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#0B1220] text-[10px] font-extrabold text-sky-400 font-mono-num">
+      {/* 핵심 블록 3: 인터넷등기소 가이드 기본 접힘 아코디언 */}
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <button
+          type="button"
+          aria-expanded={irosOpen}
+          onClick={() => setIrosOpen((v) => !v)}
+          className="w-full px-4 py-3 flex items-center justify-between gap-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+        >
+          <span>인터넷등기소에서 1분 만에 직접 뽑는 법 (열람용 700원)</span>
+          <ChevronDown
+            className={`h-4 w-4 text-slate-500 transition-transform ${
+              irosOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+        {irosOpen && (
+          <div className="border-t border-slate-100 bg-slate-50/70 p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {IROS_STEPS.map((s) => (
+              <div
+                key={s.no}
+                className="rounded-lg border border-slate-200 bg-white p-3 space-y-1"
+              >
+                <span className="inline-flex rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-extrabold text-white font-mono-num">
                   {s.no}
                 </span>
                 <p className="text-xs font-bold text-slate-900">{s.title}</p>
+                <p className="text-[11px] text-slate-600 leading-snug">{s.desc}</p>
               </div>
-              <p className="text-[11px] text-slate-600 leading-relaxed">{s.desc}</p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {errorMsg && (
-        <p className="text-xs font-semibold text-[#DC2626]" role="alert">
+        <p className="text-xs font-medium text-[#DC2626]" role="alert">
           {errorMsg}
         </p>
       )}
 
-      {/* Smart Fallback: 건축물대장 보조 안내 슬롯 */}
+      {/* 조건부 노출: 실제 주소 조회 결과 표제부 미조회일 때만 표시 */}
       {showManualLedgerHint && (
-        <div className="rounded-lg border border-orange-200 bg-orange-50 p-3.5 text-xs text-orange-900 space-y-1">
+        <div className="rounded-xl border border-orange-200 bg-orange-50 p-3.5 text-xs text-orange-900 space-y-1">
           <p className="font-bold">건축물대장 변동사항 교차 확인 권장</p>
           <p>
             {manualLedgerReason ??
-              '공공 건축HUB 표제부 미확인 또는 2003년 전환 의심 구간입니다. 정부24 건축물대장 원문의 변동사항란을 함께 대조해 주세요.'}
+              '공공 건축HUB 표제부가 미확인 상태입니다. 정부24 건축물대장 원문의 변동사항란을 함께 대조해 주세요.'}
           </p>
         </div>
       )}

@@ -107,11 +107,19 @@ describe('서버 사이드 페이월 강제 DTO 검증', () => {
     }
   });
 
-  it('과거 DB 레코드의 overall_grade="PASS"도 v2.1 PROPERTY_CLEAR로 자동 정규화된다', () => {
+  it('과거 DB 레코드의 overall_grade="PASS" 및 구버전 14건 합계도 v2.1 17대 기준으로 자동 정규화된다', () => {
     const legacy = makeStoredReport(false);
     legacy.overall_grade = 'PASS';
+    legacy.red_count = 0;
+    legacy.orange_count = 1;
+    legacy.yellow_count = 0;
+    legacy.pass_count = 13; // 구버전 합계 14건
     const dto = buildReportResponseDTO(legacy);
     expect(dto.overallGrade).toBe('PROPERTY_CLEAR');
     expect('humanDefenseChecklist' in dto).toBe(false);
+    expect(dto.counts.red + dto.counts.orange + dto.counts.yellow + dto.counts.pass).toBe(17);
+    expect(dto.counts.pass).toBe(16);
+    expect(dto.meta.rightsCutoffDate).toBe('2026-04-24');
+    expect(dto.meta.isToheoje).toBe(true);
   });
 });
