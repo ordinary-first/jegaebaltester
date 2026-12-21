@@ -233,7 +233,7 @@ export function WeaponDemoAndRulesSection() {
     <div className="space-y-6">
       <div className="space-y-2">
         <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
-          03 · 계약 현장 방어 무기
+          04 · 계약 현장 방어 무기
         </p>
         <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
           결제 후 1분, 계약 테이블 위에서 바로 꺼내 쓰는 4가지 방어 무기
