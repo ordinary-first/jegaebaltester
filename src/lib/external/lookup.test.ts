@@ -62,6 +62,36 @@ describe('Task 3: 서울 25개구 게이트키퍼, 무료 조회(/api/lookup) & 
     }
   });
 
+  it('2·3단계 확장 구역(공항동 모아타운 · 양평13 공공재개발 · 방화2 재정비촉진)이 정확히 매칭된다', async () => {
+    const moaRes = await executeFreeLookup({
+      address: '서울특별시 강서구 공항동 55-327',
+    });
+    expect(moaRes.status).toBe(200);
+    if ('parcel' in moaRes.body) {
+      expect(moaRes.body.zone?.zoneName).toContain('공항동 55-327');
+      expect(moaRes.body.zone?.rightsCutoffDate).toBe('2022-10-27');
+      expect(moaRes.body.zone?.toheojeScope).toBe('ROAD_ONLY');
+    }
+
+    const publicRedevRes = await executeFreeLookup({
+      address: '서울특별시 영등포구 양평동2가 33-20',
+    });
+    expect(publicRedevRes.status).toBe(200);
+    if ('parcel' in publicRedevRes.body) {
+      expect(publicRedevRes.body.zone?.zoneName).toContain('양평13구역');
+      expect(publicRedevRes.body.zone?.rightsCutoffDate).toBe('2020-09-21');
+    }
+
+    const promoRes = await executeFreeLookup({
+      address: '서울특별시 강서구 방화동 589-13',
+    });
+    expect(promoRes.status).toBe(200);
+    if ('parcel' in promoRes.body) {
+      expect(promoRes.body.zone?.zoneName).toContain('방화2구역');
+      expect(promoRes.body.zone?.projectLaw).toBe('PROMOTION_DISTRICT');
+    }
+  });
+
   it('경기도 주소 입력 시 즉시 400 SEOUL_ONLY_SUPPORTED로 차단한다', async () => {
     const res = await executeFreeLookup({
       address: '경기도 성남시 분당구 정자동 178-1',

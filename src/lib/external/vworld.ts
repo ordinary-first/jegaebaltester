@@ -54,20 +54,26 @@ interface KnownSeoulDongEntry {
 const KNOWN_SEOUL_DONGS: KnownSeoulDongEntry[] = [
   { dong: '신길동', guName: '영등포구', guCode: '11560', bjdongCode: '13200' },
   { dong: '대림동', guName: '영등포구', guCode: '11560', bjdongCode: '13300' },
+  { dong: '양평동2가', guName: '영등포구', guCode: '11560', bjdongCode: '12600' },
+  { dong: '양평동', guName: '영등포구', guCode: '11560', bjdongCode: '12600' },
   { dong: '시흥동', guName: '금천구', guCode: '11545', bjdongCode: '10300' },
   { dong: '독산동', guName: '금천구', guCode: '11545', bjdongCode: '10200' },
   { dong: '사당동', guName: '동작구', guCode: '11590', bjdongCode: '10700' },
   { dong: '상도동', guName: '동작구', guCode: '11590', bjdongCode: '10200' },
+  { dong: '흑석동', guName: '동작구', guCode: '11590', bjdongCode: '10500' },
   { dong: '노량진동', guName: '동작구', guCode: '11590', bjdongCode: '10100' },
   { dong: '청파동1가', guName: '용산구', guCode: '11170', bjdongCode: '10900' },
   { dong: '청파동', guName: '용산구', guCode: '11170', bjdongCode: '10900' },
   { dong: '서계동', guName: '용산구', guCode: '11170', bjdongCode: '10500' },
+  { dong: '후암동', guName: '용산구', guCode: '11170', bjdongCode: '10100' },
   { dong: '한남동', guName: '용산구', guCode: '11170', bjdongCode: '13100' },
   { dong: '자양동', guName: '광진구', guCode: '11215', bjdongCode: '10500' },
   { dong: '마천동', guName: '송파구', guCode: '11710', bjdongCode: '11400' },
   { dong: '면목동', guName: '중랑구', guCode: '11260', bjdongCode: '10100' },
   { dong: '중화동', guName: '중랑구', guCode: '11260', bjdongCode: '10300' },
+  { dong: '망우동', guName: '중랑구', guCode: '11260', bjdongCode: '10500' },
   { dong: '청량리동', guName: '동대문구', guCode: '11230', bjdongCode: '10700' },
+  { dong: '전농동', guName: '동대문구', guCode: '11230', bjdongCode: '10400' },
   { dong: '갈현동', guName: '은평구', guCode: '11380', bjdongCode: '10400' },
   { dong: '신사동', guName: '은평구', guCode: '11380', bjdongCode: '10900' },
   { dong: '신사동', guName: '강남구', guCode: '11680', bjdongCode: '10700' },
@@ -76,12 +82,27 @@ const KNOWN_SEOUL_DONGS: KnownSeoulDongEntry[] = [
   { dong: '하월곡동', guName: '성북구', guCode: '11290', bjdongCode: '13600' },
   { dong: '미아동', guName: '강북구', guCode: '11305', bjdongCode: '10100' },
   { dong: '번동', guName: '강북구', guCode: '11305', bjdongCode: '10200' },
+  { dong: '수유동', guName: '강북구', guCode: '11305', bjdongCode: '10300' },
   { dong: '홍은동', guName: '서대문구', guCode: '11410', bjdongCode: '11800' },
   { dong: '가리봉동', guName: '구로구', guCode: '11530', bjdongCode: '10300' },
   { dong: '성수동1가', guName: '성동구', guCode: '11200', bjdongCode: '11400' },
   { dong: '성수동', guName: '성동구', guCode: '11200', bjdongCode: '11400' },
+  { dong: '송정동', guName: '성동구', guCode: '11200', bjdongCode: '11800' },
+  { dong: '마장동', guName: '성동구', guCode: '11200', bjdongCode: '10500' },
   { dong: '봉천동', guName: '관악구', guCode: '11620', bjdongCode: '10100' },
   { dong: '신림동', guName: '관악구', guCode: '11620', bjdongCode: '10200' },
+  { dong: '공항동', guName: '강서구', guCode: '11500', bjdongCode: '10800' },
+  { dong: '화곡동', guName: '강서구', guCode: '11500', bjdongCode: '10300' },
+  { dong: '방화동', guName: '강서구', guCode: '11500', bjdongCode: '10900' },
+  { dong: '목동', guName: '양천구', guCode: '11470', bjdongCode: '10200' },
+  { dong: '양재동', guName: '서초구', guCode: '11650', bjdongCode: '10200' },
+  { dong: '아현동', guName: '마포구', guCode: '11440', bjdongCode: '10100' },
+  { dong: '공덕동', guName: '마포구', guCode: '11440', bjdongCode: '10200' },
+  { dong: '신당동', guName: '중구', guCode: '11140', bjdongCode: '16200' },
+  { dong: '상계동', guName: '노원구', guCode: '11350', bjdongCode: '10500' },
+  { dong: '창신동', guName: '종로구', guCode: '11110', bjdongCode: '17400' },
+  { dong: '숭인동', guName: '종로구', guCode: '11110', bjdongCode: '17500' },
+  { dong: '쌍문동', guName: '도봉구', guCode: '11320', bjdongCode: '10500' },
 ];
 
 const NON_SEOUL_REGION_RE =
@@ -405,7 +426,7 @@ function resolveSeoulFallbackAddress(address: string): Result<VworldParcelInfo> 
       : undefined) ?? matchingDongs[0];
 
   if (bestDongEntry) {
-    matchedDong = bestDongEntry.dong.replace(/1가$/, '');
+    matchedDong = bestDongEntry.dong.replace(/[0-9]+가$/, '');
     guName = bestDongEntry.guName;
     guCode = bestDongEntry.guCode;
     bjdongCode = bestDongEntry.bjdongCode;

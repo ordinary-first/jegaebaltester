@@ -11,7 +11,7 @@
 | :--- | :--- | :---: | :--- |
 | **GitHub** | `ordinary-first/jegaebaltester` (`main`) | **완료** | Vercel 자동 배포 연결됨 |
 | **Vercel 프로덕션** | 프로젝트 `jegaebaltester` (`prj_bbCAmx8gza7cBw6jFntlVEqiIovi`)<br>팀 `ordinaryindividuality-6666s-projects` (`team_oOdGXtnDKQ2tUyWaVTf3sKzJ`) | **라이브 (`READY`)** | URL: `https://jegaebaltester.vercel.app`<br>`ssoProtection: null` (공개 접속 허용 완료) |
-| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료 (0001~0005 적용)** | `0001`~`0005_funnel_events.sql` 전체 원격 적용 및 `seoul_zones` 26개 구역(`VERIFIED` · 15개 자치구) 동기화 완료<br>원격 VM에 `SUPABASE_ACCESS_TOKEN` 연동됨(Management API로 DDL 직접 실행 가능) |
+| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료 (0001~0005 적용)** | `0001`~`0005_funnel_events.sql` 전체 원격 적용 및 `seoul_zones` **50개 구역(`VERIFIED` · 24개 자치구 96% 커버)** 동기화 완료<br>원격 VM에 `SUPABASE_ACCESS_TOKEN` 연동됨(Management API로 DDL 직접 실행 가능) |
 | **Vercel 환경변수 (19종 등록됨)** | 기존 18종 + `LATPEED_WEBHOOK_SECRET` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
 | **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
 | **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드 · 카피 동기화 완료)** | 상품 3종 마케팅 OS 카피 패치 반영·공개 노출 검증 완료, Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
@@ -21,6 +21,40 @@
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-21 | REMOTE] 서울 정비구역 DB 2·3단계 확장 (`26곳 → 50곳`, 24개 자치구 96%) 및 오프사이트 검색 발자국 10편 완성 원고 구축
+
+#### 1) 변경사항
+- **서울 핵심 정비구역 DB 2·3단계 확장 완료 (`26곳 → 50곳`, 서울 25개 자치구 중 24개 커버)**:
+  - `supabase/seed/seoul_zones_seed.json`, `src/lib/seo/zones.ts`, `src/lib/external/vworld.ts`, 원격 Supabase `seoul_zones`:
+  - 1차 공공 원천(서울시고시·서울시보·국토부 보도자료·자치구 공고·정보몽땅)으로 교차 검증된 **24개 구역** 추가 편입:
+    - **모아타운 관리지역·사도 토허제 11곳**: 면목동 86-3(중랑), 망우본동 354-2(중랑), 시흥3동 1005(금천), 공항동 55-327(강서), 화곡1동 1087(강서), 목4동 724-1(양천), 송정동 97-3(성동), 양재2동 374(서초), 자양1동 226-1(광진), 성현동 1021(관악 봉천동), 수유동 52-1(강북).
+    - **공공재개발·재정비촉진지구·신통기획 13곳**: 전농9구역(동대문), 장위8구역(성북), 장위9구역(성북), 흑석2구역(동작), 양평13구역(영등포), 아현1구역(마포), 공덕7구역(마포), 신당10구역(중구), 방화2구역(강서), 상계5구역(노원), 창신동 23·숭인동 56(종로), 마장동 382(성동), 쌍문동 724(도봉).
+  - `src/lib/external/vworld.ts`: 법정동 매핑 51개 엔트리로 확장 및 `N가`(1가·2가 등) 일반 정규화 적용해 `양평동2가 33-20`·`양평동 33-20` 모두 정확 매칭 보장.
+  - 5대 정비사업 법령(`URBAN_REDEV`, `MOA_TOWN`, `PUBLIC_COMPLEX`, `PRIVATE_COMPLEX`, `PROMOTION_DISTRICT`) 전면 커버 및 총 모아타운 14곳, 재정비촉진지구 5곳 확보.
+- **오프사이트 검색 발자국 10편 완성 원고 + 마스터 가이드 구축 (`docs/content/seo_footprint_10_articles/`)**:
+  - `README.md` + `01_brand_story_and_17_rules.md` ~ `10_shintong_toheoje_live_in_check.md` (10편 전수 완성).
+  - 정보 85% : 서비스 연결 15% 원칙 준수, 금지어(`오파싱`, `R01~R17`, `—`) 0건, 전 원고 하단 법적 고지 1줄 고정, `?utm_source=naver_blog` 링크를 심어 `/admin/sync` 8대 전환 퍼널 대시보드에서 유입 채널별 성과를 바로 추적 가능.
+
+#### 2) 진행사항
+- **완료**:
+  - 단위 테스트 확장 (`zones.test.ts` 50개 구역 무결성, `lookup.test.ts` 공항동 모아타운·양평13 공공재개발·방화2 재정비촉진 매칭)
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 10파일 53/53 PASS / Next.js 75/75 SSG 빌드 통과 (`/zones/[slug]` 50개 경로 전체 정적 생성)**
+  - 원고 10편 금지어 0건 · 법적 고지 10/10 · 비밀키 스캔 0건 확인
+  - 원격 Supabase `seoul_zones` 50개 구역(`gu_count: 24`, `moa_count: 14`, `promo_count: 5`) 동기화 완료
+- **다음 남은 항목 (운영자 직접 실행)**:
+  - `docs/content/seo_footprint_10_articles/` 원고 10편을 네이버 블로그·브런치·티스토리에 순차 발행
+  - 네이버 서치어드바이저 및 구글 서치콘솔에 `https://jegaebaltester.vercel.app/sitemap.xml` (50개 구역 + `/sample-report` 포함) 제출
+  - 사업자등록번호·통신판매업신고번호 푸터 실입력
+
+#### 3) 결정 사유 (Why)
+- 1차 공공 원천에서 날짜가 100% 확정되지 않은 후보지 대신, 강북구청 공식 표·서울시고시·서울시보·국토부 발표로 권리산정기준일이 일자 단위까지 명확히 확인된 구역만 엄선해 50곳을 채웠다(추측 0% 가드레일 엄수).
+- 모든 오프사이트 원고에 `?utm_source=naver_blog` 쿼리를 기본 부착해 두어, 발행 즉시 기존에 구축한 `funnel_events` → `/admin/sync` 전환 퍼널 탭의 `상위 유입 채널`에 자동 집계되도록 연결했다.
+
+#### 4) 주의사항 (Gotchas)
+- `src/lib/external/vworld.ts`에서 `N가`로 끝나는 법정동(`청파동1가`, `양평동2가` 등)은 `replace(/[0-9]+가$/, '')`로 정규화되므로, 향후 `seoul_zones` 및 시드 JSON 추가 시 `dong_name`을 기본 동명(`청파동`, `양평동` 등)으로 통일해 두어야 VWorld 폴백·라이브 조회와 일관되게 매칭된다.
+
+---
 
 ### [2026-12-21 | REMOTE] 25번(원본 24번) 0→50건 도약 성장 플레이북 실행 — 서울 구역 DB 26곳 확장 · 미등록 전환/SEO · 8대 퍼널 계측 완료
 

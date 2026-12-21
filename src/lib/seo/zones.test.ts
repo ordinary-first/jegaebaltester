@@ -13,12 +13,12 @@ import {
 } from './zones';
 
 describe('pSEO zones library (Agent 02)', () => {
-  it('시드 26개 VERIFIED 구역이 모두 고유한 ASCII 슬러그로 생성된다', () => {
+  it('시드 50개 VERIFIED 구역이 모두 고유한 ASCII 슬러그로 생성된다', () => {
     const zones = getSeedVerifiedZones();
-    expect(zones.length).toBe(26);
+    expect(zones.length).toBe(50);
 
     const slugs = zones.map((z) => z.slug);
-    expect(new Set(slugs).size).toBe(26);
+    expect(new Set(slugs).size).toBe(50);
     for (const slug of slugs) {
       expect(slug).toMatch(/^[a-z0-9-]+$/);
     }
@@ -29,6 +29,11 @@ describe('pSEO zones library (Agent 02)', () => {
     expect(slugs).toContain('gwangjin-jayang-4a');
     expect(slugs).toContain('yongsan-seogye-33');
     expect(slugs).toContain('eunpyeong-sinsa-237');
+    expect(slugs).toContain('gangseo-gonghang-55-327-moatown');
+    expect(slugs).toContain('mapo-ahyeon-1');
+    expect(slugs).toContain('jung-sindang-10');
+    expect(slugs).toContain('gangseo-banghwa-2');
+    expect(slugs).toContain('seocho-yangjae-374-moatown');
   });
 
   it('withKoreanParticle이 받침 유무에 따라 자연스러운 조사를 붙인다', () => {
