@@ -238,73 +238,91 @@ function InspectNewContent() {
         </div>
       )}
 
-      {/* 상단 대상 물건 요약 / 입력 바 */}
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-        <div className="flex items-start gap-2.5 flex-1">
-          <MapPin className="h-5 w-5 text-[#0F172A] shrink-0 mt-0.5" />
-          <div className="space-y-1.5 flex-1">
-            <p className="text-xs font-bold text-[#475569]">정밀 검사 대상 서울 주소</p>
-            {editingAddress ? (
-              <div className="space-y-2">
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    ref={addressInputRef}
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="서울 지번 또는 도로명 입력 (예: 영등포구 신길동 116-1)"
-                    className="rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm w-full sm:flex-1 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
-                  />
-                  <input
-                    type="text"
-                    value={unitName}
-                    onChange={(e) => setUnitName(e.target.value)}
-                    placeholder="동 · 호수 (선택)"
-                    className="rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm w-full sm:w-32 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
-                  />
-                </div>
-                {!address.trim() && (
-                  <button
-                    type="button"
-                    onClick={fillSampleAddress}
-                    className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-[#F6F7F9] px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors cursor-pointer"
-                  >
-                    <Sparkles className="h-3 w-3 text-[#0F172A]" />
-                    샘플 주소로 먼저 채우기 (영등포구 신길동 116-1)
-                  </button>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm sm:text-base font-extrabold text-[#0F172A]">
-                {address} {unitName}
-              </p>
-            )}
-            {lookupMeta?.zone && (
-              <p className="text-xs text-slate-500 tabular-nums">
-                {lookupMeta.zone.zoneName} · 권리산정기준일{' '}
-                {lookupMeta.zone.rightsCutoffDate ?? '미지정(소급 주의)'}
-              </p>
-            )}
-          </div>
+      {/* 상단 대상 물건 요약 / 입력 바 (P0-3 #3: 입력창·확정·1차 조회로 버튼 단일 수평 행 정렬) */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <MapPin className="h-4 w-4 text-[#0F172A] shrink-0" />
+          <p className="text-xs font-bold text-[#475569]">정밀 검사 대상 서울 주소</p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {address.trim() && (
-            <button
-              type="button"
-              onClick={() => setEditingAddress((v) => !v)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              {editingAddress ? '주소 확정' : '주소 변경'}
-            </button>
-          )}
-          <Link
-            href="/"
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
-          >
-            1차 조회로
-          </Link>
-        </div>
+        {editingAddress ? (
+          <div className="space-y-2.5">
+            <div className="flex flex-col md:flex-row md:items-center gap-2">
+              <input
+                ref={addressInputRef}
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="서울 지번 또는 도로명 입력 (예: 영등포구 신길동 116-1)"
+                className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full md:flex-1 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+              />
+              <input
+                type="text"
+                value={unitName}
+                onChange={(e) => setUnitName(e.target.value)}
+                placeholder="동 · 호수 (선택)"
+                className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full md:w-36 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+              />
+              <div className="flex items-center gap-2 shrink-0">
+                {address.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingAddress(false)}
+                    className="rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    주소 확정
+                  </button>
+                )}
+                <Link
+                  href="/"
+                  className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-3.5 py-2.5 text-xs font-semibold text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors whitespace-nowrap"
+                >
+                  1차 조회로
+                </Link>
+              </div>
+            </div>
+
+            {!address.trim() && (
+              <button
+                type="button"
+                onClick={fillSampleAddress}
+                className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-[#F6F7F9] px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors cursor-pointer"
+              >
+                <Sparkles className="h-3 w-3 text-[#0F172A]" />
+                샘플 주소로 먼저 채우기 (영등포구 신길동 116-1)
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-sm sm:text-base font-extrabold text-[#0F172A] truncate">
+                {address} {unitName}
+              </p>
+              {lookupMeta?.zone && (
+                <p className="text-xs text-[#64748B] font-mono-num">
+                  {lookupMeta.zone.zoneName} · 권리산정기준일{' '}
+                  {lookupMeta.zone.rightsCutoffDate ?? '미지정(소급 주의)'}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setEditingAddress(true)}
+                className="rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                주소 변경
+              </button>
+              <Link
+                href="/"
+                className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-3.5 py-2 text-xs font-semibold text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors whitespace-nowrap"
+              >
+                1차 조회로
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Step 1: 로컬 PII 마스킹 업로더 (다이어트된 3개 핵심 블록) */}

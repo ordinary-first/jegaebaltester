@@ -112,9 +112,9 @@ export default async function ZoneDetailPage({
           서울 정비구역 전체 목록
         </Link>
 
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800 tabular-nums">
-          <CalendarClock className="h-3.5 w-3.5" />
-          검수 완료(VERIFIED) · 최종 업데이트: {modifiedDateLabel}
+        <div className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F6F7F9] px-3 py-1 font-semibold text-[#334155] font-mono-num">
+          <CalendarClock className="h-3.5 w-3.5 text-[#0F172A]" />
+          고시문 검수완료 · 최종 업데이트: {modifiedDateLabel}
         </div>
       </div>
 

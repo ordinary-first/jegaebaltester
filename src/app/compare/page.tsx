@@ -312,12 +312,12 @@ export default function ComparePage() {
 
   return (
     <div className="bg-white min-h-screen">
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-28 space-y-6">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-36 space-y-6">
         <section className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-6">
           <div className="space-y-1.5">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.02em] text-[#64748B]">
               <Columns3 className="h-3.5 w-3.5 text-[#0F172A]" />
-              COMPARE MATRIX · 17 RULES STANDARD
+              후보 비교표 · 17대 법령 기준
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
               임장 후보 최대 3건 나란히 리스크·분담금 비교
@@ -596,16 +596,24 @@ export default function ComparePage() {
         )}
       </div>
 
-      {/* 하단 고정 3건 패스 전환 바 — 선택 건수({comparedCount}채) 동적 바인딩 */}
+      {/* 하단 고정 3건 패스 전환 바 — 초기 0채 플래시 방지 + 로드 후 선택 건수({comparedCount}채) 동적 바인딩 */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-[#0B1120] px-4 py-3.5 text-white">
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm font-bold text-slate-100 text-center sm:text-left font-mono-num">
-            지금 비교 중인 <span className="text-white underline underline-offset-4">{comparedCount}채</span> 전체 잠금 해제 —{' '}
-            <span>3건 60일 패스 59,000원</span>{' '}
-            <span className="text-slate-400 font-normal font-sans">
-              (단건 3회 대비 28,000원 절약)
-            </span>
-          </p>
+          {loading ? (
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-300">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" />
+              비교 후보 불러오는 중...
+            </p>
+          ) : (
+            <p className="text-xs sm:text-sm font-bold text-slate-100 text-center sm:text-left font-mono-num">
+              지금 비교 중인{' '}
+              <span className="text-white underline underline-offset-4">{comparedCount}채</span>{' '}
+              전체 잠금 해제 — <span>3건 60일 패스 59,000원</span>{' '}
+              <span className="text-slate-400 font-normal font-sans">
+                (단건 3회 대비 28,000원 절약)
+              </span>
+            </p>
+          )}
           <Link
             href="/inspect/new?plan=pack3"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors shrink-0"

@@ -48,9 +48,9 @@ export default async function ZonesIndexPage() {
       <section className="w-full bg-white bg-cadastre-grid border-b border-[#E5E7EB]">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12 space-y-6">
           <header className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-wider text-[#64748B] font-mono-num uppercase">
+            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.01em] text-[#64748B]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0F172A]" />
-              SEOUL GAZETTE VERIFIED DIRECTORY · 매주 목요일 서울시보 고시 검수 확대
+              서울시보 검수 디렉토리 · 매주 목요일 고시문 기준 확대
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-tight">
               서울 주요 정비구역 권리산정기준일 · 토허제 디렉토리

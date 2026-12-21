@@ -135,8 +135,8 @@ export function ContrastTableSection() {
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
-          COMPARISON MATRIX
+        <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+          기존 대안과의 비교
         </p>
         <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#0F172A] leading-snug">
           ChatGPT는 지난주 목요일 서울시보를 모르고, 중개사는 계약이 돼야 수수료를 받습니다
@@ -232,8 +232,8 @@ export function WeaponDemoAndRulesSection() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
-          03 / INTERACTIVE DEFENSE KIT
+        <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+          03 · 계약 현장 방어 무기
         </p>
         <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
           결제 후 1분, 계약 테이블 위에서 바로 꺼내 쓰는 4가지 방어 무기
@@ -308,8 +308,8 @@ export function WeaponDemoAndRulesSection() {
         )}
 
         {tab === 'kakao' && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-4">
               <p className="text-xs sm:text-sm font-bold text-[#0F172A]">
                 톤을 눌러보세요 — 내 매물 주소·자치구가 자동 입력된 카톡 문구가 생성됩니다
               </p>
@@ -331,27 +331,86 @@ export function WeaponDemoAndRulesSection() {
               </div>
             </div>
 
-            {/* 카카오톡 말풍선 체험 (실제 메신저 질감 유지) */}
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
-                <span>중개사님께 바로 보내는 카톡 미리보기</span>
-                <span className="font-mono text-[#0F172A]">
-                  {KAKAO_DEMO_TONES[kakaoTone].label} · {KAKAO_DEMO_TONES[kakaoTone].badge}
-                </span>
-              </div>
-              <div className="ml-auto max-w-2xl rounded-xl rounded-tr-xs border border-[#E5E7EB] bg-[#FEE500] px-4 py-3.5 text-xs sm:text-sm font-semibold text-[#0F172A] leading-relaxed">
-                {KAKAO_DEMO_TONES[kakaoTone].message}
-              </div>
-            </div>
+            {/* P0-3 #2: 미니멀 모바일 채팅창 프레임(폭 360~400px) + 우측 가이드 & CTA 균형 배치 */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-7 flex justify-center">
+                <div className="w-full max-w-[390px] rounded-2xl border border-[#CBD5E1] bg-[#EEF2F6] shadow-sm overflow-hidden">
+                  {/* 모바일 채팅창 상단 헤더 */}
+                  <div className="bg-white border-b border-[#E5E7EB] px-4 py-3 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0F172A] text-[11px] font-bold text-white">
+                        중
+                      </span>
+                      <div>
+                        <p className="text-xs font-extrabold text-[#0F172A] leading-tight">
+                          담당 공인중개사
+                        </p>
+                        <p className="text-[10px] text-[#64748B]">
+                          {KAKAO_DEMO_TONES[kakaoTone].label} · {KAKAO_DEMO_TONES[kakaoTone].badge}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-medium text-[#94A3B8]">
+                      1:1 대화
+                    </span>
+                  </div>
 
-            <div className="flex justify-end">
-              <Link
-                href="/inspect/new?plan=pack3"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
-              >
-                <span>내 매물 주소로 맞춤 카톡·특약 패키지 만들기</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+                  {/* 채팅 본문 영역 */}
+                  <div className="px-4 py-5 space-y-3 min-h-[168px] flex flex-col justify-between">
+                    <div className="flex justify-center">
+                      <span className="rounded-full bg-slate-900/10 px-2.5 py-0.5 text-[10px] font-medium text-[#475569]">
+                        오늘
+                      </span>
+                    </div>
+
+                    {/* 우측 정렬 노란 말풍선 + 말풍선 꼬리 + 좌측 하단 오후 2:14 */}
+                    <div className="flex items-end justify-end gap-1.5">
+                      <span className="text-[10px] text-[#64748B] shrink-0 pb-0.5 font-mono-num">
+                        오후 2:14
+                      </span>
+                      <div className="relative max-w-[270px] rounded-2xl rounded-tr-sm bg-[#FEE500] px-3.5 py-2.5 text-xs font-semibold text-[#0F172A] leading-[1.6] shadow-2xs">
+                        {/* 말풍선 우측 상단 꼬리 */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-1.5 top-2.5 h-0 w-0 border-y-[5px] border-y-transparent border-l-[7px] border-l-[#FEE500]"
+                        />
+                        {KAKAO_DEMO_TONES[kakaoTone].message.replace(/^"|"$/g, '')}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 하단 채팅 입력 바 */}
+                  <div className="bg-white border-t border-[#E5E7EB] px-3.5 py-2.5 flex items-center justify-between text-[11px] text-[#94A3B8]">
+                    <span>복사한 문구를 그대로 붙여넣으세요</span>
+                    <span className="rounded bg-[#0F172A] px-2 py-0.5 text-[10px] font-bold text-white">
+                      전송
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 우측 활용 설명 및 전환 CTA */}
+              <div className="lg:col-span-5 space-y-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-bold text-[#64748B]">
+                    선택된 톤 · {KAKAO_DEMO_TONES[kakaoTone].label}
+                  </p>
+                  <h3 className="text-base font-extrabold text-[#0F172A] leading-snug">
+                    {KAKAO_DEMO_TONES[kakaoTone].badge}에 그대로 복사해 보내세요
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#475569] leading-[1.65]">
+                    리포트 잠금 해제 시 내가 조회한 지번·구역명이 자동으로 반영된 3단계 카톡 문구와, 상대가 서류를 거부할 때 바로 쓰는 반박 대본 4종이 함께 생성됩니다.
+                  </p>
+                </div>
+
+                <Link
+                  href="/inspect/new?plan=pack3"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-3 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
+                >
+                  <span>내 매물 주소로 맞춤 카톡·특약 만들기</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         )}
@@ -359,8 +418,8 @@ export function WeaponDemoAndRulesSection() {
         {tab === 'lie_clause' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB]">
             <div className="space-y-2">
-              <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#DC2626]">
-                LIE DETECTOR · 4대 거부 멘트 대응
+              <p className="text-xs font-bold text-[#DC2626]">
+                거부 멘트 대응 · 4대 거짓말 탐지기
               </p>
               <p className="text-sm font-bold text-[#0F172A]">
                 &ldquo;뭘 그렇게 까다롭게 굴어? 싫으면 딴 사람한테 팔게&rdquo;
@@ -370,8 +429,8 @@ export function WeaponDemoAndRulesSection() {
               </p>
             </div>
             <div className="pt-4 md:pt-0 md:pl-6 space-y-2">
-              <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#64748B]">
-                CLAUSE &amp; DECLARATION · 도정법 제122조
+              <p className="text-xs font-bold text-[#64748B]">
+                계약서 특약 · 도정법 제122조 확인서
               </p>
               <p className="text-xs sm:text-sm text-[#334155] leading-[1.65]">
                 &ldquo;매도인(배우자·동일 세대원 포함)의 구역 내 타 물권 보유로 단독 입주권이 제한될 경우, 매수인은 위약금 없이 계약을 해제하며 매도인은 기 수령 금원 전액을 즉시 반환한다.&rdquo;
@@ -385,8 +444,8 @@ export function WeaponDemoAndRulesSection() {
 
         {tab === 'script' && (
           <div className="space-y-3 text-xs sm:text-sm leading-relaxed">
-            <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#64748B]">
-              CALL SCRIPT · 관할 구청 주거정비과 · 조합 30초 대본
+            <p className="text-xs font-bold text-[#64748B]">
+              전화 대본 · 관할 구청 주거정비과 · 조합 30초 확인
             </p>
             <ol className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-[#334155]">
               <li className="py-3">

@@ -20,10 +20,10 @@ export default function HeroSplitSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* 좌측 7컬럼: 초압축 핀테크·리걸테크 위계 */}
           <div className="lg:col-span-7 space-y-5">
-            {/* 1. 동기화 라인 (알약 배경 삭제 · 모노스페이스 무채색 텍스트) */}
-            <div className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.04em] text-[#64748B] font-mono-num">
+            {/* 1. 동기화 라인 (알약 배경 삭제 · 한국어 공식 레이블) */}
+            <div className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.01em] text-[#64748B] font-mono-num">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              <span>SEOUL GAZETTE SYNC · 2026.12.17(목) 서울시보 25개구 반영</span>
+              <span>서울시보 동기화 · 2026.12.17(목) 서울 25개구 최신 반영</span>
             </div>
 
             {/* 2. 48px 대칭 2줄 H1 */}

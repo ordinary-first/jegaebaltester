@@ -22,6 +22,40 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-21 | REMOTE] 16번 4차 프로덕트 크래프트 & 화이트 공식 진단서 UI 패치 (P0-1~P0-3 완료)
+
+#### 1) 변경사항
+- **문서 보관 (`docs/16_CRAFT_AND_LIGHT_REPORT_UI_PATCH.md`)**: 4차 프로덕트 크래프트 & 라이트 공식 진단서 패치 명세서 GitHub 동기화.
+- **P0-1 (Hero 우측 화이트 공식 진단서 리디자인)**:
+  - `src/components/xray/XrayReportMockCard.tsx`: 개발자 다크모드(`#0B1120`) 위젯 전면 폐기 → 순백 종이 카드(`#FFFFFF`) + `1px solid #CBD5E1` + 상단 `3px` 딥 네이비(`#0F172A`) 악센트 바 + 1겹 평탄화 레이아웃 적용.
+  - 상단 헤더(`물딱지 X-ray 진단서 · 샘플` / `현금청산 고위험` 레드 보더 사각 스탬프), 핵심 판정 1줄(`입주권 탈락 위험` 강조), 텍스트형 요약 스트립(`위험(RED) 1 · 주의(ORANGE) 1 · 1단계 미검출 15`), 미니멀 언더라인 탭(`타임라인 충돌` | `등기부 취소선` | `복붙 방어 특약`), **"입주권 마지노선 돌파" 2분할 면적 다이어그램**(`2003.12.30` 세로 점선 기준 좌측 `#F8FAFC` 안전 구간 / 우측 `#FEF2F2` 위험 구간 + `2004.06.15 전환 (+168일 초과)` 핀 마커), `1px` 수평선 아래 2열 기준일 타이포, 연한 슬레이트 액션 푸터 바(`#F8FAFC`) 적용.
+  - `src/components/xray/RegistryStrikethroughMock.tsx`: `light` 테마를 화이트 공식 진단서 톤(파스텔 `bg-emerald-50`·알약 제거, `1px` 헤어라인)에 맞춰 정제.
+- **P0-2 (전역 영문 개발자 아이브로우·레이블 한국어 전면 교체 — Zero-Jargon)**:
+  - `src/components/home/HeroSplitSection.tsx`, `src/app/page.tsx`, `src/components/home/LandingInteractiveSections.tsx`, `src/components/LocalPdfMaskUploader.tsx`, `src/app/compare/page.tsx`, `src/app/zones/page.tsx`, `src/app/zones/[slug]/page.tsx`: `SEOUL GAZETTE SYNC`, `SPECIMEN`, `DETERMINISTIC ENGINE`, `01 / DUAL SHIELD PROTOCOL`, `STAGE 01/02`, `02 / REAL DETECTION ARCHIVE`, `COMPARISON MATRIX`, `03 / INTERACTIVE DEFENSE KIT`, `04 / TRANSPARENT PRICING`, `05 / SEOUL ZONES DIRECTORY`, `VERIFIED`, `STEP 01 / ZERO-PII LOCAL SCAN`, `COMPARE MATRIX`, `LIE DETECTOR`, `CLAUSE & DECLARATION`, `CALL SCRIPT` 등 영문 개발자 용어를 전부 단정한 한국어 공식 레이블로 1:1 교체.
+- **P0-3 (전 구간 1px UI 마감 패치 5종)**:
+  - `src/app/page.tsx`: Before/After 3열 카드 상단 현장 멘트 영역에 고정 최소 높이(`lg:min-h-[108px]` · 인용문 `lg:min-h-[42px]`)를 적용해 데스크톱 3열 카드의 수평 경계선을 1px 오차 없이 정렬.
+  - `src/components/home/LandingInteractiveSections.tsx`: 카톡 3톤 데모를 폭 `390px` 미니멀 모바일 채팅창 프레임(상단 `담당 공인중개사` 헤더, `#EEF2F6` 배경, `오늘` 디바이더, 우측 정렬 `#FEE500` 말풍선 + 말풍선 꼬리 + `오후 2:14` 타임스탬프) + 우측 가이드/CTA 2단 균형 레이아웃으로 격상.
+  - `src/app/inspect/new/page.tsx`: 상단 대상 주소 카드에서 주소 입력창 · 동/호수 입력창 · `주소 확정` · `1차 조회로` 버튼을 단일 수평 행(`md:flex-row md:items-center`)으로 축 정렬.
+  - `src/app/compare/page.tsx`: `loading` 중 하단 고정 바의 `0채` 플래시를 제거하고 `비교 후보 불러오는 중...` 스켈레톤 문구 후 즉시 `3채`를 노출하도록 교정, 메인 컨테이너 하단 패딩을 `pb-36`으로 확보해 `84㎡ 추정 추가분담금`과 `상세 리포트` 버튼이 하단 고정 바에 가려지지 않도록 해소.
+  - `src/components/zones/ZonesFilterGrid.tsx`: 필터 탭의 괄호 숫자 `(12)`와 상단 카운터(`표시 중 12개 구역 / 자치구 8곳`)를 제거하고 `전체`·자치구명 칩 + 우측 `매주 목요일 서울시보 고시 기준 확대 중` 문구로 절제.
+
+#### 2) 진행사항
+- **완료**:
+  - QA 금지 패턴 스캔(영문 개발자 용어 0건, 파스텔 3색·노란 아코디언·`emerald` 2단계 CTA·옛 블루 CTA 0건, 레거시 카피/금지어 0건): **PASS**
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 47/47 PASS / Next.js 프로덕션 빌드 통과**
+- **남은 항목 (운영자 직접 확인 사항만 남음)**:
+  - 유료 결제 실제 개시 전 래피드 입금 계좌·판매자 정보 등록
+
+#### 3) 결정 사유 (Why)
+- 3억~8억 부동산을 거래하는 한국 3040 매수자에게 개발자 다크모드 터미널 위젯과 영어 대문자 인덱스는 신뢰보다 거리감을 줄 수 있으므로, 대법원 등기부·토스·카카오뱅크 수준의 순백 공식 진단서와 한국어 레이블로 인지적 적합성(Cognitive Fit)을 극대화했다.
+- `/compare`에서 비동기 API 응답 전 `compared.length === 0`이 하단 고정 바에 순간 노출되던 버그를 `loading` 조건 분기로 원천 차단하고, `pb-36` 여백으로 하단 핵심 비교 행의 가독성을 확보했다.
+
+#### 4) 주의사항 (Gotchas)
+- `XrayReportMockCard.tsx`의 하단 버튼이 `#hero-lookup-section`과 `#seoul-address`를 참조하므로 해당 DOM ID는 유지해야 한다.
+- `ZonesFilterGrid.tsx` 필터 칩 및 `/zones` 상단에는 초기 구역 수(`12`)를 강조하는 괄호 숫자·카운터를 다시 넣지 말 것.
+
+---
+
 ### [2026-12-21 | REMOTE] 15번 비주얼 권위 리브랜딩(탈 AI 티) & v3 패치 — P0-1~P0-3 · P1-1 완료
 
 #### 1) 변경사항

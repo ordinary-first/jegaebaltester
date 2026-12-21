@@ -37,15 +37,15 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
 
   return (
     <div className="space-y-6">
-      {/* 상단 자치구 필터 탭 + 카운트 바 */}
+      {/* 상단 자치구 필터 탭 (괄호 숫자·카운터 노출 절제) */}
       <div className="flex flex-col gap-3 border-b border-[#E5E7EB] pb-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
             <MapPin className="h-4 w-4 text-[#0F172A]" />
             <span>서울특별시 고시 검수 구역 필터</span>
           </div>
-          <span className="text-xs font-semibold text-[#64748B] font-mono-num">
-            표시 중 {filteredZones.length}개 구역 / 자치구 {guTabs.length}곳
+          <span className="text-xs font-medium text-[#64748B]">
+            매주 목요일 서울시보 고시 기준 확대 중
           </span>
         </div>
 
@@ -59,16 +59,16 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
             role="tab"
             aria-selected={selectedGu === 'ALL'}
             onClick={() => setSelectedGu('ALL')}
-            className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer font-mono-num ${
+            className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
               selectedGu === 'ALL'
                 ? 'border-[#0F172A] bg-[#0F172A] text-white'
                 : 'border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A]'
             }`}
           >
-            전체 ({zones.length})
+            전체
           </button>
 
-          {guTabs.map(([guName, count]) => {
+          {guTabs.map(([guName]) => {
             const active = selectedGu === guName;
             return (
               <button
@@ -77,13 +77,13 @@ export default function ZonesFilterGrid({ zones }: ZonesFilterGridProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedGu(guName)}
-                className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer font-mono-num ${
+                className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   active
                     ? 'border-[#0F172A] bg-[#0F172A] text-white'
                     : 'border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A]'
                 }`}
               >
-                {guName} ({count})
+                {guName}
               </button>
             );
           })}

@@ -52,8 +52,8 @@ export default async function HomePage() {
       <section className="bg-[#F6F7F9] border-b border-[#E5E7EB]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20 space-y-8">
           <div className="text-center space-y-3 max-w-3xl mx-auto">
-            <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
-              01 / DUAL SHIELD PROTOCOL
+            <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+              01 · 2단계 안전 프로토콜
             </p>
             <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
               재개발에서는 &lsquo;집&rsquo;이 멀쩡해도
@@ -75,8 +75,8 @@ export default async function HomePage() {
           {/* 2단 연결 카드 (파스텔 제거: 좌 순백 1px 보더 / 우 다크 계측기 #0B1120) */}
           <div className="flex flex-col md:flex-row items-stretch gap-4">
             <div className="flex-1 rounded-xl border border-[#E5E7EB] bg-white p-6 space-y-2.5">
-              <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#64748B] font-mono">
-                STAGE 01 · 1분 자동 판독
+              <p className="text-xs font-bold text-[#64748B]">
+                1단계 · 1분 자동 판독
               </p>
               <h3 className="text-lg font-bold text-[#0F172A]">
                 집의 17대 법령·공부 함정 X-ray
@@ -93,8 +93,8 @@ export default async function HomePage() {
             </div>
 
             <div className="flex-1 rounded-xl bg-[#0B1120] text-slate-100 p-6 space-y-2.5">
-              <p className="text-xs font-semibold tracking-[0.06em] uppercase text-slate-400 font-mono">
-                STAGE 02 · 계약 현장 방어
+              <p className="text-xs font-bold text-slate-400">
+                2단계 · 계약 현장 방어
               </p>
               <h3 className="text-lg font-bold text-white">
                 집주인 숨은 다물권 차단 무기 4종
@@ -116,8 +116,8 @@ export default async function HomePage() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="space-y-2">
-                <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
-                  02 / REAL DETECTION ARCHIVE
+                <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+                  02 · 실제 적발 사례
                 </p>
                 <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
                   등기부만 대충 보고 계약했다가 걸리는 대표 함정 3가지
@@ -136,13 +136,13 @@ export default async function HomePage() {
                     key={item.code}
                     className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden flex flex-col"
                   >
-                    {/* 상단 #F6F7F9: 현장에서 듣는 말 */}
-                    <div className="bg-[#F6F7F9] px-5 py-4 space-y-2 border-b border-[#E5E7EB]">
+                    {/* 상단 #F6F7F9: 현장에서 듣는 말 — 3열 카드 수평 경계선 1px 정렬 */}
+                    <div className="bg-[#F6F7F9] px-5 py-4 border-b border-[#E5E7EB] flex flex-col gap-2 lg:min-h-[108px]">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#64748B]">
                         <span>현장에서 듣는 말</span>
                         <span>{item.region}</span>
                       </div>
-                      <p className="text-sm font-bold text-[#0F172A] leading-snug">
+                      <p className="text-sm font-bold text-[#0F172A] leading-snug lg:min-h-[42px] flex items-center">
                         {item.fieldQuote}
                       </p>
                     </div>
@@ -188,8 +188,8 @@ export default async function HomePage() {
       <section className="bg-[#FFFFFF] border-b border-[#E5E7EB]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20 space-y-8">
           <div className="text-center space-y-2 max-w-3xl mx-auto">
-            <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
-              04 / TRANSPARENT PRICING
+            <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+              04 · 오픈 특가 요금제
             </p>
             <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
               3억을 지키는 비용, 치킨 한 마리 값이면 충분합니다
@@ -340,8 +340,8 @@ export default async function HomePage() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="space-y-2">
-                <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
-                  05 / SEOUL ZONES DIRECTORY
+                <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+                  05 · 서울시보 검수 구역
                 </p>
                 <h2 className="text-[24px] sm:text-[32px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
                   서울 25개구 전수 조회 지원 · 주요 핵심 정비구역 고시문 집중 검수 완료
@@ -367,7 +367,7 @@ export default async function HomePage() {
                     <span>
                       {zone.gu_name} {zone.dong_name}
                     </span>
-                    <span className="font-mono text-[#475569]">VERIFIED</span>
+                    <span className="font-semibold text-[#475569]">고시문 검수완료</span>
                   </div>
                   <p className="text-sm font-bold text-[#0F172A] group-hover:underline line-clamp-1">
                     {zone.zone_name}

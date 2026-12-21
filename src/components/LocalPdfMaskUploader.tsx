@@ -123,8 +123,8 @@ export default function LocalPdfMaskUploader({
   return (
     <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-5">
       <div className="space-y-1">
-        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-[#64748B]">
-          STEP 01 / ZERO-PII LOCAL SCAN
+        <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+          1단계 · 등기부 PDF 로컬 마스킹 업로드
         </p>
         <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A]">
           등기부등본 PDF 1장 업로드 (말소사항 포함 권장)
