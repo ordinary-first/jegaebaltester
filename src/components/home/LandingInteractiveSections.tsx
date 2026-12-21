@@ -125,8 +125,31 @@ function scrollToHeroLookupInput() {
   if (input) {
     setTimeout(() => {
       input.focus({ preventScroll: true });
-    }, 450);
+      const form = input.closest('form');
+      form?.classList.add('ring-4', 'ring-slate-900/20');
+      setTimeout(() => {
+        form?.classList.remove('ring-4', 'ring-slate-900/20');
+      }, 1100);
+    }, 350);
   }
+}
+
+export function Section01LookupValve() {
+  return (
+    <div className="rounded-xl bg-[#0F172A] px-5 py-5 sm:px-6 sm:py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <p className="text-sm sm:text-[15px] font-bold text-slate-100 leading-snug">
+        지금 보고 계신 그 빌라, 3년 뒤 현금청산 대상인지 가계약 전에 먼저 확인하세요.
+      </p>
+      <button
+        type="button"
+        onClick={scrollToHeroLookupInput}
+        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-5 py-3 text-xs sm:text-sm font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+      >
+        <span>내 매물 주소 10초 무료 조회하기</span>
+        <ArrowUp className="h-4 w-4 shrink-0" />
+      </button>
+    </div>
+  );
 }
 
 export function ContrastTableSection() {
@@ -577,8 +600,10 @@ export function FinalCtaAndStickyBar() {
       {/* Section 7: 다크 옵시디언 풀-블리드 마감 CTA 배너 */}
       <section className="bg-[#0B1120] px-4 py-14 sm:py-20 text-center text-white">
         <div className="mx-auto max-w-3xl space-y-5">
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-snug">
-            오늘 밤 가계약금 넣기 전, 딱 1분만 의심하세요
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.28]">
+            3년 뒤 후회할지, 오늘 1분 확인할지
+            <br />
+            가계약금 보내기 전에만 선택할 수 있습니다
           </h2>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
             확신을 갖고 결정하거나, 3억의 손실을 피하거나 — 둘 중 하나입니다.

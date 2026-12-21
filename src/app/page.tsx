@@ -5,11 +5,43 @@ import {
   ContrastTableSection,
   FinalCtaAndStickyBar,
   LandingFaqSection,
+  Section01LookupValve,
   WeaponDemoAndRulesSection,
 } from '@/components/home/LandingInteractiveSections';
 import { formatCutoffDate, getVerifiedZones } from '@/lib/seo/zones';
 
 export const revalidate = 3600;
+
+const TIMEBOMB_STEPS = [
+  {
+    step: 'STEP 1',
+    timing: '계약 당일',
+    title: '아무 문제 없어 보임',
+    body: '깨끗한 등기부 · 중개사의 "무조건 입주권 나와요" 말에 가계약금 송금',
+    variant: 'neutral1' as const,
+  },
+  {
+    step: 'STEP 2',
+    timing: '2~4년 경과',
+    title: '기대와 이자 누적',
+    body: '매달 대출 이자를 내며 새 아파트 입주만 기다림',
+    variant: 'neutral2' as const,
+  },
+  {
+    step: 'STEP 3',
+    timing: '관리처분 직전',
+    title: '등기우편 1장 도착',
+    body: '"귀하는 조합원 분양 대상이 아닌 현금청산 대상자입니다"',
+    variant: 'alert' as const,
+  },
+  {
+    step: 'STEP 4',
+    timing: '계약 후폭풍',
+    title: '되돌릴 수 없는 손실',
+    body: '중개사 "그땐 몰랐죠" · 소송해도 기준일 위반은 번복 불가 · 감정가 강제 청산',
+    variant: 'aftermath' as const,
+  },
+];
 
 const CASH_LIQUIDATION_CONTRAST_ROWS = [
   {
@@ -20,27 +52,30 @@ const CASH_LIQUIDATION_CONTRAST_ROWS = [
   {
     label: '자산 변화',
     success: '정비사업 진행에 따른 신축 가치 상승',
-    failure: '매수가가 아닌 낮은 감정평가액 기준 정산 (수억 원 기회손실)',
+    failure: '4억에 샀어도 낮은 감정가로 강제 정산 — 매수가조차 못 건지는 경우 다수',
   },
   {
     label: '자금 상태',
     success: '조합원 지위 유지 · 정상 매도 가능',
-    failure: '청산 · 소송까지 수년간 자금 묶임 + 대출 이자 누적',
+    failure: '수년간 대출 이자만 내다 끝남 — 소송해도 기준일 위반은 뒤집지 못함',
   },
 ];
 
-const FIELD_FACT_STRIP = [
+const SELF_DECEPTION_REBUTTALS = [
   {
-    title: '팩트 01 · 생각보다 흔한 사고',
-    body: '관리처분 단계가 돼서야 "입주권이 안 나온다"는 통보를 받는 사례가 현장에서 끊이지 않습니다. 남의 일이 아니라, 검증 없이 계약한 누구에게나 벌어집니다.',
+    quote: '"등기부등본 깨끗하던데요?"',
+    rebuttal:
+      "현금청산 함정은 등기부 '현재 상태'가 아니라 말소된 과거 취소선, 2003년 다세대 전환 시점, 지목(도로) 지분에서 터집니다. 깨끗해 보이는 등기부가 가장 위험합니다.",
   },
   {
-    title: '팩트 02 · 중개사 검증의 구조적 한계',
-    body: '서울시 조례 5대 부칙과 매주 바뀌는 소급 권리산정기준일은 현장 중개사조차 전부 대조하기 어렵습니다. 계약 성사 수수료 이해관계 때문에 불리한 리스크를 끝까지 파헤쳐 주기도 어렵습니다.',
+    quote: '"경력 많은 중개사가 괜찮다던데요?"',
+    rebuttal:
+      '중개사는 계약서 도장 찍는 날 수수료를 받습니다. 매주 바뀌는 서울시보 소급 기준일과 조례 5대 부칙을 끝까지 대조해 주지도, 3년 뒤 현금청산에 법적 책임을 져주지도 않습니다.',
   },
   {
-    title: '팩트 03 · 푼돈 아끼려다 몇억을 날리는 게임',
-    body: '3억~8억짜리 집을 사면서 확인 비용 29,000원(0.007%)을 아끼거나 "설마 괜찮겠지"로 넘기는 순간, 되돌릴 수 없는 수억 원의 손실로 돌아옵니다.',
+    quote: '"급매라 오늘 안 넣으면 놓친대요"',
+    rebuttal:
+      '현금청산 피해자의 공통점은 단 하나입니다. "오늘 안 넣으면 딴 사람한테 넘어간다"는 말에 1분 확인을 건너뛴 것. 29,000원 아끼려다 몇억이 묶입니다.',
   },
 ];
 
@@ -80,7 +115,7 @@ export default async function HomePage() {
       {/* Hero (순백 #FFFFFF · 풀-블리드 지적도 모눈 그리드) */}
       <HeroSplitSection />
 
-      {/* NEW Section 01. 팩트 기반 공포 마케팅(손실회피) — 풀-블리드 #F6F7F9 */}
+      {/* Section 01. 팩트 기반 손실회피 & 4단계 시한폭탄 타임라인 — 풀-블리드 #F6F7F9 */}
       <section className="bg-[#F6F7F9] border-b border-[#E5E7EB]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20 space-y-10">
           {/* 1) 상단 헤더 (중앙 정렬) */}
@@ -89,16 +124,96 @@ export default async function HomePage() {
               01 · 왜 현금청산이 흔한가
             </p>
             <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.28]">
-              몇억짜리 거래인데도 제대로 확인 안 해서
+              계약 당일엔 아무 문제 없었습니다.
               <br />
-              나중에 현금청산 당하는 사례, 생각보다 엄청나게 많습니다
+              3년 뒤 &lsquo;현금청산 통보서&rsquo; 한 장으로 몇억이 날아갑니다
             </h2>
             <p className="text-[15px] sm:text-[16px] text-[#475569] leading-[1.68] max-w-3xl mx-auto">
-              현업 재개발 전문가들이 가장 안타까워하는 현실입니다. 일반 매수자 대부분은 &lsquo;현금청산&rsquo;이 정확히 뭔지도 모른 채, 중개사 말과 깨끗한 등기부만 믿고 전 재산이 걸린 가계약금을 송금합니다.
+              현업 재개발 전문가들이 입을 모아 경고합니다. 수억 원짜리 거래인데도 &lsquo;현금청산&rsquo;이 뭔지, 내 빌라가 해당되는지조차 모른 채 중개사 말만 믿고 계약했다가 돌이킬 수 없는 손실을 입는 사례가 현장에 넘쳐납니다.
             </p>
           </div>
 
-          {/* 2) 중앙 2열 '냉혹한 대비 카드' (동일 높이 · 파스텔 배지/아이콘 0개) */}
+          {/* 2) 신규 컴포넌트 ①: 현금청산 시한폭탄 4단계 타임라인 (단일 화이트 바 4등분) */}
+          <div className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E7EB]">
+              {TIMEBOMB_STEPS.map((item, idx) => {
+                const isAlert = item.variant === 'alert';
+                const isAftermath = item.variant === 'aftermath';
+                const isLast = idx === TIMEBOMB_STEPS.length - 1;
+                return (
+                  <div
+                    key={item.step}
+                    className={`relative p-5 sm:p-6 flex flex-col gap-2.5 ${
+                      isAlert
+                        ? 'bg-[#FEF2F2]/75'
+                        : isAftermath
+                          ? 'bg-white border-l-0 lg:border-l-2 lg:border-l-[#DC2626] max-lg:border-l-2 max-lg:border-l-[#DC2626]'
+                          : 'bg-white'
+                    }`}
+                  >
+                    {/* 데스크톱 4열 간 우측 방향 연결 화살표 */}
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className="hidden lg:inline-flex items-center justify-center absolute -right-3 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full border border-[#E5E7EB] bg-white text-[11px] font-bold text-[#64748B]"
+                      >
+                        →
+                      </span>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2 font-mono-num">
+                      <span
+                        className={`text-[11px] font-bold tracking-[0.04em] ${
+                          isAlert || isAftermath ? 'text-[#DC2626]' : 'text-[#64748B]'
+                        }`}
+                      >
+                        {item.step}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          isAlert
+                            ? 'text-[#DC2626]'
+                            : isAftermath
+                              ? 'text-[#0F172A]'
+                              : 'text-[#64748B]'
+                        }`}
+                      >
+                        {item.timing}
+                      </span>
+                    </div>
+
+                    <h3
+                      className={`text-[15px] sm:text-base font-extrabold leading-snug ${
+                        isAlert
+                          ? 'text-[#DC2626]'
+                          : isAftermath
+                            ? 'text-[#0F172A]'
+                            : item.variant === 'neutral2'
+                              ? 'text-[#334155]'
+                              : 'text-[#475569]'
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+
+                    <p
+                      className={`text-xs sm:text-[13px] leading-[1.65] font-mono-num ${
+                        isAlert
+                          ? 'font-bold text-[#DC2626]'
+                          : isAftermath
+                            ? 'font-semibold text-[#0F172A]'
+                            : 'text-[#475569]'
+                      }`}
+                    >
+                      {item.body}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3) 중앙 2열 '냉혹한 대비 카드' (동일 높이 · 구체적 손실 문구) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
             {/* 좌측 카드: 정상 입주권 취득 */}
             <article className="rounded-xl border border-[#E5E7EB] bg-white overflow-hidden flex flex-col">
@@ -144,7 +259,7 @@ export default async function HomePage() {
                     <dt className="sm:col-span-3 text-xs font-bold text-[#64748B]">
                       {row.label}
                     </dt>
-                    <dd className="sm:col-span-9 text-sm font-bold text-[#DC2626] leading-[1.6]">
+                    <dd className="sm:col-span-9 text-sm font-bold text-[#DC2626] leading-[1.6] font-mono-num">
                       {row.failure}
                     </dd>
                   </div>
@@ -153,28 +268,31 @@ export default async function HomePage() {
             </article>
           </div>
 
-          {/* 3) 하단 3열 '현장 팩트 스트립' (파스텔 박스 금지 · 모노크롬 타이포 그리드) */}
+          {/* 4) 하단 3열 스트립: 독자의 3대 자기기만 격파 (모노크롬 타이포 그리드) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-[#E5E7EB] pt-7">
-            {FIELD_FACT_STRIP.map((fact, idx) => (
+            {SELF_DECEPTION_REBUTTALS.map((item, idx) => (
               <div
-                key={fact.title}
-                className={`space-y-1.5 ${
+                key={item.quote}
+                className={`space-y-2 ${
                   idx > 0 ? 'md:border-l md:border-[#E5E7EB] md:pl-6' : ''
                 }`}
               >
-                <p className="text-sm font-extrabold text-[#0F172A] font-mono-num">
-                  {fact.title}
+                <p className="text-[15px] font-extrabold text-[#0F172A] leading-snug">
+                  {item.quote}
                 </p>
                 <p className="text-xs sm:text-sm text-[#475569] leading-[1.68] font-mono-num">
-                  {fact.body}
+                  {item.rebuttal}
                 </p>
               </div>
             ))}
           </div>
+
+          {/* 5) 신규 컴포넌트 ②: Section 01 최하단 '즉시 조회 전환 밸브' */}
+          <Section01LookupValve />
         </div>
       </section>
 
-      {/* Section 02. 2단계 안전 프로토콜 (기존 01에서 이동 · 브릿지 리드 추가 · 중복 아코디언 제거) — 풀-블리드 #FFFFFF */}
+      {/* Section 02. 2단계 안전 프로토콜 — 풀-블리드 #FFFFFF */}
       <section className="bg-[#FFFFFF] border-b border-[#E5E7EB]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20 space-y-8">
           <div className="text-center space-y-3 max-w-3xl mx-auto">
@@ -182,7 +300,7 @@ export default async function HomePage() {
               02 · 2단계 안전 프로토콜
             </p>
             <p className="text-sm sm:text-[15px] font-semibold text-[#475569] leading-relaxed">
-              공부(등기부·건축물대장)만 대충 봐도 이렇게 위험한데, 더 무서운 함정이 하나 더 있습니다.
+              등기부·기준일 함정만 피해도 끝이 아닙니다. 현장에서 가장 억울하게 당하는 함정이 하나 더 있습니다.
             </p>
             <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
               재개발에서는 &lsquo;집&rsquo;이 멀쩡해도
@@ -319,8 +437,10 @@ export default async function HomePage() {
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
               05 · 오픈 특가 요금제
             </p>
-            <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.25]">
-              3억을 지키는 비용, 치킨 한 마리 값이면 충분합니다
+            <h2 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.28] font-mono-num">
+              4억짜리 계약을 지키는데,
+              <br />
+              29,000원을 아낄 이유는 없습니다
             </h2>
           </div>
 
