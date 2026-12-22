@@ -71,12 +71,12 @@ export default function HeroSplitSection() {
                   </span>
                 </div>
 
-                <h1 className="text-[28px] min-[390px]:text-[30px] md:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.03em] text-[#111827] leading-[1.24] break-keep">
+                <h1 className="text-[24px] min-[390px]:text-[25px] min-[414px]:text-[29px] md:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.035em] text-[#111827] leading-[1.25] break-keep">
                   &ldquo;입주권 무조건 나와요&rdquo;
                   <br />
                   확인 없이 도장 찍는 순간,
                   <br />
-                  <span className="text-[#DC2626]">수억 원과 5년 세월이 잠깁니다</span>
+                  <span className="text-[#DC2626] whitespace-nowrap">수억 원과 5년 세월이 잠깁니다</span>
                 </h1>
 
                 <p className="text-[14.5px] min-[390px]:text-[15.5px] md:text-[15.5px] text-[#334155] leading-[1.55] break-keep max-w-xl">
