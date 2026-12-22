@@ -120,7 +120,7 @@ export default function AddressSearchForm({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <div className="w-28 sm:w-28 flex items-center">
+            <div className="w-24 sm:w-28 flex items-center shrink-0">
               <label htmlFor="unit-name" className="sr-only">
                 동 · 호수 (선택)
               </label>
@@ -130,22 +130,22 @@ export default function AddressSearchForm({
                 value={unitName}
                 onChange={(e) => setUnitName(e.target.value)}
                 placeholder="동·호수(선택)"
-                className="w-full bg-transparent py-2.5 px-2.5 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none"
+                className="w-full bg-transparent py-2.5 px-2 sm:px-2.5 text-[13px] sm:text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer shrink-0"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0F172A] px-3 sm:px-4 py-2.5 text-[13px] sm:text-sm font-bold text-white whitespace-nowrap hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer shrink-0"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>조회 중</span>
+                  <span>검증 중</span>
                 </>
               ) : (
-                <span>무료 1차 조회</span>
+                <span>내 집 물딱지 여부 무료 검증</span>
               )}
             </button>
           </div>

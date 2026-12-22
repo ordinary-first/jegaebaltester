@@ -9,6 +9,21 @@ import XrayReportMockCard from '@/components/xray/XrayReportMockCard';
 
 const STICKY_HEADER_OFFSET_PX = 68;
 
+const SEOUL_EVIDENCE_CASES = [
+  {
+    label: '상도15구역 신축 빌라',
+    badge: '소급 기준일 돌파 · 87가구 위기',
+  },
+  {
+    label: '후암·상도동 근생빌라',
+    badge: '상가 무단 주거 · 입주권 박탈',
+  },
+  {
+    label: '집주인 숨은 다물권',
+    badge: '등기부 미표기 · 강제 현금청산',
+  },
+] as const;
+
 export default function HeroSplitSection() {
   const [lookupResult, setLookupResult] = useState<LookupSuccessData | null>(null);
   const [lookupUnit, setLookupUnit] = useState('');
@@ -41,14 +56,13 @@ export default function HeroSplitSection() {
         id="hero-lookup-section"
         className="bg-[#FFFFFF] border-b border-[#E2E8F0]"
       >
-        {/* 모바일(md 미만): 1페이지 풀스크린(100dvh - 57px) 2존 배치 / 데스크톱(md 이상): 기존 2컬럼 스플릿 유지 */}
-        <div className="mx-auto max-w-6xl mobile-hero-fullscreen flex flex-col px-5 pt-6 pb-4 md:block md:px-4 md:py-8 lg:py-9">
+        {/* 모바일(md 미만): 1페이지 풀스크린(100dvh - 57px) 중앙 증거 카드 배치 / 데스크톱(md 이상): 기존 2컬럼 스플릿 유지 */}
+        <div className="mx-auto max-w-6xl mobile-hero-fullscreen flex flex-col px-5 pt-5 pb-4 md:block md:px-4 md:py-8 lg:py-9">
           <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:gap-10 lg:items-center">
-            {/* 좌측 7컬럼 (모바일: 상단 경고·공감 존 ↔ 하단 엄지 행동 존) */}
-            <div className="flex-1 flex flex-col justify-between gap-6 md:block md:space-y-4 lg:col-span-7">
-              {/* 상단~중앙: 경고·공감 존 */}
-              <div className="space-y-3.5 md:space-y-4">
-                {/* 1. 서울시보 반영 배지 */}
+            {/* 좌측 7컬럼: 상단 훅 → 중앙 서울 현금청산 3대 사례 카드 → 하단 엄지 행동 존 */}
+            <div className="flex-1 flex flex-col justify-between gap-4 md:block md:space-y-4 lg:col-span-7">
+              {/* 상단: 상태 배지 + 3줄 비가역성 헤드라인 + 2줄 직격 서브카피 */}
+              <div className="space-y-2.5 md:space-y-3">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-1 text-xs font-medium text-[#64748B] font-mono-num">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
                   <span className="md:hidden">서울시보 반영 · 2026.12.21</span>
@@ -57,34 +71,50 @@ export default function HeroSplitSection() {
                   </span>
                 </div>
 
-                {/* 2. H1 헤드라인 (모바일 29~32px 대형 위계 / 데스크톱 34~39px 유지) */}
-                <h1 className="text-[29px] min-[390px]:text-[31px] md:text-[34px] lg:text-[39px] font-extrabold tracking-[-0.03em] text-[#111827] leading-[1.25] break-keep">
+                <h1 className="text-[28px] min-[390px]:text-[30px] md:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.03em] text-[#111827] leading-[1.24] break-keep">
                   &ldquo;입주권 무조건 나와요&rdquo;
                   <br />
-                  가계약금 쏘기 전, 1분만 검증하세요
+                  확인 없이 도장 찍는 순간,
+                  <br />
+                  <span className="text-[#DC2626]">수억 원과 5년 세월이 잠깁니다</span>
                 </h1>
 
-                {/* 3-A. 모바일 전용 강조 경고 본문 (경각심 + 사업별 기준 한계 경고) */}
-                <p className="md:hidden mt-4 text-[15.5px] min-[390px]:text-[16.5px] text-[#334155] leading-[1.65] break-keep">
-                  설마 남의 얘기겠거니 하고 넘겼다가, 등기부 깨끗한 빌라를 사고도{' '}
-                  <strong className="font-bold text-[#0F172A]">현금청산(물딱지)</strong> 되는
-                  일이 의외로 많습니다. 신통기획·모아타운·재개발마다{' '}
-                  <strong className="font-bold text-[#0F172A]">
-                    입주권 기준일과 따져야 할 시점이 제각각
-                  </strong>
-                  이라, 일반인이 혼자 다 확인하기는 사실상 어렵습니다.
-                </p>
-
-                {/* 3-B. 데스크톱 전용 서브카피 (기존 유지) */}
-                <p className="hidden md:block text-[15px] text-[#334155] leading-[1.6] max-w-xl">
-                  주소와 등기부 PDF 1장으로{' '}
-                  <strong className="font-bold text-[#111827]">입주권 탈락 사유 17가지</strong>를
-                  1분 만에 확인합니다.
+                <p className="text-[14.5px] min-[390px]:text-[15.5px] md:text-[15.5px] text-[#334155] leading-[1.55] break-keep max-w-xl">
+                  신통기획·모아타운·재개발마다 기준이 다 다릅니다.
+                  <br />
+                  3년 뒤 청산 통보서 받으면 소송해도 못 뒤집습니다.
                 </p>
               </div>
 
-              {/* 하단: 엄지 행동 존 (검색창 + 버튼 + 샘플 칩 + 1줄 보안 안내 + 최하단 스크롤 힌트) */}
-              <div className="space-y-3">
+              {/* 중앙: 1초 시각 증거 카드 (모바일 중앙 공백 완전 제거 · 하단 다크 바 없음) */}
+              <div className="rounded-[14px] border border-[#E2E8F0] bg-white overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div className="border-b border-red-100 bg-[#FEF2F2] px-3.5 py-2 flex items-center gap-2 text-[11.5px] font-bold text-[#DC2626]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626] shrink-0" />
+                  <span>등기부는 멀쩡했던 서울 현금청산 사례</span>
+                </div>
+                <ul className="divide-y divide-[#F1F5F9]">
+                  {SEOUL_EVIDENCE_CASES.map((item) => (
+                    <li
+                      key={item.label}
+                      className="px-3.5 py-2.5 flex items-center justify-between gap-2"
+                    >
+                      <span className="text-[12px] min-[390px]:text-[13px] font-bold text-[#111827] whitespace-nowrap">
+                        {item.label}
+                      </span>
+                      <span className="inline-flex items-center rounded-full bg-[#FEF2F2] px-2 min-[390px]:px-2.5 py-0.5 text-[10.5px] min-[390px]:text-[11px] font-bold text-[#DC2626] whitespace-nowrap font-mono-num">
+                        {item.badge}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* 하단: 검색창 직상단 행동 후킹 + 검색바 + 샘플 칩 + 보안 안내 + 스크롤 힌트 */}
+              <div className="space-y-2.5">
+                <p className="text-[13.5px] sm:text-[14px] font-bold text-[#0F172A] text-left leading-snug break-keep">
+                  이체 버튼 누르면 되돌릴 수 없습니다. 지금 10초만 확인하세요.
+                </p>
+
                 <AddressSearchForm
                   hideInlineResult
                   onResultChange={(res, unit) => {
@@ -97,11 +127,11 @@ export default function HeroSplitSection() {
                 />
 
                 {/* 모바일 전용 최하단 초경량 스크롤 힌트 */}
-                <div className="md:hidden mt-3 text-center">
+                <div className="md:hidden pt-1 text-center">
                   <button
                     type="button"
                     onClick={scrollToSamplePreview}
-                    className="inline-flex items-center justify-center py-1 text-[12px] font-medium text-[#94A3B8] hover:text-[#475569] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center py-0.5 text-[12px] font-medium text-[#94A3B8] hover:text-[#475569] transition-colors cursor-pointer"
                   >
                     아래로 내려 샘플 진단서 미리보기 ↓
                   </button>

@@ -202,19 +202,19 @@ function scrollToHeroLookupInput() {
   }
 }
 
-/* 섹션 01 하단 슬림 라이트 전환 바 (다크 네이비 대형 블록 다이어트 적용) */
+/* 섹션 01 하단 슬림 라이트 전환 바 */
 export function Section01LookupValve() {
   return (
     <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F1F5F9] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <p className="text-sm font-bold text-[#111827] leading-snug">
-        지금 보고 계신 그 빌라, 3년 뒤 현금청산 대상인지 가계약 전에 먼저 확인하세요.
+        지금 보고 계신 빌라, 3년 뒤에도 안전할까요?
       </p>
       <button
         type="button"
         onClick={scrollToHeroLookupInput}
         className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
       >
-        <span>내 매물 주소 10초 무료 조회하기</span>
+        <span>내 집 물딱지 여부 무료 검증</span>
         <ArrowUp className="h-4 w-4 shrink-0" />
       </button>
     </div>
@@ -231,7 +231,7 @@ export function ContrastTableSection() {
           기존 대안과의 비교
         </p>
         <h3 className="text-xl sm:text-[24px] font-bold tracking-[-0.025em] text-[#111827] leading-snug">
-          ChatGPT는 지난주 목요일 서울시보를 모르고, 중개사는 계약이 돼야 수수료를 받습니다
+          왜 중개사 말이나 무료 검색만으로는 내 돈을 못 지킬까요?
         </h3>
       </div>
 
@@ -328,10 +328,10 @@ export function WeaponDemoAndRulesSection() {
           04 · 계약 현장 방어 무기
         </p>
         <h2 className="text-[24px] sm:text-[29px] font-bold tracking-[-0.025em] text-[#111827] leading-[1.3]">
-          결제 후 1분, 계약 테이블 위에서 바로 꺼내 쓰는 4가지 방어 무기
+          중개사 앞에서 할 말 못 하고 도장 찍으실 건가요? 그대로 복사해 쓰는 4가지 방어 무기
         </h2>
         <p className="text-[14px] sm:text-[15px] text-[#334155] leading-[1.6] max-w-2xl">
-          중개사에게 그대로 보내는 카톡, 계약서에 바로 넣는 특약, 구청에 그대로 읽는 대본까지 완성본으로 드립니다.
+          &ldquo;원래 이런 특약 안 넣는다&rdquo;는 거절 멘트까지 미리 대비해 드립니다. 내 집 지번과 기준일이 자동으로 채워집니다.
         </p>
       </div>
 
@@ -689,24 +689,24 @@ export function FinalCtaAndStickyBar() {
   return (
     <>
       {/* 랜딩 내 유일한 다크 네이비 대형 블록 (시각적 무게 중심) */}
-      <section className="bg-[#0B1120] px-4 py-6 sm:py-8 text-center text-white">
+      <section className="bg-[#0B1120] px-4 py-12 sm:py-14 text-center text-white">
         <div className="mx-auto max-w-3xl space-y-4">
-          <h2 className="text-2xl sm:text-[32px] font-extrabold tracking-[-0.03em] leading-[1.3]">
-            3년 뒤에 후회할지, 오늘 1분 확인할지.
+          <h2 className="text-[24px] sm:text-[32px] font-extrabold tracking-[-0.03em] leading-[1.3] break-keep">
+            5년 뒤에 후회할지, 지금 10초 확인할지.
             <br />
             가계약금 보내기 전에만 고를 수 있습니다.
           </h2>
-          <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
-            안심하고 계약하거나, 몇억의 손실을 피하거나. 둘 중 하나입니다.
+          <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed break-keep">
+            이체 버튼을 누르면 어떤 소송으로도 기준일 위반을 되돌릴 수 없습니다.
           </p>
-          <div className="pt-1">
+          <div className="pt-2">
             <button
               type="button"
               onClick={scrollToHeroLookupInput}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer"
+              className="w-full sm:w-auto sm:min-w-[320px] inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 text-sm sm:text-[15px] font-extrabold text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer"
             >
-              <span>로그인 없이 내 매물 무료 1차 조회하기</span>
-              <ArrowUp className="h-4 w-4" />
+              <span>내 집 물딱지 여부 지금 바로 검증하기</span>
+              <ArrowUp className="h-4 w-4 shrink-0" />
             </button>
           </div>
         </div>
@@ -723,8 +723,8 @@ export function FinalCtaAndStickyBar() {
           onClick={scrollToHeroLookupInput}
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 py-3 text-sm font-extrabold text-white active:bg-slate-800 cursor-pointer"
         >
-          <span>내 매물 10초 무료 조회하기</span>
-          <ArrowUp className="h-4 w-4" />
+          <span>내 집 물딱지 여부 무료 검증</span>
+          <ArrowUp className="h-4 w-4 shrink-0" />
         </button>
       </div>
     </>
