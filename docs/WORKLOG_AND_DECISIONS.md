@@ -22,6 +22,33 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-22 | REMOTE] 29번 명세 — 모바일(`768px` 미만) 1페이지 풀스크린 히어로(`100dvh`) · 사업별 기준 경고 강화 · 조회 자동 스크롤 완료
+
+#### 1) 변경사항
+- **명세 보관**: `docs/29_MOBILE_FULLSCREEN_HERO_SPEC.md` 추가.
+- **모바일 1페이지 풀스크린 CSS (`src/app/globals.css`)**:
+  - `@media (max-width: 767px)` 전용 `.mobile-hero-fullscreen` 추가 (`min-height: calc(100vh - 57px)` / `100svh - 57px` / `100dvh - 57px`). 고정 `height` 대신 `min-height`를 적용해 아이폰 SE(`375×667`)에서도 겹침·잘림을 방어하고 데스크톱(`768px` 이상) 레이아웃은 100% 유지.
+- **모바일 2존 배치 · 경각심 본문 · 스크롤 힌트 · 자동 스크롤 (`src/components/home/HeroSplitSection.tsx`)**:
+  - 상단~중앙 **경고·공감 존**: 상태 배지(`서울시보 반영 · 2026.12.21`) + `29~31px` 대형 H1 + 강화된 경고 본문(`현금청산(물딱지)`·`입주권 기준일과 따져야 할 시점이 제각각` 2개 핵심 구절만 볼드 강조).
+  - 하단 **엄지 행동 존**: 주소 검색창 + `무료 1차 조회` 버튼 + 샘플 칩 2개 + 1줄 보안 안내 + 최하단 초경량 스크롤 힌트(`아래로 내려 샘플 진단서 미리보기 ↓`, 클릭 시 `#mobile-sample-preview-band`로 부드럽게 스크롤).
+  - **조회 결과 자동 스크롤**: 무료 1차 조회 또는 샘플 칩 클릭 시 `lookupSeq` 증가 및 `requestAnimationFrame`으로 결과 카드 상단(`sticky header 68px 오프셋`)으로 `smooth` 자동 스크롤. 초기 상태에서는 결과 카드 영역이 비어 있어 첫 화면이 정확히 히어로 1장으로 완결.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 11파일 57/57 PASS / Next.js 75/75 SSG 빌드 통과**
+  - GitHub `main` 푸시 및 Vercel 프로덕션 배포 `READY` + 모바일(`390×844` · `430×932` · `375×667`)·데스크톱(`1280×800`) 멀티 뷰포트 및 조회 자동 스크롤 라이브 검수 완료
+- **다음 남은 항목 (운영자 직접 실행)**:
+  - `docs/content/seo_footprint_10_articles/` 원고 10편 순차 발행 및 서치어드바이저·서치콘솔 사이트맵 제출
+  - 사업자등록번호·통신판매업신고번호 푸터 실입력
+
+#### 3) 결정 사유 (Why)
+- `flex-col justify-between`을 히어로 최외곽이 아니라 좌측 7컬럼 래퍼(`flex-1 flex flex-col justify-between gap-6 md:block`)에 적용해야 모바일에서는 상단 경고 존과 하단 엄지 행동 존이 `100dvh - 57px` 화면에 위아래로 정확히 배치되면서도, 데스크톱(`md`/`lg`)에서는 기존 2컬럼 그리드 간격에 일절 간섭하지 않는다.
+
+#### 4) 주의사항 (Gotchas)
+- 상단 고정 헤더 높이가 `h-14` (`56px`) + `border-b` (`1px`) = `57px`이므로, 향후 헤더 높이를 변경할 경우 `src/app/globals.css`의 `.mobile-hero-fullscreen` (`57px`)과 `HeroSplitSection.tsx`의 스크롤 오프셋(`STICKY_HEADER_OFFSET_PX`)을 함께 동기화해야 한다.
+
+---
+
 ### [2026-12-22 | REMOTE] 28번 명세 — 무료 1차 조회 날짜 비교 버그 수정 · 이중 전환 페이월 · 미세 마감 4건 완료
 
 #### 1) 변경사항

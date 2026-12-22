@@ -46,6 +46,14 @@ h2 {
   font-feature-settings: "tnum" 1;
 }
 
+@media (max-width: 767px) {
+  .mobile-hero-fullscreen {
+    min-height: calc(100vh - 57px);
+    min-height: calc(100svh - 57px);
+    min-height: calc(100dvh - 57px);
+  }
+}
+
 @keyframes shakeX {
   0%, 100% {
     transform: translateX(0);
