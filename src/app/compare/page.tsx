@@ -65,7 +65,7 @@ const DEMO_CANDIDATES: CompareCandidate[] = [
     isUnlocked: false,
     address: '영등포구 신길동 ○○',
     unitName: '후보 A (샘플)',
-    zoneName: '신길동 113-5 일대 (북신길 신통기획)',
+    zoneName: '북신길 신통기획 (신길동 113-5 일대)',
     overallGrade: 'RED',
     counts: { red: 1, orange: 1, yellow: 0, clear: 15 },
     rightsCutoffDate: '2026-04-24',
@@ -455,7 +455,9 @@ export default function ComparePage() {
                             {c.address}
                           </p>
                           <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
-                            {c.zoneName}
+                            {c.zoneName === '신길동 113-5 일대 (북신길 신통기획)'
+                              ? '북신길 신통기획 (신길동 113-5 일대)'
+                              : c.zoneName}
                           </p>
                           {/* 열 헤더 1줄 행동 판정 요약 바 (6px 상태 점) */}
                           <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-mono-num font-bold">

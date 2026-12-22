@@ -390,7 +390,7 @@ function InspectNewContent() {
           )}
         </button>
         <p className="text-center text-xs text-[#64748B]">
-          검사 실행 및 종합 위험 등급·적발 건수 요약 확인까지는 무료입니다.
+          검사 실행 및 입주권 탈락 사유·현장 확인 요약 보기까지는 무료입니다.
         </p>
       </div>
 

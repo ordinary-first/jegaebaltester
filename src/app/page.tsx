@@ -446,7 +446,10 @@ export default async function HomePage() {
       </section>
 
       {/* Section 05. 오픈 특가 요금제 (모바일 #F8FAFC / 데스크톱 #FFFFFF) */}
-      <section className="bg-[#F8FAFC] lg:bg-[#FFFFFF] border-b border-[#E2E8F0]">
+      <section
+        id="pricing"
+        className="scroll-mt-16 bg-[#F8FAFC] lg:bg-[#FFFFFF] border-b border-[#E2E8F0]"
+      >
         <div className="mx-auto max-w-6xl px-4 py-12 lg:py-8 space-y-5">
           <div className="text-center space-y-1.5 max-w-3xl mx-auto">
             <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">

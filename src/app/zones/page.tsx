@@ -89,7 +89,7 @@ export default async function ZonesIndexPage() {
             <div className="rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-                미지정·소급 주의 구역
+                미지정·소급 확인 필요 구역
               </span>
               <span
                 className={`text-lg font-extrabold font-mono-num ${
