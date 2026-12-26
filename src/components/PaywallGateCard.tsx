@@ -348,6 +348,10 @@ export default function PaywallGateCard({
           )}
         </button>
 
+        <p className="text-center text-[11px] text-[#64748B] leading-snug">
+          결제 완료 후 운영자 확인을 거쳐 10분 내 리포트 열람이 활성화됩니다 (리딤 코드 입력 시 즉시 열람)
+        </p>
+
         {/* 리스크 리버설 3종 */}
         <ul className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3 space-y-2 text-[11px] text-[#334155]">
           <li className="flex items-center gap-2">
@@ -359,7 +363,7 @@ export default function PaywallGateCard({
           <li className="flex items-center gap-2">
             <Gift className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
             <span>
-              <strong className="text-[#111827]">위험 적발 시 다음 매물 50% 할인:</strong> 계약 포기 시 재검사 쿠폰 지원
+              <strong className="text-[#111827]">탈락 사유 적발 시 다음 매물 50% 할인:</strong> 계약 보류 시 재검사 쿠폰 지원
             </span>
           </li>
           <li className="flex items-center gap-2">

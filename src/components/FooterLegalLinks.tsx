@@ -8,37 +8,45 @@ type LegalModalType = 'terms' | 'privacy' | 'business' | 'contact' | null;
 const SUPPORT_EMAIL =
   process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || 'ordinaryindividuality@gmail.com';
 
+const BIZ_NAME = process.env.NEXT_PUBLIC_BIZ_NAME?.trim() || '톡로그 (서비스명: 물딱지검사기)';
+const BIZ_OWNER = process.env.NEXT_PUBLIC_BIZ_OWNER?.trim() || '문영조';
+const BIZ_REG_NO = process.env.NEXT_PUBLIC_BIZ_REG_NO?.trim() || '822-65-00845';
+const BIZ_ECOMMERCE_NO = process.env.NEXT_PUBLIC_BIZ_ECOMMERCE_NO?.trim() || '';
+const BIZ_ADDRESS =
+  process.env.NEXT_PUBLIC_BIZ_ADDRESS?.trim() ||
+  '경기도 안산시 상록구 석삼말로 143, 4층 401호(이동)';
+const BIZ_PHONE =
+  process.env.NEXT_PUBLIC_BIZ_PHONE?.trim() ||
+  '이메일 접수 (영업일 기준 24시간 이내 회신)';
+
 const BIZ_INFO_ROWS: Array<{ label: string; value: string; muted?: boolean }> = [
   {
     label: '상호명 (서비스명)',
-    value:
-      process.env.NEXT_PUBLIC_BIZ_NAME?.trim() || '물딱지검사기 (서울정비사업 리서치팀)',
+    value: BIZ_NAME,
   },
   {
     label: '대표자명',
-    value: process.env.NEXT_PUBLIC_BIZ_OWNER?.trim() || '사업자 등록 정보 업데이트 예정',
-    muted: !process.env.NEXT_PUBLIC_BIZ_OWNER?.trim(),
+    value: BIZ_OWNER,
   },
   {
     label: '사업자등록번호',
-    value: process.env.NEXT_PUBLIC_BIZ_REG_NO?.trim() || '사업자 등록 정보 업데이트 예정',
-    muted: !process.env.NEXT_PUBLIC_BIZ_REG_NO?.trim(),
+    value: BIZ_REG_NO,
   },
-  {
-    label: '통신판매업 신고번호',
-    value:
-      process.env.NEXT_PUBLIC_BIZ_ECOMMERCE_NO?.trim() || '사업자 등록 정보 업데이트 예정',
-    muted: !process.env.NEXT_PUBLIC_BIZ_ECOMMERCE_NO?.trim(),
-  },
+  ...(BIZ_ECOMMERCE_NO
+    ? [
+        {
+          label: '통신판매업 신고번호',
+          value: BIZ_ECOMMERCE_NO,
+        },
+      ]
+    : []),
   {
     label: '사업장 주소',
-    value: process.env.NEXT_PUBLIC_BIZ_ADDRESS?.trim() || '사업자 등록 정보 업데이트 예정',
-    muted: !process.env.NEXT_PUBLIC_BIZ_ADDRESS?.trim(),
+    value: BIZ_ADDRESS,
   },
   {
     label: '고객센터 연락처',
-    value:
-      process.env.NEXT_PUBLIC_BIZ_PHONE?.trim() || '이메일 접수 (영업일 기준 24시간 이내 회신)',
+    value: BIZ_PHONE,
     muted: !process.env.NEXT_PUBLIC_BIZ_PHONE?.trim(),
   },
   {
@@ -90,8 +98,15 @@ export default function FooterLegalLinks() {
 
   return (
     <>
-      {/* 실존 운영자 문의·환불 창구 직접 표기 */}
+      {/* 실존 사업자 표기 및 문의·환불 창구 직접 노출 */}
       <div className="pt-2.5 mt-2.5 border-t border-[#E2E8F0] space-y-2 text-[11.5px] text-[#475569]">
+        <p className="text-[#475569] leading-relaxed font-mono-num">
+          상호: <strong className="font-semibold text-[#111827]">톡로그</strong> · 대표자:{' '}
+          <strong className="font-semibold text-[#111827]">{BIZ_OWNER}</strong> · 사업자등록번호:{' '}
+          <strong className="font-semibold text-[#111827]">{BIZ_REG_NO}</strong> · 사업장:{' '}
+          {BIZ_ADDRESS}
+        </p>
+
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <strong className="font-bold text-[#111827]">문의 · 오류 환불 창구</strong>
           <a
@@ -151,7 +166,7 @@ export default function FooterLegalLinks() {
             <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
               <h3 className="text-base font-extrabold text-[#0F172A]">
                 {openModal === 'business'
-                  ? '사업자 및 전자상거래법 필수 정보'
+                  ? '사업자 정보'
                   : MODAL_CONTENT[openModal].title}
               </h3>
               <button
@@ -184,7 +199,7 @@ export default function FooterLegalLinks() {
                   ))}
                 </dl>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  유료 결제 정식 개시 시 전자상거래 등에서의 소비자보호에 관한 법률에 따른 모든 사업자 정보가 실시간으로 반영됩니다.
+                  본 서비스는 공개 법령·서울시보 고시 및 공부 자료를 자동 대조하는 독립 소프트웨어이며, 매물 알선·중개 수수료를 일절 받지 않습니다.
                 </p>
               </div>
             ) : (
