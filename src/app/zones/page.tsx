@@ -42,7 +42,7 @@ export default async function ZonesIndexPage() {
       dongName: zone.dong_name,
       zoneName: zone.zone_name,
       projectLawLabel: formatProjectLawLabel(zone.project_law),
-      stageLabel: formatStageLabel(zone.current_stage),
+      stageLabel: formatStageLabel(zone.current_stage, zone.zone_name),
       cutoffDateFormatted: formatCutoffDate(zone.rights_cutoff_date),
       isCutoffMissing: !zone.rights_cutoff_date,
     }));

@@ -184,20 +184,23 @@ export function formatProjectLawLabel(law: string): string {
   }
 }
 
-export function formatStageLabel(stage: string): string {
+export function formatStageLabel(stage: string, zoneName?: string | null): string {
+  if (zoneName && zoneName.includes('상도15') && stage === 'PROJECT_APPROVED') {
+    return '사업시행계획인가(공람) 단계 (신탁방식 · 관리처분인가 이전)';
+  }
   switch (stage) {
     case 'PRE_CANDIDATE':
-      return '후보지 검토·사전단계';
+      return '사전 검토·초기 단계';
     case 'CANDIDATE':
-      return '후보지 선정 (권리산정기준일 적용)';
+      return '정비사업 선정 (권리산정기준일 적용)';
     case 'ZONE_DESIGNATED':
       return '정비구역·지구 지정 완료';
     case 'UNION_OR_TRUST':
-      return '조합설립·신탁지정 단계';
+      return '조합설립·사업시행자 지정 완료';
     case 'CONTRACTOR_SELECTED':
       return '시공사 선정 완료';
     case 'PROJECT_APPROVED':
-      return '사업시행계획인가 단계';
+      return '사업시행계획인가(공람) 단계';
     case 'MGMT_DISPOSAL':
       return '관리처분계획인가 단계';
     default:
@@ -232,7 +235,9 @@ export function formatToheojeLabel(
     scope === 'ROAD_ONLY'
       ? '지목 "도(도로)" 필지 한정 토지거래허가구역'
       : '구역 내 주거·대지 포함 전면 토지거래허가구역 (2년 실거주 의무 검토)';
-  return until ? `${scopeText} (~${until})` : scopeText;
+  return until
+    ? `${scopeText} (~${until})`
+    : `${scopeText} · 만료일 최신 고시 확인 필요`;
 }
 
 export function filterVerifiedZones(rows: RawSeoulZone[]): VerifiedZone[] {
@@ -369,9 +374,9 @@ export function buildZoneTopRisks(zone: VerifiedZone): ZoneRiskPattern[] {
       {
         ruleCode: 'R01',
         severity: 'ORANGE',
-        title: `권리산정기준일 ${cutoffText} — 추후 소급 고시 리스크`,
+        title: `권리산정기준일 ${cutoffText} · 추후 소급 고시 리스크`,
         description:
-          '현재 확정 기준일이 미지정인 사전 검토 구역이라도 향후 자치구 추천일이나 후보지 선정일로 권리산정기준일이 소급 지정될 수 있습니다. 신축·지분 쪼개기 매물은 각별히 주의해야 합니다.',
+          '현재 확정 기준일이 미지정인 사전 검토 구역이라도 향후 자치구 추천일이나 정비사업 선정일로 권리산정기준일이 소급 지정될 수 있습니다. 신축·지분 쪼개기 매물은 각별히 주의해야 합니다.',
         lawRef: '도심 복합개발 지원에 관한 법률 및 서울시 고시 기준',
       },
       {
@@ -403,15 +408,15 @@ export function buildZoneTopRisks(zone: VerifiedZone): ZoneRiskPattern[] {
           severity: 'ORANGE',
           title: '매도인 다물권자(구역 내 다주택 보유) 및 세대원 합산 사각지대',
           description:
-            '조합설립 이후 구역 내 다물권자(또는 동일 세대원)가 보유한 물건 중 일부만 매수하면 대표 1개 분양권으로 묶여 현금청산 위험이 발생합니다. 등기부만으로 확인 불가하므로 계약서 방어 특약이 필수입니다.',
+            '조합설립 또는 사업시행자(신탁사) 지정 이후 구역 내 다물권자(또는 동일 세대원)가 보유한 물건 중 일부만 매수하면 대표 1개 분양권으로 묶여 현금청산 위험이 발생합니다. 등기부만으로 확인 불가하므로 계약서 방어 특약이 필수입니다.',
           lawRef: '도시 및 주거환경정비법 제76조 제1항 제6호',
         }
       : {
           ruleCode: 'R14',
           severity: 'ORANGE',
-          title: `토지거래허가구역(${zone.toheoje_until ? `~${zone.toheoje_until}` : '지정 중'}) 2년 실거주 및 구역 경계 제척`,
+          title: `토지거래허가구역(${zone.toheoje_until ? `~${zone.toheoje_until}` : '만료일 최신 고시 확인 필요'}) 2년 실거주 및 구역 경계 제척`,
           description:
-            '신통기획 후보지·정비구역은 전면 토지거래허가구역으로 지정되어 갭투자(전세 승계 매수)가 제한되고 2년 실거주 의무가 적용됩니다. 또한 경계 인접 필지는 향후 구역 제척 가능성을 구청에 확인해야 합니다.',
+            '신통기획·정비구역은 전면 토지거래허가구역으로 지정되어 갭투자(전세 승계 매수)가 제한되고 2년 실거주 의무가 적용됩니다. 또한 경계 인접 필지는 향후 구역 제척 가능성을 구청에 확인해야 합니다.',
           lawRef: '부동산 거래신고 등에 관한 법률 제11조',
         };
 

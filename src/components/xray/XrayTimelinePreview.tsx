@@ -17,7 +17,7 @@ export default function XrayTimelinePreview({
   eventDate = '2026-04-25',
   eventLabel = '착공 / 전환일',
   deltaBadge = '+1일 초과 · 위험',
-  lawChip = '도정법 제77조',
+  lawChip = '도시정비법 제77조',
   theme = 'dark',
   compact = false,
 }: XrayTimelinePreviewProps) {

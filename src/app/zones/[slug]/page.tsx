@@ -168,7 +168,9 @@ export default async function ZoneDetailPage({
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">
             <dt className="font-semibold text-slate-500">적용 법령 및 진행 단계</dt>
             <dd className="font-bold text-slate-900">{formatProjectLawLabel(zone.project_law)}</dd>
-            <p className="text-[11px] text-slate-600">현재 단계: {formatStageLabel(zone.current_stage)}</p>
+            <p className="text-[11px] text-slate-600">
+              현재 단계: {formatStageLabel(zone.current_stage, zone.zone_name)}
+            </p>
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">

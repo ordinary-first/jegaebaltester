@@ -39,7 +39,7 @@ export default function DefenseKitCard({ kit }: { kit: DefenseKit }) {
         </span>
         <h2 className="text-base font-bold">계약서 안전 특약 · 구청 30초 대본 · 매도인 확인서 PDF</h2>
         <p className="mt-0.5 text-xs text-slate-300">
-          계약서에 바로 복사해 넣는 안전 특약, 구청·조합 확인 전화 대본, 집주인이 &ldquo;나 이 동네에 집 1채뿐이야&rdquo;라고 직접 도장 찍는 확인서(도정법 제122조)를 제공합니다.
+          계약서에 바로 복사해 넣는 안전 특약, 구청·조합 확인 전화 대본, 집주인이 &ldquo;나 이 동네에 집 1채뿐이야&rdquo;라고 직접 도장 찍는 확인서(도시정비법 제122조)를 제공합니다.
         </p>
       </div>
 
@@ -182,7 +182,7 @@ export default function DefenseKitCard({ kit }: { kit: DefenseKit }) {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500">
-                집주인이 &ldquo;이 동네에 집 1채뿐&rdquo;임을 직접 서명·날인하는 확인서(도정법 제122조)입니다. 인쇄해 매매계약서 별첨으로 보관하세요.
+                집주인이 &ldquo;이 동네에 집 1채뿐&rdquo;임을 직접 서명·날인하는 확인서(도시정비법 제122조)입니다. 인쇄해 매매계약서 별첨으로 보관하세요.
               </p>
               <div className="flex items-center gap-2 no-print">
                 <button

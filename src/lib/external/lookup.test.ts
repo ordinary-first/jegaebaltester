@@ -126,4 +126,66 @@ describe('Task 3: 서울 25개구 게이트키퍼, 무료 조회(/api/lookup) & 
       ji: '0005',
     });
   });
+
+  it('31번 패치: 동·호수 미입력 시 대표 호수 fallback을 전면 금지하고 동→층→호수 오름차순 목록을 반환한다', async () => {
+    const { matchUnitOption, sortUnitOptions } = await import('./buildingHub');
+    const unsorted = [
+      {
+        key: '1609호',
+        dongName: null,
+        hoName: '1609호',
+        label: '1609호',
+        floorNo: 16,
+        mainPurposeName: '공동주택(아파트)',
+        exclusiveUsage: 'RESIDENTIAL_VILLA' as const,
+        exclusiveAreaM2: 37.48,
+        hasViolationFlag: false,
+      },
+      {
+        key: '101호',
+        dongName: null,
+        hoName: '101호',
+        label: '101호',
+        floorNo: 1,
+        mainPurposeName: '제1종근린생활시설(소매점)',
+        exclusiveUsage: 'NEIGHBORHOOD_FACILITY' as const,
+        exclusiveAreaM2: 41.45,
+        hasViolationFlag: false,
+      },
+      {
+        key: '201호',
+        dongName: null,
+        hoName: '201호',
+        label: '201호',
+        floorNo: 2,
+        mainPurposeName: '제2종근린생활시설(종교집회장)',
+        exclusiveUsage: 'NEIGHBORHOOD_FACILITY' as const,
+        exclusiveAreaM2: 334.42,
+        hasViolationFlag: false,
+      },
+    ];
+
+    const sorted = sortUnitOptions(unsorted);
+    expect(sorted.map((u) => u.label)).toEqual(['101호', '201호', '1609호']);
+    expect(matchUnitOption(sorted, '')).toBeNull();
+    expect(matchUnitOption(sorted, '9999호')).toBeNull();
+    expect(matchUnitOption(sorted, '1609')?.hoName).toBe('1609호');
+    expect(matchUnitOption(sorted, '101호')?.exclusiveUsage).toBe('NEIGHBORHOOD_FACILITY');
+
+    // 집합건물 호수 미입력 조회 시 대표 호수로 대체하지 않고 requiresUnitSelection: true 반환
+    const res = await executeFreeLookup({
+      address: '서울특별시 영등포구 신길동 113-5',
+      unitName: '',
+      simulateHubTimeout: true,
+    });
+    expect(res.status).toBe(200);
+    if ('building' in res.body && res.body.building) {
+      expect(res.body.building.isCollectiveBuilding).toBe(true);
+      expect(res.body.building.requiresUnitSelection).toBe(true);
+      expect(res.body.building.hoName).toBeNull();
+      expect(res.body.building.exclusiveAreaM2).toBeNull();
+      expect(res.body.building.mainPurposeName).toBe('');
+      expect(res.body.building.availableUnits.length).toBeGreaterThan(0);
+    }
+  });
 });

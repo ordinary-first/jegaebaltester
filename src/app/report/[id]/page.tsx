@@ -309,7 +309,7 @@ export default async function ReportDetailPage({
                       복붙 방어 특약 · A4 확인서 PDF
                     </p>
                     <p className="text-[11px] text-[#64748B] leading-relaxed">
-                      단독 입주권 미부여 해제 특약과 도정법 제122조 서명 확인서 2장
+                      단독 입주권 미부여 해제 특약과 도시정비법 제122조 서명 확인서 2장
                     </p>
                   </div>
                   <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-1">

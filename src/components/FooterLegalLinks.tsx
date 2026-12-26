@@ -11,7 +11,6 @@ const SUPPORT_EMAIL =
 const BIZ_NAME = process.env.NEXT_PUBLIC_BIZ_NAME?.trim() || '톡로그 (서비스명: 물딱지검사기)';
 const BIZ_OWNER = process.env.NEXT_PUBLIC_BIZ_OWNER?.trim() || '문영조';
 const BIZ_REG_NO = process.env.NEXT_PUBLIC_BIZ_REG_NO?.trim() || '822-65-00845';
-const BIZ_ECOMMERCE_NO = process.env.NEXT_PUBLIC_BIZ_ECOMMERCE_NO?.trim() || '';
 const BIZ_ADDRESS =
   process.env.NEXT_PUBLIC_BIZ_ADDRESS?.trim() ||
   '경기도 안산시 상록구 석삼말로 143, 4층 401호(이동)';
@@ -32,14 +31,6 @@ const BIZ_INFO_ROWS: Array<{ label: string; value: string; muted?: boolean }> = 
     label: '사업자등록번호',
     value: BIZ_REG_NO,
   },
-  ...(BIZ_ECOMMERCE_NO
-    ? [
-        {
-          label: '통신판매업 신고번호',
-          value: BIZ_ECOMMERCE_NO,
-        },
-      ]
-    : []),
   {
     label: '사업장 주소',
     value: BIZ_ADDRESS,

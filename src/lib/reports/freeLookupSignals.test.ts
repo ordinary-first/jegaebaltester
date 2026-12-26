@@ -66,4 +66,22 @@ describe('freeLookupSignals (28번 패치 무료 1차 조회 날짜 비교 및 �
     expect(normalizeIsoDate('2022.01.28')).toBe('2022-01-28');
     expect(calcUtcDaysDiff('2022.01.28', '20240207')).toBe(740);
   });
+
+  it('31번 패치: 집합건물 호수 미선택(requiresUnitSelection=true) 상태에서는 개별 호수 근생 오판을 막고 건물 공통 준공일 경고만 유지한다', () => {
+    const res = evaluateFreeLookupSignals({
+      zone: { rightsCutoffDate: '2022-01-28', isToheoje: true },
+      building: {
+        approvalDate: '2024-02-07',
+        mainPurposeName: '',
+        exclusiveUsage: 'OTHER',
+        hasViolationFlag: false,
+        requiresUnitSelection: true,
+      },
+    });
+
+    expect(res.isApprovalAfterCutoff).toBe(true);
+    expect(res.isGeunsaeng).toBe(false);
+    expect(res.topRedBanners).toHaveLength(1);
+    expect(res.topRedBanners[0]?.id).toBe('cutoff-exceeded');
+  });
 });

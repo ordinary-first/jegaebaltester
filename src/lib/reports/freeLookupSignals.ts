@@ -3,10 +3,14 @@ import type { ZoneLookupInfo } from '@/lib/external/lookupService';
 
 export interface FreeLookupSignalInput {
   zone: Pick<ZoneLookupInfo, 'rightsCutoffDate' | 'isToheoje'> | null;
-  building: Pick<
-    BuildingHubSpec,
-    'approvalDate' | 'mainPurposeName' | 'exclusiveUsage' | 'hasViolationFlag'
-  > | null;
+  building:
+    | (Pick<
+        BuildingHubSpec,
+        'approvalDate' | 'mainPurposeName' | 'exclusiveUsage' | 'hasViolationFlag'
+      > & {
+        requiresUnitSelection?: boolean;
+      })
+    | null;
   isRoadParcelToheoje?: boolean;
   isUnassignedZone?: boolean;
 }
@@ -77,11 +81,13 @@ export function evaluateFreeLookupSignals(
     cutoffIso && approvalIso ? calcUtcDaysDiff(cutoffIso, approvalIso) : null;
   const isApprovalAfterCutoff = exceededDays !== null && exceededDays > 0;
 
-  const mainPurpose = (input.building?.mainPurposeName ?? '').trim();
+  const isUnitPending = Boolean(input.building?.requiresUnitSelection);
+  const mainPurpose = isUnitPending ? '' : (input.building?.mainPurposeName ?? '').trim();
   const isGeunsaeng =
-    mainPurpose.includes('근린생활시설') ||
-    mainPurpose.includes('근생') ||
-    input.building?.exclusiveUsage === 'NEIGHBORHOOD_FACILITY';
+    !isUnitPending &&
+    (mainPurpose.includes('근린생활') ||
+      mainPurpose.includes('근생') ||
+      input.building?.exclusiveUsage === 'NEIGHBORHOOD_FACILITY');
 
   const topRedBanners: FreeLookupBanner[] = [];
   const amberNotices: FreeLookupBanner[] = [];

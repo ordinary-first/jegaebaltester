@@ -310,7 +310,7 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(findRule(out.results, 'R09').severity).toBe('RED');
   });
 
-  it('T21: 토지·건축물 소유자 분리 취득(landBuildingOwnerMismatch=true) 시 도정법 제77조 3호 R15 RED', () => {
+  it('T21: 토지·건축물 소유자 분리 취득(landBuildingOwnerMismatch=true) 시 도시정비법 제77조 3호 R15 RED', () => {
     const out = evaluateAllRules(
       makeCleanBaseInput({
         landBuildingOwnerMismatch: true,

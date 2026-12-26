@@ -152,7 +152,11 @@ export default function HeroSplitSection() {
             ref={resultSectionRef}
             className="mx-auto max-w-6xl border-t border-[#E2E8F0] px-4 py-6 md:border-t-0 md:pt-0 md:pb-8"
           >
-            <FreeLookupResultCard data={lookupResult} unitName={lookupUnit} />
+            <FreeLookupResultCard
+              key={`${lookupResult.parcel.pnu}:${lookupSeq}`}
+              data={lookupResult}
+              unitName={lookupUnit}
+            />
           </div>
         )}
       </section>

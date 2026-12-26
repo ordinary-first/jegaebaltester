@@ -38,6 +38,7 @@ export interface CriticalRiskItem {
   timeline?: TimelineComparison;
   comparisonRows: FactComparisonRow[];
   plainSummary: [string, string];
+  expertNote?: string;
 }
 
 export interface AuditTableRow {
@@ -77,6 +78,7 @@ export interface PrecisionReportData {
   dongName: string;
   zoneName: string;
   projectTypeLabel: string;
+  stageDetailLabel?: string;
   rightsCutoffDate: string | null;
   overallStatus: PrecisionReportStatus;
   overallVerdict: OverallVerdictKey;
@@ -325,7 +327,7 @@ export function buildLieDetectorItems(params: {
       factPoint:
         '등기부등본에는 해당 물건만 나오므로 매도인·배우자·동일 세대원의 구역 내 추가 주택 보유 여부는 지방세 과세증명서 없이는 매수자가 확인할 방법이 없습니다.',
       counterPoint:
-        '“구두 확인만으로는 향후 합산 분양 사고 시 책임을 입증할 수 없습니다. 정부24에서 1분이면 발급되는 재산세 과세증명서와 도정법 제122조 확인서만 부탁드립니다.”',
+        '“구두 확인만으로는 향후 합산 분양 사고 시 책임을 입증할 수 없습니다. 정부24에서 1분이면 발급되는 재산세 과세증명서와 도시정비법 제122조 확인서만 부탁드립니다.”',
     },
     {
       id: 'lie-4',
@@ -526,7 +528,7 @@ function extractValueForRule(rule: RuleResult, input: RuleInput): string {
   if (rule.ruleId === 'R14') {
     if (input.isToheoje) {
       return input.toheojeScope === 'ALL'
-        ? `전면 토지거래허가구역 (실거주 2년${input.toheojeUntil ? ` · ~${formatDotDate(input.toheojeUntil)}` : ''})`
+        ? `전면 토지거래허가구역 (실거주 2년${input.toheojeUntil ? ` · ~${formatDotDate(input.toheojeUntil)}` : ' · 만료일 최신 고시 확인 필요'})`
         : '사도(도로) 토지거래허가 대상';
     }
     return '전면 토허제 미지정 · 구역 경계 확인';
@@ -878,7 +880,7 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
               },
               {
                 title: '제2특약: 매도인·동일 세대원 구역 내 추가 주택 미보유 확인서 교부',
-                body: '매도인은 본인·배우자(세대 분리 포함)·동일 세대원이 조합설립인가일 이후 본 정비구역 내에 추가 주택·토지·공유지분을 보유하지 않았음을 서면 확인하며, 계약 시 도정법 제122조 근거 매도인 사실확인서와 지방세 과세증명서를 교부한다.',
+                body: '매도인은 본인·배우자(세대 분리 포함)·동일 세대원이 조합설립인가일 이후 본 정비구역 내에 추가 주택·토지·공유지분을 보유하지 않았음을 서면 확인하며, 계약 시 도시정비법 제122조 근거 매도인 사실확인서와 지방세 과세증명서를 교부한다.',
               },
             ],
       districtCall: {

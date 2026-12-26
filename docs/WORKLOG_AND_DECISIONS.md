@@ -22,6 +22,45 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-26 | REMOTE] 31번 명세 — 20년 실전 전문가 기준 무결점 검수 및 정합성 5대 패치 완료
+
+#### 1) 변경사항
+- **명세 보관**: `docs/31_EXPERT_AUDIT_AND_CONSISTENCY_PATCH.md` 추가.
+- **[패치 #1] 대표 호수 fallback 전면 금지 + 집합건물 실제 동·호수 드롭다운 (`src/lib/external/buildingHub.ts`, `src/lib/reports/freeLookupSignals.ts`, `src/components/FreeLookupResultCard.tsx`, `src/components/AddressSearchForm.tsx`, `src/components/home/HeroSplitSection.tsx`)**:
+  - `buildingHub.ts`에서 국토부 건축HUB API의 `pageNo=1&numOfRows=100` 누락으로 전유부가 1건(`1609`)만 반환되던 근본 원인을 수정하고, 최대 10페이지 병렬 페이지네이션으로 전체 동·호수 및 전유부 용도·면적을 수집(`hub:v2:${pnu}` 지번 스냅샷 캐시).
+  - 동·호수 미입력 시 `exposList[0]` 대표 호수 fallback 로직을 전면 삭제하고 건물 유형으로 분기:
+    - **일반건축물(단독·다가구·단독 근생)**: 호수 선택 없이 건물 표제부 기준 주용도·연면적·위반 표기 즉시 완료 출력.
+    - **집합건축물(빌라·다세대·아파트·근생복합)**: 지번만 깔끔히 표시하고 전유부 용도·전용면적·호수별 위반 표기 칸을 `호수 선택 시 즉시 확인` 상태로 잠금 처리. 건물 내 근생 혼재 감지 시 `이 건물 내 근린생활시설 혼재 감지 · 내 호수 선택 필수` 주의 배지 노출. 잠금 항목 바로 위에 동→층→호수 오름차순 정렬된 실제 호수 드롭다운 배치(목록 미제공 지번은 인라인 호수 입력창 자동 전환). 호수 탭 한 번으로 해당 호수 전유부 용도(근생 경보 포함)·전용면적 즉시 해제.
+- **[패치 #2] `/sample-report` 및 `/zones` 상도15구역 2026.12 실제 현황 100% 통일 (`src/lib/reports/sampleReportData.ts`, `src/lib/reports/reportModel.ts`, `src/components/report/PrecisionXrayReport.tsx`, `src/lib/seo/zones.ts`, `src/app/zones/page.tsx`, `src/app/zones/[slug]/page.tsx`)**:
+  - 상도15구역 전체(헤더·요약·17대 점검표·전화 대본·특약·`/zones`)를 `사업시행계획인가(공람) 단계 (신탁방식 · 관리처분인가 이전)`으로 통일(2025.04.03 정비구역 지정 · 2025.12.18 사업시행자 지정 · 2026.11.26 공람 기준).
+  - 신탁방식 실무 명칭(`동작구청 주거정비과 / 사업시행자(신탁사)`)으로 교정하고, 핵심 해부 카드 하단에 2022.01.28 소급 기준일 예외·행정소송 리스크 실무 주석(`expertNote`) 추가.
+  - `/zones` 및 `/sample-report`에서 `후보지`, `조합설립·신탁지정 단계`, `조합 사무실` 잔존 문자열 0건 달성.
+- **[패치 #3] 토지거래허가구역 임의 만료일(`2027-06-30`) 전면 제거 (`supabase/seed/seoul_zones_seed.json`, 원격 Supabase `seoul_zones` DB, `src/lib/seo/zones.ts`, `src/lib/reports/reportModel.ts`)**:
+  - 상도15구역은 실제 검증 고시 만료일 `2027-01-28`로 교정하고, 임의 일괄 입력되어 있던 나머지 45개 구역의 `toheoje_until: "2027-06-30"`을 시드 JSON과 원격 Supabase 프로덕션 DB 모두 `null`로 정화. 미확인 구역은 `지정 구역 · 만료일 최신 고시 확인 필요`로 표기.
+- **[패치 #4] 푸터 및 사업자 정보 모달 `통신판매업` 코드·필드 완전 삭제 (`src/components/FooterLegalLinks.tsx`)**:
+  - 미신고 상태인 통신판매업 신고번호 상수 및 조건부 행을 완전히 제거해 전역 DOM 내 `통신판매업` 0건 유지.
+- **[패치 #5] 전역 면적 단위 `㎡` 및 법률명 `도시정비법` 통일**:
+  - `src/` 전역(`engine.ts`, `reportModel.ts`, `defenseKit.ts`, `PrecisionXrayReport.tsx`, 홈·리포트 UI 컴포넌트 등) 및 가이드 마크다운의 `도정법` 40건을 `도시정비법`으로 통일(`m²` 0건 확인).
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 12파일 62/62 PASS / Next.js 88/88 SSG 빌드 통과**
+  - 전역 `도정법`, `m²`, `통신판매업` 0건 및 시드·원격 Supabase DB 45개 임의 `2027-06-30` 정화 완료
+  - 결제 후 10분 운영자 확인 문구 및 기존 결제 흐름 무변경 유지 확인
+- **다음 남은 항목**:
+  - Vercel 프로덕션 배포 완료 후 라이브 브라우저 QA (`사당동 1044-1` 호수 미입력 드롭다운 → `101호` 근생 / `1609호` 공동주택 전환, `/sample-report`, `/zones` 실검증)
+  - 운영자 직접 실행: 실제 등기부등본 PDF 5건 `/inspect/new` 실전 QA 통과 후 외부 부동산 블로거·카페 협업 착수
+
+#### 3) 결정 사유 (Why)
+- 외부 재개발 블로거·카페 협업 전, 실무 고수들이 3초 만에 "AI 더미"로 판정하는 3대 결함(대표 호수 오판, 상도15구역 구버전 사업단계 충돌, 일괄 하드코딩된 토허제 만료일)을 근본 API·DB·UI 레벨에서 완전히 제거했다.
+- 특히 `buildingHub.ts`에서 `pageNo` 누락을 고쳐 지번별 전체 호수 스냅샷(`hub:v2:${pnu}`)을 한 번에 받아오게 함으로써, 사용자가 드롭다운에서 호수를 바꾸는 즉시 추가 지연 없이 101호(근생)와 1609호(공동주택)의 차이를 실시간 체감할 수 있게 설계했다.
+
+#### 4) 주의사항 (Gotchas)
+- 국토부 건축HUB API는 `pageNo` 파라미터가 빠지면 `numOfRows`를 무시하고 `1`건만 반환하므로, 향후 건축HUB 호출 함수 추가 시 반드시 `pageNo`와 `numOfRows`를 함께 전달해야 한다.
+- `external_api_cache`의 구버전 `hub:${pnu}:...` 캐시와 충돌하지 않도록 캐시 키 접두사를 `hub:v2:${pnu}`로 분리했다.
+
+---
+
 ### [2026-12-26 | REMOTE] 검색자산(SEO) 자동화 풀패키지 구축 — SSG 가이드 10편 · RSS 2.0 · 66 URL Sitemap · IndexNow 자동 색인
 
 #### 1) 변경사항

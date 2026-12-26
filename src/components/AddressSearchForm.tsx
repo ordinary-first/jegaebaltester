@@ -191,7 +191,11 @@ export default function AddressSearchForm({
       )}
 
       {!hideInlineResult && result && (
-        <FreeLookupResultCard data={result} unitName={unitName} />
+        <FreeLookupResultCard
+          key={`${result.parcel.pnu}:${result.building?.hoName ?? ''}:${unitName}`}
+          data={result}
+          unitName={unitName}
+        />
       )}
     </div>
   );

@@ -152,7 +152,7 @@ const KAKAO_DEMO_TONES = {
     label: '단호한맛',
     badge: '얼버무릴 때 선 긋기',
     message:
-      '소장님, 도정법상 다물권자 현금청산 리스크가 있어서 매도인 재산세 과세증명서 확인 및 미고지 시 계약 해제·배액배상 특약이 들어가야 가계약 진행 가능합니다.',
+      '소장님, 도시정비법상 다물권자 현금청산 리스크가 있어서 매도인 재산세 과세증명서 확인 및 미고지 시 계약 해제·배액배상 특약이 들어가야 가계약 진행 가능합니다.',
   },
 } as const;
 
@@ -373,7 +373,7 @@ export function WeaponDemoAndRulesSection() {
               eventDate="2026-04-25"
               eventLabel="이 집 착공·전환 기준일"
               deltaBadge="+1일 초과 · 탈락 사유"
-              lawChip="도정법 제77조 · 서울시보 고시"
+              lawChip="도시정비법 제77조 · 서울시보 고시"
               theme="light"
             />
             <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#F1F5F9] border-t border-[#F1F5F9] pt-3 text-xs">
@@ -513,7 +513,7 @@ export function WeaponDemoAndRulesSection() {
             <div className="pt-4 md:pt-0 md:pl-5 space-y-1.5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-bold text-[#334155]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
-                계약서 특약 · 도정법 제122조 확인서
+                계약서 특약 · 도시정비법 제122조 확인서
               </span>
               <p className="text-[13px] text-[#334155] leading-[1.6]">
                 &ldquo;매도인(배우자·동일 세대원 포함)의 구역 내 타 물권 보유로 단독 입주권이 제한될 경우, 매수인은 위약금 없이 계약을 해제하며 매도인은 기 수령 금원 전액을 즉시 반환한다.&rdquo;

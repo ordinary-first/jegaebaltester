@@ -146,4 +146,29 @@ describe('pSEO zones library (Agent 02)', () => {
     // 같은 영등포구 나머지 3개 구역이 우선 배치되어야 한다
     expect(nearby.slice(0, 3).every((z) => z.gu_name === '영등포구')).toBe(true);
   });
+
+  it('31번 패치: 상도15구역은 2026.12 실제 단계(사업시행계획인가 공람·신탁방식)와 2027-01-28을 유지하고, 미검증 구역에 임의 2027-06-30이 0건이다', async () => {
+    const { formatStageLabel, formatToheojeLabel } = await import('./zones');
+    const zones = getSeedVerifiedZones();
+    const sangdo15 = zones.find((z) => z.slug === 'dongjak-sangdo-15');
+    expect(sangdo15).toBeDefined();
+    expect(sangdo15?.current_stage).toBe('PROJECT_APPROVED');
+    expect(sangdo15?.toheoje_until).toBe('2027-01-28');
+    expect(formatStageLabel(sangdo15!.current_stage, sangdo15!.zone_name)).toContain(
+      '사업시행계획인가(공람) 단계 (신탁방식 · 관리처분인가 이전)'
+    );
+
+    // 시드 전역에 일괄 하드코딩된 2027-06-30이 0건이어야 한다
+    expect(zones.filter((z) => z.toheoje_until === '2027-06-30')).toHaveLength(0);
+
+    // 만료일 미확인 토허제 구역은 임의 날짜 대신 최신 고시 확인 필요 문구 출력
+    expect(formatToheojeLabel(true, 'ALL', null)).toContain('만료일 최신 고시 확인 필요');
+
+    // /zones 목록 및 상세에서 후보지·조합설립·신탁지정 단계 문자열 0건
+    for (const z of zones) {
+      const stageLabel = formatStageLabel(z.current_stage, z.zone_name);
+      expect(stageLabel).not.toContain('후보지');
+      expect(stageLabel).not.toContain('조합설립·신탁지정 단계');
+    }
+  });
 });

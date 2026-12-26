@@ -110,8 +110,8 @@ function evaluateR01(input: RuleInput): RuleResult {
     input.projectLaw === 'MOA_TOWN'
       ? '소규모주택정비법 제24조 (권리산정기준일)'
       : input.projectLaw === 'PROMOTION_DISTRICT'
-        ? '도촉법 제33조 / 도정법 제77조 (권리산정기준일)'
-        : '도정법 제77조 (권리산정기준일)';
+        ? '도촉법 제33조 / 도시정비법 제77조 (권리산정기준일)'
+        : '도시정비법 제77조 (권리산정기준일)';
   const lawUrl =
     input.projectLaw === 'MOA_TOWN'
       ? LAW_SOURCE_URLS.MOA_ACT
@@ -151,8 +151,8 @@ function evaluateR01(input: RuleInput): RuleResult {
         '현금청산 또는 합산 분양 위험이 매우 높으므로 가계약을 즉시 보류하고, 서울시 고시 원문과 경과규정을 구청 주거정비과에 서면 확인하세요.',
       lawRef:
         input.projectLaw === 'MOA_TOWN'
-          ? '소규모주택정비법 제24조 / 도정법 제77조'
-          : '도정법 제77조 / 소규모주택정비법 제24조',
+          ? '소규모주택정비법 제24조 / 도시정비법 제77조'
+          : '도시정비법 제77조 / 소규모주택정비법 제24조',
       lawUrl,
     };
   }
@@ -178,7 +178,7 @@ function evaluateR01(input: RuleInput): RuleResult {
       summary: `권리산정기준일(${cutoff}) 이후 ${triggeredLabel}이 완료된 신축 물건입니다(기준일 전 착공 구제 처분 관련 행정소송 리스크 존재).`,
       actionGuide:
         '관할 구청 고시 단서 및 관련 행정소송(상도15구역 등 기준일 전 착공 구제 취소 판결 동향) 확정 여부를 서면 확인하기 전 가계약을 보류하세요.',
-      lawRef: '도정법 제77조 / 서울시보 고시 단서 (상도15구역 1심 판결 참조)',
+      lawRef: '도시정비법 제77조 / 서울시보 고시 단서 (상도15구역 1심 판결 참조)',
       lawUrl,
     };
   }
@@ -228,7 +228,7 @@ function evaluateR01(input: RuleInput): RuleResult {
       summary: `건축 4시점은 현재 기준일(${cutoff}) 이전이나, 해당 구역에 권리산정기준일 적용 관련 행정소송이 진행 중으로 확인되었습니다.`,
       actionGuide:
         '소송 쟁점 및 구청 유권해석 변경 가능성을 확인한 뒤 계약을 검토하세요.',
-      lawRef: '도정법 제77조 / 구역 기준일 소송 이력',
+      lawRef: '도시정비법 제77조 / 구역 기준일 소송 이력',
       lawUrl,
     };
   }
@@ -356,7 +356,7 @@ function evaluateR03(input: RuleInput): RuleResult {
 }
 
 function evaluateR04(input: RuleInput): RuleResult {
-  const lawRef = '도정법 제77조 / 서울시 사도(도로) 토허제 공고';
+  const lawRef = '도시정비법 제77조 / 서울시 사도(도로) 토허제 공고';
   const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
   const trimmedCategory = input.landCategory.trim();
 
@@ -415,7 +415,7 @@ function evaluateR05(input: RuleInput): RuleResult {
   const isMoa = input.projectLaw === 'MOA_TOWN';
   const lawRef = isMoa
     ? '소규모주택정비법 제24조 (조합설립인가·사업시행자 지정 후 양도제한)'
-    : '도정법 제39조 제2항 (관리처분인가 후 양도제한 및 법정 예외)';
+    : '도시정비법 제39조 제2항 (관리처분인가 후 양도제한 및 법정 예외)';
   const lawUrl = isMoa ? LAW_SOURCE_URLS.MOA_ACT : LAW_SOURCE_URLS.DOJUNG_ACT;
 
   if (!isTransferRestrictedStage(input)) {
@@ -447,7 +447,7 @@ function evaluateR05(input: RuleInput): RuleResult {
         '2018.01.24 이전 사업시행인가를 신청한 재개발 구역으로 법정 양도 예외 구역 해당 가능성이 있습니다 — 조합 사무실 최종 확인이 필수입니다.',
       actionGuide:
         '2018.01.24 이전 최초 사업시행계획인가 신청 접수증 및 조합원 지위 승계 가능 여부를 조합 사무실·구청 서면으로 확인한 뒤 진행하세요.',
-      lawRef: '도정법 부칙(2017.08.09 / 2018.01.24 시행) 경과규정',
+      lawRef: '도시정비법 부칙(2017.08.09 / 2018.01.24 시행) 경과규정',
       lawUrl,
     };
   }
@@ -462,7 +462,7 @@ function evaluateR05(input: RuleInput): RuleResult {
       summary: `착공 후 3년 이상 미준공 지연 구역 및 매도인 3년 이상 소유(${holdYears}년) 법정 양도 예외 해당 가능성이 있습니다 — 조합 사무실 최종 확인이 필수입니다.`,
       actionGuide:
         '실제 착공신고일 기준 3년 경과 여부와 매도인의 3년 이상 계속 소유 등기 이력을 조합·구청에 확인하세요.',
-      lawRef: '도정법 제39조 제2항 제4호 및 시행령 제37조 (사업지연 예외)',
+      lawRef: '도시정비법 제39조 제2항 제4호 및 시행령 제37조 (사업지연 예외)',
       lawUrl,
     };
   }
@@ -501,7 +501,7 @@ function evaluateR05(input: RuleInput): RuleResult {
  * R06 (v2.0): 2023 대법원 다물권 세대 중첩(세대 분리 배우자·미혼 19세 미만 자녀) + 결합개발 인접 구역 반영.
  */
 function evaluateR06(input: RuleInput): RuleResult {
-  const lawRef = '도정법 제39조 제1항 제3호 및 제76조 (2023 대법원 다물권·결합개발 판례)';
+  const lawRef = '도시정비법 제39조 제1항 제3호 및 제76조 (2023 대법원 다물권·결합개발 판례)';
   const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
 
   if (input.sellerMultiPropertyConfirmed === 'MULTI') {
@@ -528,7 +528,7 @@ function evaluateR06(input: RuleInput): RuleResult {
       summary:
         '등기부등본 PDF 1부만으로는 조합설립인가일(또는 사업시행자 지정일) 이후 매도인 및 세대 분리된 배우자·미혼 19세 미만 자녀가 본 구역 및 결합개발 인접 구역에 타 물권을 보유하고 있는지 확인할 수 없는 합산 분양 사각지대입니다.',
       actionGuide:
-        '계약서에 매도인 다물권자 미보유 확약 및 위반 시 계약 해제·손해배상 특약을 반드시 넣고, 하단 도정법 제122조 근거 매도인 사실확인서를 징구하세요.',
+        '계약서에 매도인 다물권자 미보유 확약 및 위반 시 계약 해제·손해배상 특약을 반드시 넣고, 하단 도시정비법 제122조 근거 매도인 사실확인서를 징구하세요.',
       lawRef,
       lawUrl,
     };
@@ -542,14 +542,14 @@ function evaluateR06(input: RuleInput): RuleResult {
     summary:
       '사용자 확인 결과 매도인(세대 분리 배우자·미혼 19세 미만 자녀 및 결합개발 구역 포함)의 단독 보유가 확인된 것으로 입력되었습니다.',
     actionGuide:
-      '구두 확인에만 의존하지 말고 하단 도정법 제122조 근거 매도인 확인서 서명본을 계약서에 첨부해 보관하세요.',
+      '구두 확인에만 의존하지 말고 하단 도시정비법 제122조 근거 매도인 확인서 서명본을 계약서에 첨부해 보관하세요.',
     lawRef,
     lawUrl,
   };
 }
 
 function evaluateR07(input: RuleInput): RuleResult {
-  const lawRef = '도정법 제72조 제6항 (투기과열지구 5년 재당첨 제한)';
+  const lawRef = '도시정비법 제72조 제6항 (투기과열지구 5년 재당첨 제한)';
   const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
 
   if (input.isSpeculativeZone && input.buyerReWinningWithin5Yr) {
@@ -728,7 +728,7 @@ function evaluateR09(input: RuleInput): RuleResult {
  * R10 (v2.0): 2025.8 대법원 판결 & 2026 국토부 해석 반영 — 투기과열지구 양도제한 단계 공유지분 지분별 청산 경고.
  */
 function evaluateR10(input: RuleInput): RuleResult {
-  const lawRef = '도정법 제39조 (2025.8 대법원 공유지분 지분별 양도제한 판결 및 2026 국토부 해석)';
+  const lawRef = '도시정비법 제39조 (2025.8 대법원 공유지분 지분별 양도제한 판결 및 2026 국토부 해석)';
   const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
 
   const shareEvents = input.shareTransferEvents ?? [];
@@ -773,7 +773,7 @@ function evaluateR10(input: RuleInput): RuleResult {
       summary: `현재 소유자가 ${input.ownerCount}인 공유 상태(부부 공동명의 단독 제외)로 확인되었습니다. 정비사업에서는 수인이 공유하더라도 대표 조합원 1인에게만 입주권 1개가 부여(합산 분양)됩니다.`,
       actionGuide:
         '매수 시 공유자 전원의 지분(100%)을 일괄 매수하는 계약인지 반드시 확인하고, 일부 지분만 매수하지 않도록 주의하세요.',
-      lawRef: '도정법 제39조 제1항 제1호 (수인의 공유자 대표 1인)',
+      lawRef: '도시정비법 제39조 제1항 제1호 (수인의 공유자 대표 1인)',
       lawUrl,
     };
   }
@@ -788,7 +788,7 @@ function evaluateR10(input: RuleInput): RuleResult {
         ? '양도제한 단계 이전의 부부 공동명의 물건으로 확인되어 지분 분산·일부 청산 신호가 감지되지 않았습니다.'
         : '단독 소유 물건으로 확인되어 공유지분 분산 신호가 감지되지 않았습니다.',
     actionGuide: '계약 당사자가 등기부 갑구 최종 소유자 전원과 일치하는지 신분증·인감으로 확인하세요.',
-    lawRef: '도정법 제39조 제1항 제1호',
+    lawRef: '도시정비법 제39조 제1항 제1호',
     lawUrl,
   };
 }
@@ -1030,10 +1030,10 @@ function evaluateR14(input: RuleInput): RuleResult {
 }
 
 /**
- * R15 (v2.0 신규): 토지·건축물 소유자 분리 취득 (도정법 제77조 제1항 제3호).
+ * R15 (v2.0 신규): 토지·건축물 소유자 분리 취득 (도시정비법 제77조 제1항 제3호).
  */
 function evaluateR15(input: RuleInput): RuleResult {
-  const lawRef = '도정법 제77조 제1항 제3호 (토지·건축물 분리 취득 합산)';
+  const lawRef = '도시정비법 제77조 제1항 제3호 (토지·건축물 분리 취득 합산)';
   const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
 
   if (input.landBuildingOwnerMismatch === true) {
@@ -1119,7 +1119,7 @@ function evaluateR16(input: RuleInput): RuleResult {
  * R17 (v2.0 신규): 사업 단계별 특수 물딱지(분양신청 미신청·민간도심복합 기준 미확정·점선구역/노후도 훼손 좌초 리스크).
  */
 function evaluateR17(input: RuleInput): RuleResult {
-  const lawRef = '도정법 제72조 (분양신청) / 도심복합개발법 / 서울시보 구역 고시';
+  const lawRef = '도시정비법 제72조 (분양신청) / 도심복합개발법 / 서울시보 구역 고시';
   const lawUrl =
     input.projectLaw === 'PRIVATE_COMPLEX'
       ? LAW_SOURCE_URLS.PRIVATE_COMPLEX_ACT

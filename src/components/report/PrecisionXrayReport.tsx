@@ -315,16 +315,23 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
           </div>
 
           {/* 대상 매물 식별줄 */}
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-base sm:text-lg font-extrabold text-[#111827]">
-              {fullPropertyTitle}
-            </h1>
-            <span className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-0.5 text-xs font-semibold text-[#334155]">
-              {data.zoneName}
-            </span>
-            <span className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
-              {data.projectTypeLabel}
-            </span>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#111827]">
+                {fullPropertyTitle}
+              </h1>
+              <span className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-0.5 text-xs font-semibold text-[#334155]">
+                {data.zoneName}
+              </span>
+              <span className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
+                {data.projectTypeLabel}
+              </span>
+            </div>
+            {data.stageDetailLabel && (
+              <p className="text-[11.5px] font-medium text-[#64748B] font-mono-num">
+                {data.stageDetailLabel}
+              </p>
+            )}
           </div>
 
           {/* 종합 판정 배지(좌) + 4칸 행동 판정 필(우) */}
@@ -448,6 +455,13 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
                     <p>{item.plainSummary[0]}</p>
                     <p>{item.plainSummary[1]}</p>
                   </div>
+
+                  {/* 5) 실전 전문가 주석 (소급 판례·예외 리스크 등) */}
+                  {item.expertNote && (
+                    <div className="rounded-[10px] border border-[#E2E8F0] bg-white px-4 py-3 text-xs leading-relaxed text-[#475569]">
+                      {item.expertNote}
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -816,7 +830,7 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
             className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-5 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <Printer className="h-4 w-4 shrink-0" />
-            A4 종합 진단서 + 도정법 제122조 매도인 확인서 PDF 저장
+            A4 종합 진단서 + 도시정비법 제122조 매도인 확인서 PDF 저장
           </button>
 
           {data.isSample && (
@@ -965,7 +979,7 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
           </p>
         </article>
 
-        {/* [2페이지] 매도인 다물권 부존재 확인서 및 방어 특약 (도정법 제122조 기준) */}
+        {/* [2페이지] 매도인 다물권 부존재 확인서 및 방어 특약 (도시정비법 제122조 기준) */}
         <article className="print-page-break space-y-4">
           <div className="flex items-end justify-between border-b-2 border-[#111827] pb-2">
             <div>
@@ -973,7 +987,7 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
                 계약 당일 현장 서명·첨부용 서식 (2/2페이지)
               </p>
               <h1 className="text-[17px] font-extrabold text-[#111827]">
-                매도인 다물권 부존재 확인서 및 방어 특약 (도정법 제122조 기준)
+                매도인 다물권 부존재 확인서 및 방어 특약 (도시정비법 제122조 기준)
               </h1>
             </div>
             <p className="text-[10px] font-mono-num text-[#334155]">검수일: {data.auditDate}</p>

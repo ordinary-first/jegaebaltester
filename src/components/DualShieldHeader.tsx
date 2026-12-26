@@ -241,7 +241,7 @@ export default function DualShieldHeader({
     {
       key: 'declarationSigned',
       index: 4,
-      label: '집주인 직접 도장 찍는 확인서(도정법 제122조)',
+      label: '집주인 직접 도장 찍는 확인서(도시정비법 제122조)',
       subLabel: '"이 동네에 집 1채뿐" 매도인·중개사 날인',
       actionLabel: 'PDF 인쇄',
       actionId: 'print',

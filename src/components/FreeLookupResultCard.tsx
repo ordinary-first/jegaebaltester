@@ -8,11 +8,14 @@ import {
   Building2,
   Calendar,
   Check,
+  ChevronDown,
+  Loader2,
+  Lock,
   MapPin,
   Share2,
   ShieldAlert,
 } from 'lucide-react';
-import type { BuildingHubSpec } from '@/lib/external/buildingHub';
+import type { BuildingHubSpec, BuildingUnitOption } from '@/lib/external/buildingHub';
 import type { VworldParcelInfo } from '@/lib/external/vworld';
 import type { ZoneLookupInfo } from '@/lib/external/lookupService';
 import { evaluateFreeLookupSignals } from '@/lib/reports/freeLookupSignals';
@@ -44,7 +47,7 @@ const STAGE_LABELS: Record<string, string> = {
   ZONE_DESIGNATED: '정비구역 지정',
   UNION_OR_TRUST: '조합설립·신탁지정',
   CONTRACTOR_SELECTED: '시공사 선정',
-  PROJECT_APPROVED: '사업시행인가',
+  PROJECT_APPROVED: '사업시행계획인가',
   MGMT_DISPOSAL: '관리처분인가',
 };
 
@@ -56,6 +59,36 @@ const BASIS_LABELS: Record<string, string> = {
   ZONE_NOTICE: '구역지정 고시일',
 };
 
+function resolveZoneStageBadge(zone: ZoneLookupInfo): string {
+  if (zone.zoneName.includes('상도15') && zone.currentStage === 'PROJECT_APPROVED') {
+    return '사업시행계획인가(공람) 단계 · 신탁방식';
+  }
+  return STAGE_LABELS[zone.currentStage] ?? zone.currentStage;
+}
+
+function applySelectedUnitToBuilding(
+  base: BuildingHubSpec,
+  unit: BuildingUnitOption
+): BuildingHubSpec {
+  const resolvedPurpose = unit.mainPurposeName || base.buildingMainPurposeName || '용도 확인 필요';
+  const isTopFloor = Boolean(
+    base.groundFloorCount && unit.floorNo && unit.floorNo >= base.groundFloorCount
+  );
+
+  return {
+    ...base,
+    dongName: unit.dongName,
+    hoName: unit.hoName,
+    mainPurposeName: resolvedPurpose,
+    exclusiveUsage: unit.exclusiveUsage,
+    exclusiveAreaM2: unit.exclusiveAreaM2,
+    unitFloorNo: unit.floorNo,
+    isTopFloor,
+    hasViolationFlag: unit.hasViolationFlag,
+    requiresUnitSelection: false,
+  };
+}
+
 export default function FreeLookupResultCard({
   data,
   unitName,
@@ -63,41 +96,121 @@ export default function FreeLookupResultCard({
   data: LookupSuccessData;
   unitName: string;
 }) {
+  const [liveData, setLiveData] = useState<LookupSuccessData>(data);
+  const [selectedUnitKey, setSelectedUnitKey] = useState<string>(() => {
+    if (!data.building || data.building.requiresUnitSelection) return '';
+    const matched = data.building.availableUnits?.find(
+      (u) =>
+        u.hoName === data.building?.hoName &&
+        (u.dongName ?? null) === (data.building?.dongName ?? null)
+    );
+    return matched?.key ?? '';
+  });
+  const [inlineUnitInput, setInlineUnitInput] = useState('');
+  const [inlineLoading, setInlineLoading] = useState(false);
+  const [inlineError, setInlineError] = useState<string | null>(null);
   const [sharedCopied, setSharedCopied] = useState(false);
-  const effectiveUnit = unitName.trim() || data.building?.hoName || '';
-  const inspectHref = `/inspect/new?address=${encodeURIComponent(data.parcel.fullAddress)}&unitName=${encodeURIComponent(effectiveUnit)}`;
 
-  // P1 치명 버그 수정: 건축물대장 표제부 미조회 상태 판별
+  const baseBuilding = liveData.building;
+  const availableUnits = baseBuilding?.availableUnits ?? [];
+  const selectedUnitOption =
+    availableUnits.find((u) => u.key === selectedUnitKey) ?? null;
+
+  const activeBuilding: BuildingHubSpec | null =
+    baseBuilding && selectedUnitOption
+      ? applySelectedUnitToBuilding(baseBuilding, selectedUnitOption)
+      : baseBuilding;
+
+  // 건축물대장 표제부 미조회 상태 판별
   const isLedgerUnavailable =
-    !data.building ||
-    data.building.source === 'UNAVAILABLE' ||
-    !data.building.approvalDate;
+    !activeBuilding ||
+    activeBuilding.source === 'UNAVAILABLE' ||
+    !activeBuilding.approvalDate;
 
-  // 28번 패치: 준공일 > 권리산정기준일 자동 날짜 비교 및 이상 신호 판별
+  // 집합건축물에서 호수 미선택(전유부 잠금) 상태
+  const isCollective = Boolean(!isLedgerUnavailable && activeBuilding?.isCollectiveBuilding);
+  const isUnitLocked = Boolean(isCollective && activeBuilding?.requiresUnitSelection);
+
+  // 대표 호수 fallback 전면 금지: 호수 미선택 상태에서는 지번 뒤에 임의 호수를 절대 붙이지 않음
+  const effectiveUnit = isUnitLocked
+    ? ''
+    : selectedUnitOption?.label ||
+      (activeBuilding?.hoName
+        ? activeBuilding.dongName && !activeBuilding.hoName.includes(activeBuilding.dongName)
+          ? `${activeBuilding.dongName} ${activeBuilding.hoName}`
+          : activeBuilding.hoName
+        : unitName.trim());
+
+  const inspectHref = `/inspect/new?address=${encodeURIComponent(liveData.parcel.fullAddress)}&unitName=${encodeURIComponent(effectiveUnit)}`;
+
+  // 준공일 > 권리산정기준일 자동 날짜 비교 및 이상 신호 판별
   const signals = evaluateFreeLookupSignals({
-    zone: data.zone,
-    building: isLedgerUnavailable ? null : data.building,
-    isRoadParcelToheoje: data.isRoadParcelToheoje,
-    isUnassignedZone: data.isUnassignedZone,
+    zone: liveData.zone,
+    building: isLedgerUnavailable ? null : activeBuilding,
+    isRoadParcelToheoje: liveData.isRoadParcelToheoje,
+    isUnassignedZone: liveData.isUnassignedZone,
   });
 
-  const mainPurpose = data.building?.mainPurposeName ?? '';
   const approvalYear = signals.approvalIso ? Number(signals.approvalIso.slice(0, 4)) : null;
   const cueParts: string[] = [];
-  if (mainPurpose) cueParts.push(mainPurpose);
-  if (data.zone?.isToheoje) cueParts.push('토허제 실거주 2년');
+  if (!isUnitLocked && activeBuilding?.mainPurposeName) {
+    cueParts.push(activeBuilding.mainPurposeName);
+  }
+  if (liveData.zone?.isToheoje) cueParts.push('토허제 실거주 2년');
   if (approvalYear) cueParts.push(`${approvalYear}년 준공`);
   const dynamicCueText =
     cueParts.length > 0 ? cueParts.join(' · ') : '건축물대장·구역 기본 정보';
 
+  async function handleInlineUnitSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const cleaned = inlineUnitInput.trim();
+    if (!cleaned) {
+      setInlineError('확인할 동·호수를 입력해 주세요 (예: 201호).');
+      return;
+    }
+    setInlineError(null);
+    setInlineLoading(true);
+    try {
+      const res = await fetch('/api/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          address: liveData.parcel.fullAddress,
+          unitName: cleaned,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setInlineError(json.message ?? '호수 조회에 실패했습니다.');
+        return;
+      }
+      const next = json as LookupSuccessData;
+      setLiveData(next);
+      if (next.building && !next.building.requiresUnitSelection) {
+        const matched = next.building.availableUnits?.find(
+          (u) => u.hoName === next.building?.hoName
+        );
+        if (matched) setSelectedUnitKey(matched.key);
+      } else {
+        setInlineError(
+          `입력하신 '${cleaned}'에 해당하는 전유부 정보를 건축물대장에서 찾지 못했습니다. 정확한 호수(예: 101호)를 확인하거나 다음 단계에서 등기부·건축물대장 PDF를 올려주세요.`
+        );
+      }
+    } catch {
+      setInlineError('네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setInlineLoading(false);
+    }
+  }
+
   async function handleShareSummary() {
-    const cutoffText = data.zone?.rightsCutoffDate ?? '미고시(소급 확인 필요)';
-    const toheojeText = data.zone?.isToheoje
-      ? data.zone.toheojeScope === 'ALL'
+    const cutoffText = liveData.zone?.rightsCutoffDate ?? '미고시(소급 확인 필요)';
+    const toheojeText = liveData.zone?.isToheoje
+      ? liveData.zone.toheojeScope === 'ALL'
         ? '토허제 실거주 2년 필수'
         : '사도(도로) 토허제'
       : '전면 토허제 미지정';
-    const summaryText = `[물딱지검사기 1차 무료 조회]\n· 대상: ${data.parcel.fullAddress}${effectiveUnit ? ` ${effectiveUnit}` : ''}\n· 구역: ${data.zone?.zoneName ?? '공식 구역 미지정'}\n· 권리산정기준일: ${cutoffText}\n· 토허제: ${toheojeText}\n· 조회 링크: https://jegaebaltester.vercel.app`;
+    const summaryText = `[물딱지검사기 1차 무료 조회]\n· 대상: ${liveData.parcel.fullAddress}${effectiveUnit ? ` ${effectiveUnit}` : ''}\n· 구역: ${liveData.zone?.zoneName ?? '공식 구역 미지정'}\n· 권리산정기준일: ${cutoffText}\n· 토허제: ${toheojeText}\n· 조회 링크: https://jegaebaltester.vercel.app`;
 
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
@@ -124,14 +237,16 @@ export default function FreeLookupResultCard({
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-[#111827] shrink-0" />
             <h2 className="text-base font-extrabold text-[#111827]">
-              {data.zone ? data.zone.zoneName : `${data.parcel.fullAddress} (공식 구역 미지정)`}
+              {liveData.zone
+                ? liveData.zone.zoneName
+                : `${liveData.parcel.fullAddress} (공식 구역 미지정)`}
             </h2>
           </div>
-          <div className="flex items-center gap-2">
-            {data.zone && (
+          <div className="flex flex-wrap items-center gap-2">
+            {liveData.zone && (
               <span className="inline-flex items-center rounded-full bg-white border border-[#E2E8F0] px-2.5 py-0.5 text-xs font-semibold text-[#334155]">
-                {LAW_LABELS[data.zone.projectLaw] ?? data.zone.projectLaw} ·{' '}
-                {STAGE_LABELS[data.zone.currentStage] ?? data.zone.currentStage}
+                {LAW_LABELS[liveData.zone.projectLaw] ?? liveData.zone.projectLaw} ·{' '}
+                {resolveZoneStageBadge(liveData.zone)}
               </span>
             )}
             <button
@@ -154,15 +269,15 @@ export default function FreeLookupResultCard({
           </div>
         </div>
         <p className="mt-1.5 text-xs text-[#64748B] font-mono-num">
-          조회 지번: {data.parcel.fullAddress}
-          {effectiveUnit ? ` ${effectiveUnit}` : ''} · 지목: {data.parcel.landCategory}
-          {data.parcel.totalLandAreaM2 ? ` · 토지면적 ${data.parcel.totalLandAreaM2}㎡` : ''} · PNU{' '}
-          {data.parcel.pnu}
+          조회 지번: {liveData.parcel.fullAddress}
+          {effectiveUnit ? ` ${effectiveUnit}` : ''} · 지목: {liveData.parcel.landCategory}
+          {liveData.parcel.totalLandAreaM2 ? ` · 토지면적 ${liveData.parcel.totalLandAreaM2}㎡` : ''} · PNU{' '}
+          {liveData.parcel.pnu}
         </p>
       </div>
 
       {/* 최상단 빨간 이상 신호 배너 (준공일 > 기준일 · 근생 감지 · 사도) */}
-      {(signals.topRedBanners.length > 0 || data.isRoadParcelToheoje) && (
+      {(signals.topRedBanners.length > 0 || liveData.isRoadParcelToheoje) && (
         <div className="border-b border-[#FCA5A5] bg-[#FEF2F2]/60 px-5 py-3.5 space-y-2">
           {signals.topRedBanners.map((banner) => (
             <div
@@ -174,7 +289,7 @@ export default function FreeLookupResultCard({
               <span>{banner.text}</span>
             </div>
           ))}
-          {data.isRoadParcelToheoje && (
+          {liveData.isRoadParcelToheoje && (
             <div
               role="alert"
               className="rounded-[12px] border border-[#FCA5A5] bg-[#FEF2F2] px-3.5 py-3 flex items-start gap-2.5 text-xs sm:text-[13px] font-bold text-[#DC2626] leading-relaxed"
@@ -188,14 +303,101 @@ export default function FreeLookupResultCard({
         </div>
       )}
 
+      {/* 집합건물 호수 미선택 시: 근생 혼재 주의 배지 + 실제 동·호수 선택 드롭다운 (잠금 항목 바로 위) */}
+      {isCollective && isUnitLocked && (
+        <div
+          data-testid="unit-selector-panel"
+          className="border-b border-amber-200 bg-[#FFFBEB] px-5 py-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#111827]">
+              <Lock className="h-3 w-3 text-[#D97706]" />
+              집합건물 전유부 확인 필요
+            </span>
+            {activeBuilding?.hasMixedGeunsaeng && (
+              <span
+                data-testid="mixed-geunsaeng-badge"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#FCA5A5] bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-bold text-[#DC2626]"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
+                이 건물 내 근린생활시설 혼재 감지 · 내 호수 선택 필수
+              </span>
+            )}
+          </div>
+
+          <p className="text-xs sm:text-[13px] font-medium text-[#334155] leading-relaxed">
+            같은 건물이라도 층·호수에 따라 근린생활시설(현금청산)과 주택이 섞여 있을 수 있습니다. 내 호수를 선택하면 개별 용도와 면적이 바로 열립니다.
+          </p>
+
+          {availableUnits.length > 0 ? (
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="relative flex-1 max-w-sm">
+                <label htmlFor="free-lookup-unit-select" className="sr-only">
+                  내 동·호수 선택
+                </label>
+                <select
+                  id="free-lookup-unit-select"
+                  value={selectedUnitKey}
+                  onChange={(e) => setSelectedUnitKey(e.target.value)}
+                  className="w-full appearance-none rounded-[10px] border-[1.5px] border-[#0F172A] bg-white py-2.5 pl-3.5 pr-9 text-sm font-bold text-[#111827] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0F172A]/20 cursor-pointer font-mono-num"
+                >
+                  <option value="">
+                    내 호수 선택하기 (총 {availableUnits.length}개 호수 조회됨)
+                  </option>
+                  {availableUnits.map((unit) => (
+                    <option key={unit.key} value={unit.key}>
+                      {unit.label}
+                      {unit.floorNo !== null
+                        ? ` (${unit.floorNo < 0 ? `지하${Math.abs(unit.floorNo)}` : `${unit.floorNo}`}층)`
+                        : ''}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#111827]" />
+              </div>
+              <span className="text-[11.5px] font-medium text-[#64748B]">
+                탭 한 번으로 전유부 용도·면적 즉시 열람
+              </span>
+            </div>
+          ) : (
+            <form onSubmit={handleInlineUnitSubmit} className="space-y-2">
+              <div className="flex items-center gap-2 max-w-sm">
+                <label htmlFor="inline-unit-input" className="sr-only">
+                  확인할 동·호수 입력
+                </label>
+                <input
+                  id="inline-unit-input"
+                  type="text"
+                  value={inlineUnitInput}
+                  onChange={(e) => setInlineUnitInput(e.target.value)}
+                  placeholder="예: 201호 입력"
+                  className="flex-1 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={inlineLoading}
+                  className="inline-flex items-center gap-1 rounded-[10px] bg-[#0F172A] px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer shrink-0"
+                >
+                  {inlineLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  <span>확인</span>
+                </button>
+              </div>
+              {inlineError && (
+                <p className="text-xs font-medium text-[#DC2626]">{inlineError}</p>
+              )}
+            </form>
+          )}
+        </div>
+      )}
+
       {/* 미지정 구역·수동 대장 안내 배너 */}
-      {(data.isUnassignedZone || data.requiresManualBuildingLedger) && (
+      {(liveData.isUnassignedZone || liveData.requiresManualBuildingLedger) && (
         <div className="divide-y divide-[#F1F5F9]">
-          {data.isUnassignedZone && data.unassignedZoneNotice && (
+          {liveData.isUnassignedZone && liveData.unassignedZoneNotice && (
             <div className="bg-amber-50 px-5 py-3.5 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                <p className="leading-relaxed">{data.unassignedZoneNotice}</p>
+                <p className="leading-relaxed">{liveData.unassignedZoneNotice}</p>
               </div>
               <Link
                 href={inspectHref}
@@ -207,10 +409,10 @@ export default function FreeLookupResultCard({
             </div>
           )}
 
-          {data.requiresManualBuildingLedger && data.manualBuildingLedgerReason && (
+          {liveData.requiresManualBuildingLedger && liveData.manualBuildingLedgerReason && (
             <div className="bg-orange-50 px-5 py-3 text-xs text-orange-900 flex items-start gap-2">
               <Building2 className="h-4 w-4 text-[#EA580C] shrink-0 mt-0.5" />
-              <p>{data.manualBuildingLedgerReason}</p>
+              <p>{liveData.manualBuildingLedgerReason}</p>
             </div>
           )}
         </div>
@@ -224,11 +426,11 @@ export default function FreeLookupResultCard({
             권리산정기준일
           </div>
           <p className="text-lg font-extrabold text-slate-900 font-mono-num">
-            {data.zone?.rightsCutoffDate ?? '미지정(소급 확인 필요)'}
+            {liveData.zone?.rightsCutoffDate ?? '미지정(소급 확인 필요)'}
           </p>
           <p className="text-xs text-slate-500">
-            {data.zone?.cutoffBasisType
-              ? (BASIS_LABELS[data.zone.cutoffBasisType] ?? data.zone.cutoffBasisType)
+            {liveData.zone?.cutoffBasisType
+              ? (BASIS_LABELS[liveData.zone.cutoffBasisType] ?? liveData.zone.cutoffBasisType)
               : '서울시보 고시 전 단계'}
           </p>
         </div>
@@ -238,15 +440,17 @@ export default function FreeLookupResultCard({
             <ShieldAlert className="h-3.5 w-3.5" />
             토지거래허가구역
           </div>
-          {data.zone?.isToheoje ? (
+          {liveData.zone?.isToheoje ? (
             <>
               <p className="text-base font-extrabold text-[#DC2626]">
-                {data.zone.toheojeScope === 'ALL'
+                {liveData.zone.toheojeScope === 'ALL'
                   ? '실거주 2년 필수 (전면)'
                   : '도로(사도) 필지 한정'}
               </p>
               <p className="text-xs text-slate-500 font-mono-num">
-                {data.zone.toheojeUntil ? `~${data.zone.toheojeUntil} 지정` : '지정 기간 구청 확인'}
+                {liveData.zone.toheojeUntil
+                  ? `~${liveData.zone.toheojeUntil} 지정`
+                  : '지정 구역 · 만료일 최신 고시 확인 필요'}
               </p>
             </>
           ) : (
@@ -257,16 +461,31 @@ export default function FreeLookupResultCard({
           )}
         </div>
 
-        <div className="p-4 sm:p-5 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-            <Building2 className="h-3.5 w-3.5" />
-            건축HUB 자동 조회
+        <div className="p-4 sm:p-5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <Building2 className="h-3.5 w-3.5" />
+              건축HUB 자동 조회
+            </div>
+            {isCollective && !isUnitLocked && availableUnits.length > 1 && (
+              <select
+                aria-label="다른 호수 변경"
+                value={selectedUnitKey}
+                onChange={(e) => setSelectedUnitKey(e.target.value)}
+                className="rounded-md border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#334155] focus:border-[#0F172A] focus:outline-none cursor-pointer font-mono-num"
+              >
+                {availableUnits.map((unit) => (
+                  <option key={unit.key} value={unit.key}>
+                    {unit.label}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
+
           {isLedgerUnavailable ? (
             <>
-              <p className="text-sm font-extrabold text-amber-800">
-                표제부 미확인
-              </p>
+              <p className="text-sm font-extrabold text-amber-800">표제부 미확인</p>
               <p className="text-xs font-semibold text-amber-700">
                 등기부·건축물대장 교차 필요
               </p>
@@ -279,7 +498,7 @@ export default function FreeLookupResultCard({
                     signals.isApprovalAfterCutoff ? 'text-[#DC2626]' : 'text-slate-900'
                   }`}
                 >
-                  {data.building?.approvalDate} 준공
+                  {activeBuilding?.approvalDate} 준공
                 </p>
                 {signals.isApprovalAfterCutoff && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-[#FCA5A5] bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-bold text-[#DC2626] whitespace-nowrap">
@@ -288,18 +507,43 @@ export default function FreeLookupResultCard({
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#64748B] font-mono-num">
-                {data.building?.hasViolationFlag ? (
-                  <span className="font-bold text-[#DC2626]">위반건축물 등재</span>
-                ) : (
-                  <span className="text-[#64748B] font-medium">위반표기 없음</span>
-                )}
-                {' · '}
-                {data.building?.exclusiveAreaM2
-                  ? `전용 ${data.building.exclusiveAreaM2}㎡`
-                  : data.building?.mainPurposeName ?? '용도 확인'}
-                {data.building?.isTopFloor ? ' · 최상층' : ''}
-              </p>
+
+              {isUnitLocked ? (
+                <div
+                  data-testid="unit-locked-details"
+                  className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-2 space-y-1 text-[11.5px] text-[#475569]"
+                >
+                  <p className="flex items-center gap-1 font-bold text-[#111827]">
+                    <Lock className="h-3 w-3 text-[#64748B]" />
+                    <span>전유부 용도·전용면적·호수별 위반 표기</span>
+                  </p>
+                  <p className="font-semibold text-[#D97706]">호수 선택 시 즉시 확인</p>
+                </div>
+              ) : (
+                <p className="text-xs text-[#64748B] font-mono-num leading-relaxed">
+                  {activeBuilding?.hasViolationFlag ? (
+                    <span className="font-bold text-[#DC2626]">위반건축물 등재</span>
+                  ) : (
+                    <span className="text-[#64748B] font-medium">위반표기 없음</span>
+                  )}
+                  {' · '}
+                  <span
+                    className={
+                      signals.isGeunsaeng
+                        ? 'font-bold text-[#DC2626]'
+                        : 'font-semibold text-[#334155]'
+                    }
+                  >
+                    {activeBuilding?.mainPurposeName || '용도 확인'}
+                  </span>
+                  {activeBuilding?.exclusiveAreaM2
+                    ? ` · 전용 ${activeBuilding.exclusiveAreaM2}㎡`
+                    : activeBuilding?.totalFloorAreaM2
+                      ? ` · 연면적 ${activeBuilding.totalFloorAreaM2.toLocaleString()}㎡`
+                      : ''}
+                  {activeBuilding?.isTopFloor ? ' · 최상층' : ''}
+                </p>
+              )}
             </>
           )}
         </div>
