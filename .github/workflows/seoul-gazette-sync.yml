@@ -42,3 +42,15 @@ jobs:
           else
             echo "APP_BASE_URL 또는 CRON_SECRET이 아직 설정되지 않아 건너뜁니다."
           fi
+
+      - name: Ping IndexNow (Naver & Global Search Engines)
+        env:
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -n "$APP_BASE_URL" ] && [ -n "$CRON_SECRET" ]; then
+            curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_BASE_URL/api/cron/indexnow" || echo "IndexNow 자동 색인 요청 중 일시적 오류가 발생했습니다."
+          else
+            echo "APP_BASE_URL 또는 CRON_SECRET이 아직 설정되지 않아 IndexNow 호출을 건너뜁니다."
+          fi
+

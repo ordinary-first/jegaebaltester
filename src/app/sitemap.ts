@@ -1,10 +1,12 @@
 import type { MetadataRoute } from 'next';
+import { getAllSeoGuides } from '@/lib/seo/guides';
 import { getVerifiedZones, SITE_BASE_URL } from '@/lib/seo/zones';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const zones = await getVerifiedZones();
+  const guides = getAllSeoGuides();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -15,6 +17,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${SITE_BASE_URL}/zones`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_BASE_URL}/guides`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.9,
@@ -39,6 +47,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const guideRoutes: MetadataRoute.Sitemap = guides.map((guide) => ({
+    url: `${SITE_BASE_URL}/guides/${guide.slug}`,
+    lastModified: new Date(`${guide.publishedAt}T00:00:00+09:00`),
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
   // VERIFIED 구역만 사이트맵에 포함 (AI_DRAFT는 getVerifiedZones 내부에서 엄격 제외됨)
   const zoneRoutes: MetadataRoute.Sitemap = zones.map((zone) => ({
     url: `${SITE_BASE_URL}/zones/${zone.slug}`,
@@ -47,5 +62,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  return [...staticRoutes, ...zoneRoutes];
+  return [...staticRoutes, ...guideRoutes, ...zoneRoutes];
 }

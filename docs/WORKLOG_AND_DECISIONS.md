@@ -22,6 +22,38 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-26 | REMOTE] 검색자산(SEO) 자동화 풀패키지 구축 — SSG 가이드 10편 · RSS 2.0 · 66 URL Sitemap · IndexNow 자동 색인
+
+#### 1) 변경사항
+- **온사이트 SSG 가이드 허브 및 상세 10편 자동 발행 (`src/lib/seo/guides.ts`, `src/lib/seo/guides.test.ts`, `src/app/guides/page.tsx`, `src/app/guides/[slug]/page.tsx`)**:
+  - `docs/content/seo_footprint_10_articles/01`~`10` 마크다운 원고 10편을 빌드 타임에 파싱해 정적 페이지(`/guides` + `/guides/[slug]` 10개)로 자동 생성(`generateStaticParams`, `dynamicParams = false`).
+  - 각 상세 페이지에 `Article` + `BreadcrumbList` JSON-LD, `canonical`, 핵심 키워드 메타데이터, 본문 전환 CTA(무료 주소 조회 · 샘플 리포트), 관련 가이드 3편 내부 링크를 자동 배치.
+- **네이버·글로벌 검색엔진 자동 수집 인프라 (`src/app/rss.xml/route.ts`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/layout.tsx`)**:
+  - `/rss.xml` (표준 RSS 2.0, 61개 항목: 샘플 리포트 1 + 가이드 10 + 검증 완료 50개 구역) 신설 — 네이버 서치어드바이저 빠른 색인 대응.
+  - `/sitemap.xml`을 총 **66개 URL**(핵심 5 + 가이드 11 + 50개 구역)로 확장, `/robots.txt`에서 `/guides/`, `/sample-report`, `/rss.xml` 크롤링 허용 명시.
+  - `src/app/layout.tsx`에 `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_NAVER_SITE_VERIFICATION` 자동 메타태그 삽입, `WebSite` + `SoftwareApplication` JSON-LD, RSS `<link rel="alternate">`, 푸터 크롤링 링크(`/zones`, `/guides`, `/sample-report`, `/rss.xml`) 추가.
+- **IndexNow 실시간 색인 자동화 (`public/4f9c2a8e7b1d4c6a9e3f5b2d8a1c7e4f.txt`, `src/app/api/cron/indexnow/route.ts`, `.github/workflows/seoul-gazette-sync.yml`)**:
+  - 공개 키 파일 호스팅 및 `CRON_SECRET` 인증 기반 `POST /api/cron/indexnow` 엔드포인트 신설(`api.indexnow.org` 및 `searchadvisor.naver.com/indexnow`로 전체 66개 URL 동시 제출).
+  - 주간·평일 서울시보 동기화 GitHub Actions 워크플로에 IndexNow 자동 호출 단계 연결.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 12파일 59/59 PASS / Next.js 88/88 정적 빌드 통과**
+  - 신규 가이드/SEO 파일 금지어(`오파싱`, `PASS`, `R01~R17`, `—`, `판독하기`) 0건 확인
+- **다음 남은 항목 (로컬 브라우저 로그인 필요)**:
+  - 네이버 서치어드바이저 & 구글 서치콘솔에 `https://jegaebaltester.vercel.app` 소유권 등록(`NEXT_PUBLIC_NAVER_SITE_VERIFICATION`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` Vercel 환경변수 추가) 후 `sitemap.xml` 및 `rss.xml` 최초 제출
+  - 네이버 블로그·티스토리·카페에 10편 가이드의 요약·변형본 발행(정본 `/guides/[slug]` 또는 `/zones`로 내부 연결)
+
+#### 3) 결정 사유 (Why)
+- 1인 자동화 부업 전략(고정비 0원 + 3주 킬 스위치: 외부 유입 500명 / 유료 결제 5건)에 맞춰 유료 광고 대신 **검색 자산(SEO) 오가닉 파이프라인**을 최우선으로 깔았다.
+- 마크다운 원고가 저장소에만 머물지 않고 공식 도메인 내부 정적 페이지(`/guides/[slug]`)·RSS·Sitemap·IndexNow로 자동 유통되도록 만들어, 구역 DB가 늘어날 때마다 손대지 않아도 네이버·빙·구글 색인이 자동 갱신되게 설계했다.
+
+#### 4) 주의사항 (Gotchas)
+- 네이버 블로그·티스토리에 글을 올릴 때 `/guides/[slug]` 본문을 100% 그대로 복사-붙여넣기 하면 유사문서 판정을 받을 수 있으므로, 반드시 도입부·사례 관점을 바꾼 요약본으로 발행하고 정본 링크(`/guides/[slug]` 또는 `/`)로 유도한다.
+- 소유권 메타 코드(`NEXT_PUBLIC_NAVER_SITE_VERIFICATION`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`)는 Vercel 환경변수 등록 후 1회 재배포해야 `<head>`에 반영된다.
+
+---
+
 ### [2026-12-26 | REMOTE] 푸터 사업자 정보(톡로그) 실반영 · 통신판매업 항목 제외 · 래피드 0원 무료 플랜 수동 승인 안내 보강
 
 #### 1) 변경사항

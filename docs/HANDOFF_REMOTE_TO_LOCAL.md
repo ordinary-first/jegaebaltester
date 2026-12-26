@@ -1,6 +1,6 @@
 # 원격(REMOTE) → 로컬(LOCAL) 에이전트 인수인계서 (`HANDOFF_REMOTE_TO_LOCAL`)
 
-> **작성 일시:** 2026-12-20  
+> **작성 일시:** 2026-12-26  
 > **작성 환경:** 원격 클라우드 에이전트 (REMOTE)  
 > **대상:** 사용자 로컬 PC에서 실행되는 Antigravity 에이전트 (사용자 브라우저 로그인 세션 활용 가능)  
 > **저장소:** `https://github.com/ordinary-first/jegaebaltester` (`main` 브랜치)  
@@ -14,16 +14,26 @@
 
 ```markdown
 GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase origin main`)한 뒤,
-먼저 `AGENTS.md`, `docs/HANDOFF_REMOTE_TO_LOCAL.md`, `docs/WORKLOG_AND_DECISIONS.md`, `docs/marketing/LATPEED_SALES_COPY_PATCH.md`를 정독하라.
+먼저 `AGENTS.md`, `docs/HANDOFF_REMOTE_TO_LOCAL.md`, `docs/WORKLOG_AND_DECISIONS.md`를 정독하라.
 
-원격 에이전트가 마케팅 OS 12종(`docs/marketing/`)을 GitHub에 동기화하고, 웹사이트 UI 전면 업그레이드(3자 대립 비교표·비식별 적발 아카이브·브랜드 오리진 스토리·PLG 공유/워터마크·페이월 리스크 리버설 3종) 및 서울 정비구역 pSEO(`/zones`, `/zones/[slug]`, `sitemap.ts`, `robots.ts`)까지 Vercel 라이브 배포했다.
+원격 에이전트가 검색자산(SEO) 자동화 풀패키지를 라이브 배포 완료했다:
+- 온사이트 SSG 가이드 10편 (`/guides`, `/guides/[slug]` 10개 + `Article`/`BreadcrumbList` JSON-LD)
+- 표준 RSS 2.0 (`/rss.xml`, 61개 항목) & 확장 Sitemap (`/sitemap.xml`, 66개 URL) & `/robots.txt`
+- IndexNow 공개 키 파일 + `POST /api/cron/indexnow` + GitHub Actions 자동 색인 연동 + 최초 66개 URL 제출 완료
+- `src/app/layout.tsx`에 `NEXT_PUBLIC_NAVER_SITE_VERIFICATION` / `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` 메타 태그 자동 삽입 지원
 
-이제 로컬 브라우저(이미 로그인된 래피드 세션)로 아래 3개 라이브 상품 편집 화면에 접속해 `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 섹션 2의 상품명과 상세 설명 본문으로 업데이트하고 저장하라:
-1. 단건 (`ppAbJ`): https://www.latpeed.com/products/ppAbJ
-2. 3건 패스 (`QRaKk`): https://www.latpeed.com/products/QRaKk
-3. 7일 업그레이드 (`YnnAR`): https://www.latpeed.com/products/YnnAR
+이제 로컬 브라우저(이미 로그인된 네이버·구글·Vercel 세션)로 아래 3단계를 순서대로 실행하라:
+1. **네이버 서치어드바이저 (`https://searchadvisor.naver.com`)**:
+   - 웹마스터 도구에 `https://jegaebaltester.vercel.app` 사이트 등록 → HTML 메타 태그(`naver-site-verification`)의 `content` 값 추출.
+2. **구글 서치콘솔 (`https://search.google.com/search-console`)**:
+   - URL 접두어 방식으로 `https://jegaebaltester.vercel.app` 속성 추가 → HTML 태그(`google-site-verification`)의 `content` 값 추출.
+3. **Vercel 환경변수 등록 → 재배포 → 최종 소유 확인 & Sitemap/RSS 제출**:
+   - Vercel 프로젝트(`jegaebaltester`)에 `NEXT_PUBLIC_NAVER_SITE_VERIFICATION`과 `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` 등록 후 프로덕션 재배포.
+   - 네이버 서치어드바이저 & 구글 서치콘솔에서 소유 확인 완료 클릭 후:
+     - 네이버: `sitemap.xml` (`https://jegaebaltester.vercel.app/sitemap.xml`) 및 `rss.xml` (`https://jegaebaltester.vercel.app/rss.xml`) 제출, 주요 페이지(`/`, `/zones`, `/guides`) 웹페이지 수집 요청.
+     - 구글: `sitemap.xml` 제출 및 주요 페이지 색인 생성 요청.
 
-저장 완료 후 실제 공개 페이지 3곳에서 변경된 내용이 정상 노출되는지 확인하고, `docs/WORKLOG_AND_DECISIONS.md` 최상단에 `[YYYY-MM-DD | LOCAL]` 로그를 기록한 뒤 `git push origin main` 하라.
+완료 후 `docs/WORKLOG_AND_DECISIONS.md` 최상단에 `[YYYY-MM-DD | LOCAL]` 로그를 기록(검증 코드 원문·비밀값 제외, 완료 여부만 기록)하고 `git push origin main` 하라.
 모든 응답은 무조건 한국어로만 작성하라.
 ```
 
@@ -32,29 +42,23 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 ## 2. 현재 상태 요약 (어디까지 끝났는가?)
 
 ### 완료된 항목 (다시 할 필요 없음)
-- [x] 전체 스펙 문서 11종 GitHub `docs/` 폴더에 보관 (`00`~`09` + `10_PRICING_STRATEGY_AND_UNIT_ECONOMICS_v1.1.md`)
-- [x] **마케팅 OS 번들 12종** GitHub `docs/marketing/` (`00`~`05` + `agents/` 6종) 보관 및 공유 완료
-- [x] **Phase 1 MVP(Task 1~7) + Phase 2(Task 8~12)** 전체 구현 및 가격 전략 v1.1 반영 완료
-- [x] **마케팅 OS 웹사이트 UI 전면 업그레이드 & pSEO 구축 완료**:
-  - 3자 대립 비교표, 비식별 적발 아카이브 3건, 브랜드 오리진 스토리, 마스터 카피라이팅 키트 전 퍼널 적용, PLG 카톡·가족 공유 및 워터마크
-  - 서울 검증 구역 pSEO (`/zones`, `/zones/[slug]` 6대 블록 + `WebPage`/`FAQPage` JSON-LD + 프리필 조회, `sitemap.ts`, `robots.ts`, `/report/[id]` `noindex`)
-  - 래피드 판매사이트 카피 업그레이드 패치 문서(`docs/marketing/LATPEED_SALES_COPY_PATCH.md`) 작성 완료
-- [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001_initial_schema.sql` ~ `0004_v2_1_dual_shield.sql` 전체 원격 적용 및 컬럼·제약조건 검증 완료, `seoul_zones` 12개 서울 핵심 정비구역 `VERIFIED` 시드 적재 완료
-- [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 서울 리전 `icn1`, 공개 접속 허용 `ssoProtection: null`, GitHub `main` 자동 배포 연결)
-- [x] **Vercel 환경변수 19종 등록 완료**: 기존 18종 + `LATPEED_WEBHOOK_SECRET`
-- [x] **GitHub Actions 시크릿 7종 등록 완료**: `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
-- [x] **[LOCAL 완료] Task A**: 래피드 Legal-FinTech 썸네일 3종·상세 인포그래픽 제작 및 링크형 디지털 상품 3종 등록 (`ppAbJ`, `QRaKk`, `YnnAR`) → Vercel 연동 완료
-- [x] **[LOCAL 완료] Task B**: 국가법령정보센터(`open.law.go.kr`) OPEN API 자동승인 + `Referer` 헤더 보강(`de77f23`) → `/api/cron/law-diff` 10/10 법령·서울시 조례 초기 스냅샷 적재 완료
-- [x] **[LOCAL 완료] Task C**: 텔레그램 경보 봇(`@jegaebaltester_alert_bot`) 생성 → Vercel + GitHub Actions Secrets 등록 및 테스트 알림 발송 완료
-- [x] **[LOCAL 완료] Task D**: 라이브 프로덕션(`https://jegaebaltester.vercel.app`) 실전 E2E 검증 완료 (Gemini 모델 `gemini-3.5-flash-lite` 업그레이드 및 리딤 자동 리로드 패치 `faf8e18` 후 전 항목 PASS)
-- [x] **[LOCAL 완료] 브이월드·건축HUB 실연동 보강**: 서울 리전(`icn1`) 전환 및 5개 실주소 100% 라이브 검증 완료 (`a15314e`)
-- [x] **[LOCAL 완료] A+B 하이브리드 결제 해제 완성**: 래피드 상품 3종 공식 Webhook 연동(12/27까지 자동 해제) + `/admin/sync` 1클릭 수동 승인 UI(12/27 이후 0원 운영) + `DEMO-UNLOCK` 프로덕션 완전 차단 및 6단계 실전 검증 완료 (`b3af7a5`)
-- [x] **[LOCAL 완료] 래피드 판매페이지 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 마케팅 OS 카피 동기화**: `docs/marketing/LATPEED_SALES_COPY_PATCH.md` 섹션 2 기준 상품명·상세 본문·`YnnAR` 필수 질문 반영 및 공개 페이지 3곳 정상 노출 검증 완료 (기존 썸네일·인포그래픽 이미지 유지)
-- [x] **[LOCAL 완료] 법률 레드팀 감사 반영 룰 엔진 `v2.0.0` 풀스택 업그레이드**: `docs/11_LEGAL_REDTEAM_AUDIT_AND_V2_RULES_PATCH.md`, `0003_v2_rules_patch.sql`, `R01~R17` + `T01~T22`, Vision 3필드, Stage 3 결과 3분화·도정법 제122조 확인서, `/inspect/new` 조건부 Q5 및 `/report/[id]` 3분화 배지 연동, `.github/workflows/ci.yml` 추가 완료
-- [x] **[REMOTE 완료] v2.1 인적 리스크 '듀얼 실드(Dual-Shield)' & 초보자 UX 업그레이드**: `docs/12_HUMAN_RISK_DUAL_SHIELD_UX_SPEC.md`, `0003`·`0004` 원격 Supabase DB 직접 적용 완료, 룰 엔진 `v2.1.0` (`PASS` 폐기 → `PROPERTY_CLEAR`, T01~T23), `PATCH /api/reports/[id]/checklist`, 신규 UX 4종(`MultiOwnerStoryCard`, `DualShieldHeader`, `KakaoRequestGenerator`, `LieDetectorGuide`), 페이월 2단계 가치 스태킹 및 쉬운 말 번역표 전면 통합 완료
+- [x] 전체 스펙 문서 11종 + 15~30번 패치(모바일 풀스크린 히어로, 중앙 증거 카드, 무료 조회 날짜 대조, 4단계 판정 체계, 푸터 톡로그 실사업자 정보) 전체 라이브 배포 완료
+- [x] **마케팅 OS 번들 12종** GitHub `docs/marketing/` (`00`~`05` + `agents/` 6종) 및 SEO 원고 10편(`docs/content/seo_footprint_10_articles/`) 보관 완료
+- [x] **검색자산(SEO) 자동화 풀패키지 라이브 배포 완료**:
+  - 온사이트 SSG 가이드 10편(`/guides`, `/guides/[slug]` 10개 + `Article`/`BreadcrumbList` JSON-LD)
+  - 50개 서울 검증 구역 pSEO (`/zones`, `/zones/[slug]` 50개 + `WebPage`/`FAQPage` JSON-LD)
+  - `/rss.xml` (61개 항목 RSS 2.0), `/sitemap.xml` (66개 URL), `/robots.txt`
+  - IndexNow 공개 키 + `POST /api/cron/indexnow` + GitHub Actions 정기 동기화 자동 호출
+  - `layout.tsx` `WebSite`/`SoftwareApplication` JSON-LD + 네이버/구글 소유권 메타 환경변수 자동 지원
+- [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001`~`0005_funnel_events.sql` 전체 원격 적용, `seoul_zones` **50개 서울 핵심 정비구역(`VERIFIED` · 24개 자치구)** 시드 적재 완료
+- [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 서울 리전 `icn1`, 공개 접속 허용, GitHub `main` 자동 배포 연결)
+- [x] **래피드(Latpeed) 결제 및 정산 설정 완료**: 상품 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 카피·Webhook·수동 승인(`/admin/sync`) 완료, 판매자 정보·입금 계좌 등록 접수 완료(24시간 승인 대기), Pro 체험 12/27 자동 종료(카드 미등록·0원 무료 플랜 자동 전환)
+- [x] **국가법령정보센터(`open.law.go.kr`) & 텔레그램 경보 봇(`@jegaebaltester_alert_bot`)**: 실연동 및 테스트 검증 완료
 
-### 남은 작업 (운영자 확인 필요)
-- [ ] **[운영자 직접]** 유료 결제 실제 개시 전 래피드 스페이스 설정(`https://www.latpeed.com/spaces/0/setting`)에서 **입금 계좌·판매자 정보 등록** 및 월 판매 한도(기본 10만 원) 상향
+### 남은 작업 (로컬 브라우저 로그인 필요)
+- [ ] **[LOCAL 브라우저]** 네이버 서치어드바이저 + 구글 서치콘솔에 `https://jegaebaltester.vercel.app` 소유권 등록(`NEXT_PUBLIC_NAVER_SITE_VERIFICATION`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` Vercel 등록·재배포) 및 `sitemap.xml`·`rss.xml` 최초 제출
+- [ ] **[운영자 확인]** 래피드 판매자 정보·입금 계좌 승인 완료(24시간 이내) 후 월 판매 한도 상향 확인 및 본인 카드 실결제 1건 E2E 최종 테스트
+- [ ] **[선택·콘텐츠 배포]** 네이버 블로그·티스토리·카페에 10편 가이드의 요약·변형본 발행(정본 `/guides/[slug]` 또는 `/`로 링크 연결)
 
 ---
 
