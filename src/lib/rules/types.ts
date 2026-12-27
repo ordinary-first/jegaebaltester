@@ -161,8 +161,29 @@ export interface RuleInput {
   sellerResideYears?: number | null;
   priorOwnerAppliedForUnit?: PriorOwnerApplicationStatus; // 사업시행인가 이상 단계 분양신청 확인 (R17)
 
+  // 법원(등기부) × 구청(건축물대장) 교차 검증 입력 (P0-3)
+  registryBuildingPurpose?: string | null; // 등기부 표제부 건물 용도 (예: 다세대주택)
+  ledgerBuildingPurpose?: string | null; // 구청 건축물대장 전유부 용도 (예: 제2종근린생활시설(사무소))
+  registryExclusiveAreaM2?: number | null; // 등기부 표제부 전유면적 (㎡)
+  ledgerExclusiveAreaM2?: number | null; // 구청 건축물대장 전유면적 (㎡)
+  ledgerSource?: 'MANUAL_PDF' | 'API_ONLY'; // 건축물대장 확보 출처
+  pdfSha256?: string | null; // 중복 업로드 Idempotency용 SHA-256 해시
+
   // 결정론적 테스트용 기준 일자 (미지정 시 당일 KST YYYY-MM-DD)
   referenceDate?: string;
+}
+
+export type CrossCheckId = 'X01' | 'X02' | 'X03' | 'X04';
+export type CrossCheckWinner = 'DISTRICT' | 'COURT' | 'BOTH_CHECK';
+
+export interface CrossCheckResult {
+  code: CrossCheckId;
+  title: string;
+  severity: Severity;
+  winner?: CrossCheckWinner;
+  courtValue: string;
+  districtValue: string;
+  summary: string;
 }
 
 export interface RuleSubFlag {
@@ -195,4 +216,5 @@ export interface RuleEngineOutput {
   overallGrade: OverallGrade;
   counts: RuleCounts;
   results: RuleResult[];
+  crossCheckResults: CrossCheckResult[];
 }

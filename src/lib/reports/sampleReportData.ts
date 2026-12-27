@@ -145,6 +145,36 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
       ],
     },
   ],
+  crossCheckRows: [
+    {
+      item: '전유부 용도',
+      courtValue: '공동주택(다세대주택)',
+      districtValue: '공동주택(다세대주택)',
+      status: 'MATCH',
+      verdictLabel: '일치',
+    },
+    {
+      item: '위반건축물 표기',
+      courtValue: '등기부 미표기',
+      districtValue: '위반건축물 표기 없음',
+      status: 'MATCH',
+      verdictLabel: '일치',
+    },
+    {
+      item: '전유면적',
+      courtValue: '36.48㎡',
+      districtValue: '36.48㎡',
+      status: 'MATCH',
+      verdictLabel: '일치',
+    },
+    {
+      item: '대장 변동사항 · 원본 확인',
+      courtValue: '2022.07.15 사용승인 · 최초 신축',
+      districtValue: '건축HUB 공공 API · 전환 이력 없음',
+      status: 'MATCH',
+      verdictLabel: '일치',
+    },
+  ],
   all17Items: [
     {
       id: 'R01',

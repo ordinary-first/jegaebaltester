@@ -4,6 +4,14 @@ export interface MaskedPdfPage {
   maskedCount: number;
 }
 
+export interface ManualBuildingLedgerExtract {
+  mainPurposeName: string | null;
+  hasViolationFlag: boolean;
+  exclusiveAreaM2: number | null;
+  hasConversionNote: boolean;
+  conversionNoteSnippet: string | null;
+}
+
 export interface LocalPdfMaskResult {
   pages: MaskedPdfPage[];
   nonPiiAuditTokens: string[];
@@ -11,9 +19,20 @@ export interface LocalPdfMaskResult {
   processedPages: number;
   truncated: boolean;
   totalMaskedPiiCount: number;
+  totalTextChars: number;
+  isCancellationIncluded: boolean;
+  pdfSha256: string;
+  // 일반건축물(토지+건물) 소유자 일치 여부를 실명 전송 없이 로컬 해시로 비교하기 위한 단방향 해시
+  ownerNamesSha256: string | null;
+  // 등기부 표제부 텍스트에서 비식별 추출한 용도 힌트 (예: 다세대주택, 근린생활시설)
+  registryPurposeHint: string | null;
+  // 정부24 건축물대장 PDF 업로드 시 비식별 추출 메타
+  manualLedgerExtract: ManualBuildingLedgerExtract | null;
 }
 
 export const MAX_PDF_PAGES = 15;
+export const MIN_ELECTRONIC_PDF_TEXT_CHARS = 30;
+export const SCAN_PDF_BLOCKED_CODE = 'SCAN_PDF_BLOCKED';
 
 // 주민등록번호 패턴 3종 (스펙 04번 1절)
 const RRN_PATTERNS: RegExp[] = [
@@ -116,13 +135,163 @@ export function extractNonPiiAuditTokens(rawTexts: string[]): string[] {
 }
 
 /**
+ * PDF 원문 텍스트 배열의 공백 제거 총 길이를 계산해 스캔·사진 PDF 여부를 판별한다.
+ */
+export function countElectronicPdfTextChars(rawTexts: string[]): number {
+  let total = 0;
+  for (const t of rawTexts) {
+    total += t.replace(/\s+/g, '').length;
+  }
+  return total;
+}
+
+/**
+ * 등기부 텍스트에서 '말소사항 포함' 열람본 여부를 0.1초 내 판별한다.
+ */
+export function detectCancellationIncluded(rawTexts: string[]): boolean {
+  const joined = rawTexts.join(' ');
+  return joined.includes('말소사항');
+}
+
+/**
+ * 등기부 텍스트에서 표제부 건물 용도 키워드를 비식별 추출한다.
+ */
+export function extractRegistryPurposeHint(rawTexts: string[]): string | null {
+  const joined = rawTexts.join(' ');
+  const candidates = [
+    '다세대주택',
+    '연립주택',
+    '도시형생활주택',
+    '공동주택',
+    '다가구주택',
+    '단독주택',
+    '제1종근린생활시설',
+    '제2종근린생활시설',
+    '근린생활시설',
+    '오피스텔',
+    '업무시설',
+    '사무소',
+    '주택',
+  ];
+  for (const kw of candidates) {
+    if (joined.includes(kw)) return kw;
+  }
+  return null;
+}
+
+/**
+ * 정부24 건축물대장 PDF 텍스트에서 용도·위반건축물·전유면적·변동사항을 비식별 추출한다.
+ */
+export function extractManualBuildingLedgerFromTexts(
+  rawTexts: string[]
+): ManualBuildingLedgerExtract {
+  const joined = rawTexts.join(' ').replace(/\s+/g, ' ');
+
+  const purposeKeywords = [
+    '제1종근린생활시설',
+    '제2종근린생활시설',
+    '근린생활시설',
+    '일반음식점',
+    '소매점',
+    '사무소',
+    '업무시설',
+    '오피스텔',
+    '다세대주택',
+    '연립주택',
+    '도시형생활주택',
+    '공동주택',
+    '다가구주택',
+    '단독주택',
+  ];
+  let mainPurposeName: string | null = null;
+  for (const kw of purposeKeywords) {
+    if (joined.includes(kw)) {
+      mainPurposeName = kw;
+      break;
+    }
+  }
+
+  const hasViolationWord = joined.includes('위반건축물');
+  const hasExplicitNoViolation =
+    /위반건축물\s*(?:없음|해당\s*없음|미해당|N)/i.test(joined);
+  const hasViolationFlag = hasViolationWord && !hasExplicitNoViolation;
+
+  let exclusiveAreaM2: number | null = null;
+  const areaMatch =
+    joined.match(/전유(?:면적|부분)[^\d]{0,18}(\d+(?:\.\d+)?)\s*(?:㎡|m2|제곱미터)?/i) ??
+    joined.match(/(\d{2,3}\.\d{1,2})\s*(?:㎡|m2|제곱미터)/i);
+  if (areaMatch?.[1]) {
+    const val = Number(areaMatch[1]);
+    if (!Number.isNaN(val) && val > 5 && val < 1000) {
+      exclusiveAreaM2 = Number(val.toFixed(2));
+    }
+  }
+
+  const conversionMatch = joined.match(
+    /(?:다가구[^\n.]{0,20}다세대|용도변경|구분건물\s*전환|지분\s*분할|증축|대수선)/
+  );
+
+  return {
+    mainPurposeName,
+    hasViolationFlag,
+    exclusiveAreaM2,
+    hasConversionNote: Boolean(conversionMatch),
+    conversionNoteSnippet: conversionMatch ? conversionMatch[0] : null,
+  };
+}
+
+/**
+ * 브라우저 메모리 내에서만 소유자 성명 토큰들을 추출해 SHA-256 단방향 해시로 변환한다.
+ * 실명은 절대 함수 밖으로 노출되거나 서버로 전송되지 않는다.
+ */
+function extractNormalizedOwnerNamesForLocalHash(rawTexts: string[]): string[] {
+  const names: string[] = [];
+  let prev = '';
+
+  for (const raw of rawTexts) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+
+    const inline = trimmed.match(/(?:소유자|공유자|소유권자)\s+([가-힣]{2,4})/);
+    if (inline?.[1] && !NON_NAME_STOPWORDS.has(inline[1])) {
+      names.push(inline[1]);
+    } else if (
+      OWNER_KEYWORDS.has(prev) &&
+      KOREAN_NAME_RE.test(trimmed) &&
+      !NON_NAME_STOPWORDS.has(trimmed)
+    ) {
+      names.push(trimmed);
+    }
+
+    prev = trimmed;
+  }
+
+  // 등기부 최하단(현 소유자) 1~2명 기준 비교용 정규화 목록
+  if (names.length === 0) return [];
+  const lastOwner = names[names.length - 1];
+  return lastOwner ? [lastOwner] : [];
+}
+
+async function sha256Hex(data: BufferSource): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  return '';
+}
+
+/**
  * 브라우저 메모리 내에서 PDF를 Canvas(scale=2.0, 약 150~200 DPI)로 렌더링하고
  * 주민등록번호와 소유자 성명을 검정 박스로 로컬 마스킹한 WebP 이미지 배열을 반환한다.
- * 원본 PDF 바이트는 서버로 절대 전송하지 않는다.
+ * - 스캔·사진 PDF(텍스트 레이어 < 30자)는 Canvas 이미지를 반환하기 전에 즉시 SCAN_PDF_BLOCKED로 차단한다.
+ * - 원본 PDF 바이트는 서버로 절대 전송하지 않는다.
  */
 export async function maskPdfLocallyInBrowser(
   file: File,
-  onProgress?: (current: number, total: number) => void
+  onProgress?: (current: number, total: number) => void,
+  options?: { documentKind?: 'REGISTRY' | 'BUILDING_LEDGER' }
 ): Promise<LocalPdfMaskResult> {
   if (typeof window === 'undefined') {
     throw new Error('로컬 PDF 마스킹은 브라우저 환경에서만 실행할 수 있습니다.');
@@ -135,16 +304,55 @@ export async function maskPdfLocallyInBrowser(
   }
 
   const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
+  const pdfSha256 = await sha256Hex(arrayBuffer);
+  const loadingTask = pdfjs.getDocument({ data: arrayBuffer.slice(0) });
   const pdf = await loadingTask.promise;
 
   const totalPagesInPdf = pdf.numPages;
   const targetPages = Math.min(totalPagesInPdf, MAX_PDF_PAGES);
-  const pages: MaskedPdfPage[] = [];
+
+  // [P0-1 보안 가드] 1차 텍스트 레이어 전수 검증: 스캔·사진 PDF(총 글자 < 30자)는 렌더링·전송 전 즉시 차단
+  const pageTextContents: Array<{
+    pageNum: number;
+    items: Array<Record<string, unknown>>;
+  }> = [];
   const allRawTexts: string[] = [];
-  let totalMaskedPiiCount = 0;
 
   for (let pageNum = 1; pageNum <= targetPages; pageNum += 1) {
+    const page = await pdf.getPage(pageNum);
+    const textContent = await page.getTextContent();
+    const typedItems = textContent.items as Array<Record<string, unknown>>;
+    pageTextContents.push({ pageNum, items: typedItems });
+
+    for (const item of typedItems) {
+      if ('str' in item && typeof item.str === 'string') {
+        allRawTexts.push(item.str);
+      }
+    }
+  }
+
+  const totalTextChars = countElectronicPdfTextChars(allRawTexts);
+  if (totalTextChars < MIN_ELECTRONIC_PDF_TEXT_CHARS) {
+    throw new Error(SCAN_PDF_BLOCKED_CODE);
+  }
+
+  const isCancellationIncluded = detectCancellationIncluded(allRawTexts);
+  const registryPurposeHint = extractRegistryPurposeHint(allRawTexts);
+  const manualLedgerExtract =
+    options?.documentKind === 'BUILDING_LEDGER'
+      ? extractManualBuildingLedgerFromTexts(allRawTexts)
+      : null;
+
+  const ownerNames = extractNormalizedOwnerNamesForLocalHash(allRawTexts);
+  const ownerNamesSha256 =
+    ownerNames.length > 0
+      ? await sha256Hex(new TextEncoder().encode(ownerNames.join('|')))
+      : null;
+
+  const pages: MaskedPdfPage[] = [];
+  let totalMaskedPiiCount = 0;
+
+  for (const { pageNum, items } of pageTextContents) {
     onProgress?.(pageNum, targetPages);
     const page = await pdf.getPage(pageNum);
     const scale = 2.0;
@@ -160,21 +368,21 @@ export async function maskPdfLocallyInBrowser(
 
     await page.render({ canvasContext: ctx, viewport }).promise;
 
-    const textContent = await page.getTextContent();
     let pageMaskedCount = 0;
     let prevStr = '';
 
-    for (const item of textContent.items) {
+    for (const item of items) {
       if (!('str' in item) || typeof item.str !== 'string') continue;
       const text = item.str;
-      allRawTexts.push(text);
 
       if (isPiiTextItem(text, prevStr)) {
-        const tx = pdfjs.Util.transform(viewport.transform, item.transform);
+        const transform = item.transform as number[];
+        const tx = pdfjs.Util.transform(viewport.transform, transform);
         const x = tx[4] ?? 0;
         const y = tx[5] ?? 0;
         const fontHeight = Math.hypot(tx[2] ?? 0, tx[3] ?? 0) || 14 * scale;
-        const width = Math.max((item.width || 60) * scale, fontHeight * 2.5);
+        const rawWidth = typeof item.width === 'number' ? item.width : 60;
+        const width = Math.max((rawWidth || 60) * scale, fontHeight * 2.5);
         const pad = 4;
 
         ctx.fillStyle = '#000000';
@@ -203,5 +411,11 @@ export async function maskPdfLocallyInBrowser(
     processedPages: targetPages,
     truncated: totalPagesInPdf > MAX_PDF_PAGES,
     totalMaskedPiiCount,
+    totalTextChars,
+    isCancellationIncluded,
+    pdfSha256,
+    ownerNamesSha256,
+    registryPurposeHint,
+    manualLedgerExtract,
   };
 }

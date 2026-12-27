@@ -22,6 +22,44 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-27 | REMOTE] 32번 명세 — 보안 가드 · 법원×구청 교차 검증(X01~X04) · 업로드 슬롯 · 크레딧 보호 통합 패치 완료
+
+#### 1) 변경사항
+- **명세 보관**: `docs/32_SECURITY_CROSSCHECK_AND_UPLOAD_PATCH.md` 추가.
+- **[P0-1] 스캔·사진 PDF 100% 원천 차단 + 말소사항 포함 0.1초 검증 (`src/lib/parsers/maskPiiClient.ts`, `src/components/LocalPdfMaskUploader.tsx`, `src/lib/parsers/maskPiiClient.test.ts`)**:
+  - 모든 페이지 `page.getTextContent()`의 공백 제거 총 글자수(`totalTextChars`)를 Canvas 렌더링·전송 전에 사전 집계해 `< 30`이면 `SCAN_PDF_BLOCKED`를 즉시 throw해 스캔·사진 PDF의 서버 전송을 원천 차단.
+  - `isCancellationIncluded`(`말소사항` 포함 여부), `pdfSha256`(브라우저 `crypto.subtle` SHA-256), `ownerNamesSha256`(실명 미전송 단방향 해시), `registryPurposeHint` 및 정부24 건축물대장 PDF 비식별 추출(`extractManualBuildingLedgerFromTexts`) 추가.
+  - 현재 유효사항 전용 등기부 감지 시 주의 배너 및 인지 체크박스 미체크 상태에서 검사 실행 버튼 비활성화.
+- **[P0-2] `/inspect/new` 건축물대장 PDF 스마트 업로드 슬롯 + 일반건축물 2슬롯 자동 분기 + 집합건물 호수 피커 (`src/app/inspect/new/page.tsx`, `src/components/LocalPdfMaskUploader.tsx`, `src/lib/external/buildingHub.ts`)**:
+  - `requiresManualBuildingLedger === true`일 때 유령 안내 배너 대신 실제 `정부24 건축물대장 PDF 업로드 (선택 권장)` 파일 슬롯 노출.
+  - 일반건축물(`isCollectiveBuilding === false`) 조회 시 동·호수 입력창 자동 숨김 + `토지 등기부등본 PDF` + `건물 등기부등본 PDF` 2슬롯 자동 분기 및 브라우저 로컬 소유자 해시 비교(`ownerNameHashMatch === false` 시 `R15` 분리 취득 자동 트리거).
+  - 집합건물(`isCollectiveBuilding === true`) 호수 미입력/표기 불일치(`unitMatchStatus: 'MANUAL_SELECT_REQUIRED'`) 시 `/inspect/new`에도 실제 건축물대장 동·호수 드롭다운 피커 노출.
+- **[P0-3] 법원(등기부) × 구청(건축물대장) 교차 검증 엔진(`X01~X04`) + 대조표 UI + `X-T01~X-T05` (`src/lib/rules/types.ts`, `src/lib/rules/engine.ts`, `src/lib/reports/reportModel.ts`, `src/lib/reports/sampleReportData.ts`, `src/components/report/PrecisionXrayReport.tsx`, `src/lib/rules/engine.test.ts`)**:
+  - `evaluateCrossChecks`: `X01`(등기부 주거 vs 대장 비주거 → `RED`, 구청 우선), `X02`(대장 위반건축물 → `ORANGE`), `X03`(전유면적 3% 이상 오차 → `ORANGE`), `X04`(2000~2006년 구축 다세대 `API_ONLY` → `ORANGE`) 구현 및 `overallGrade` 반영.
+  - `/sample-report` 및 모든 `/report/[id]` 상단(핵심 해부 바로 아래)에 `법원 등기부 vs 구청 건축물대장 교차 대조표` 4행 렌더링(영문 코드 `RED`·`ORANGE`·`PASS`·`X01~X04` 미노출).
+  - `engine.test.ts`에 `X-T01~X-T05` 5종 추가해 총 **28/28 PASS** 달성.
+- **[P0-4] 중복 업로드 Idempotency + 원자적 크레딧 차감 + `'PASS'` 역변환 제거 (`src/lib/store/reportStore.ts`, `src/app/api/inspect/route.ts`)**:
+  - 동일 `guest_session_hash` + `pnu` + `unit_name` + `pdfSha256` 최근 24시간 중복 업로드 시 기존 `reportId`(해제 상태 포함) 재반환(`findRecentDuplicateAuditReport`).
+  - `consumeRedeemOrderCredit`에 `.eq('remaining_credits', expectedCurrent).gt('remaining_credits', 0).select('order_id')` 원자적 조건 적용해 동시 클릭 레이스 컨디션 차단.
+  - `saveAuditReport`에서 `'PROPERTY_CLEAR'` → `'PASS'` 역변환 코드 완전 삭제.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 13파일 71/71 PASS (`engine.test.ts` 28/28 포함) / Next.js 88/88 SSG 빌드 통과**
+  - 기존 결제 10분 운영자 확인 안내·푸터 `통신판매업` 미노출·전역 `도시정비법`/`㎡`/`인식 오류` 정책 100% 보존
+- **다음 남은 항목**:
+  - Vercel 프로덕션 배포 후 브라우저 라이브 QA (스캔 PDF 차단 + `/api/inspect` 0건 검증, `상도동 279-20` 건축물대장 슬롯, 일반건축물 2슬롯, `/sample-report` 교차 대조표 검증)
+
+#### 3) 결정 사유 (Why)
+- 브라우저 텍스트 레이어가 없는 스캔·사진 PDF가 서버로 전송될 경우 PII 마스킹 누락 위험이 생기므로, Canvas 렌더링 자체보다 앞선 1차 패스에서 `totalTextChars < 30`이면 즉시 차단하도록 설계했다.
+- 교차 검증(`X01~X04`)은 `evaluateCrossChecks`로 순수 함수 분리 후 `overallGrade`와 `buildPrecisionReportData`에 연결함으로써, 기존 17대 점검표 계약(`T01~T23`)을 100% 유지하면서도 기존/신규 모든 리포트에 4행 교차 대조표를 즉시 렌더링할 수 있게 했다.
+
+#### 4) 주의사항 (Gotchas)
+- `LocalPdfMaskUploader.tsx`의 `ownerNamesSha256` 비교는 브라우저 메모리 내에서만 해싱해 boolean 일치 여부만 전송한다. 향후 일반건축물 확장 시에도 원문 성명 문자열을 서버 페이로드에 절대 포함하지 않는다.
+- Idempotency 중복 조회는 `normalized_input` JSONB의 `pdfSha256` 값을 활용하므로 별도 DB 스키마 변경 없이 즉시 동작한다.
+
+---
+
 ### [2026-12-26 | REMOTE] 31번 명세 — 20년 실전 전문가 기준 무결점 검수 및 정합성 5대 패치 완료
 
 #### 1) 변경사항

@@ -10,6 +10,7 @@ import {
   SEVERITY_WEIGHT,
 } from './constants';
 import type {
+  CrossCheckResult,
   OutcomeType,
   OverallGrade,
   ProjectStage,
@@ -1198,8 +1199,197 @@ function evaluateR17(input: RuleInput): RuleResult {
   };
 }
 
+function isResidentialPurposeLabel(raw?: string | null): boolean {
+  const s = (raw ?? '').trim();
+  if (!s) return false;
+  if (isNonResidentialPurposeLabel(s)) return false;
+  return (
+    s.includes('다세대') ||
+    s.includes('연립') ||
+    s.includes('공동주택') ||
+    s.includes('아파트') ||
+    s.includes('도시형생활주택') ||
+    s.includes('주택')
+  );
+}
+
+function isNonResidentialPurposeLabel(raw?: string | null): boolean {
+  const s = (raw ?? '').trim();
+  if (!s) return false;
+  return (
+    s.includes('근린생활') ||
+    s.includes('근생') ||
+    s.includes('사무소') ||
+    s.includes('업무시설') ||
+    s.includes('소매점') ||
+    s.includes('음식점') ||
+    s.includes('오피스텔') ||
+    s.includes('상가') ||
+    s.includes('판매시설')
+  );
+}
+
 /**
- * 17대 결정론적 Rule Engine v2.0.0 (R01 ~ R17) 순수 실행 함수.
+ * 법원(등기부등본) × 구청(건축물대장) 4대 교차 검증 엔진 (X01 ~ X04)
+ * - X01: 등기부 주거용 vs 건축물대장 전유부 비주거용 충돌 → RED (구청 대장 우선)
+ * - X02: 등기부 미표기 위반건축물 이력 → ORANGE
+ * - X03: 등기부 vs 건축물대장 전유면적 3% 이상 오차 → ORANGE
+ * - X04: 2000~2006년 구축 다세대 API_ONLY(원본 PDF 미제출) → ORANGE
+ */
+export function evaluateCrossChecks(input: RuleInput): CrossCheckResult[] {
+  const results: CrossCheckResult[] = [];
+
+  // X01: 전유부 용도 교차 대조 (법원 등기부 vs 구청 건축물대장)
+  const courtPurpose = (input.registryBuildingPurpose ?? '').trim();
+  const districtPurpose = (input.ledgerBuildingPurpose ?? '').trim();
+  const courtIsResidential = isResidentialPurposeLabel(courtPurpose);
+  const districtIsNonResidential =
+    isNonResidentialPurposeLabel(districtPurpose) ||
+    input.exclusiveUsage === 'NEIGHBORHOOD_FACILITY' ||
+    input.exclusiveUsage === 'OFFICETEL';
+
+  if (courtIsResidential && districtIsNonResidential) {
+    results.push({
+      code: 'X01',
+      title: '전유부 용도 (법원 등기부 vs 구청 건축물대장)',
+      severity: 'RED',
+      winner: 'DISTRICT',
+      courtValue: courtPurpose || '주거용 표기',
+      districtValue: districtPurpose || '비주거용(근린생활시설·업무시설)',
+      summary:
+        '법원 등기부에는 주택으로 보이나 구청 건축물대장 전유부 용도가 비주거(근린생활시설 등)로 확인됩니다. 재개발 입주권은 구청 건축물대장 기준이 우선하므로 현금청산 위험이 매우 높습니다.',
+    });
+  } else {
+    results.push({
+      code: 'X01',
+      title: '전유부 용도 (법원 등기부 vs 구청 건축물대장)',
+      severity: 'PASS',
+      courtValue: courtPurpose || '등기부 표제부 확인',
+      districtValue:
+        districtPurpose ||
+        (input.exclusiveUsage === 'NEIGHBORHOOD_FACILITY'
+          ? '근린생활시설'
+          : input.exclusiveUsage === 'OFFICETEL'
+            ? '오피스텔'
+            : input.exclusiveUsage === 'DETACHED_HOUSE'
+              ? '단독·다가구주택'
+              : '공동주택(다세대)'),
+      summary: '법원 등기부 표제부 용도와 구청 건축물대장 용도 간 충돌이 감지되지 않았습니다.',
+    });
+  }
+
+  // X02: 위반건축물 표기 교차 대조
+  if (input.hasViolationFlag) {
+    results.push({
+      code: 'X02',
+      title: '위반건축물 표기',
+      severity: 'ORANGE',
+      winner: 'DISTRICT',
+      courtValue: '등기부 미표기 (기재 대상 아님)',
+      districtValue: '위반건축물 등재 감지',
+      summary:
+        '등기부에는 표시되지 않으나 구청 건축물대장에 위반건축물 이력이 등재되어 있습니다. 이행강제금 승계 및 불법 용도변경 여부를 계약 전 반드시 확인해야 합니다.',
+    });
+  } else {
+    results.push({
+      code: 'X02',
+      title: '위반건축물 표기',
+      severity: 'PASS',
+      courtValue: '등기부 미표기',
+      districtValue: '위반건축물 표기 없음',
+      summary: '구청 건축물대장상 위반건축물 등재 이력이 확인되지 않았습니다.',
+    });
+  }
+
+  // X03: 전유면적 3% 이상 오차 교차 대조
+  const regArea =
+    typeof input.registryExclusiveAreaM2 === 'number' && input.registryExclusiveAreaM2 > 0
+      ? input.registryExclusiveAreaM2
+      : null;
+  const hubArea =
+    typeof input.ledgerExclusiveAreaM2 === 'number' && input.ledgerExclusiveAreaM2 > 0
+      ? input.ledgerExclusiveAreaM2
+      : null;
+
+  if (regArea !== null && hubArea !== null) {
+    const relDiff = Math.abs(regArea - hubArea) / hubArea;
+    if (relDiff >= 0.03) {
+      results.push({
+        code: 'X03',
+        title: '전유면적 일치 여부',
+        severity: 'ORANGE',
+        winner: 'BOTH_CHECK',
+        courtValue: `${regArea}㎡`,
+        districtValue: `${hubArea}㎡ (오차 ${(relDiff * 100).toFixed(1)}%)`,
+        summary:
+          '법원 등기부와 구청 건축물대장의 전유면적이 3% 이상 차이 납니다. 과거 증축·분할·표기 오류 여부를 구청 대장 원문으로 확인하세요.',
+      });
+    } else {
+      results.push({
+        code: 'X03',
+        title: '전유면적 일치 여부',
+        severity: 'PASS',
+        courtValue: `${regArea}㎡`,
+        districtValue: `${hubArea}㎡`,
+        summary: '법원 등기부와 구청 건축물대장의 전유면적이 허용 오차(3% 미만) 내에서 일치합니다.',
+      });
+    }
+  } else {
+    const fallbackArea = regArea ?? hubArea ?? (input.exclusiveAreaM2 > 0 ? input.exclusiveAreaM2 : null);
+    results.push({
+      code: 'X03',
+      title: '전유면적 일치 여부',
+      severity: 'PASS',
+      courtValue: regArea ? `${regArea}㎡` : fallbackArea ? `${fallbackArea}㎡` : '단일 공부 확인',
+      districtValue: hubArea ? `${hubArea}㎡` : '건축HUB 전유면적 미제공',
+      summary: '비교 가능한 양측 전유면적에서 3% 이상 불일치가 감지되지 않았습니다.',
+    });
+  }
+
+  // X04: 2000~2006년 구축 다세대 대장 변동사항·원본 확인 (API_ONLY 시 ORANGE)
+  const approvalIso = normalizeIsoDate(input.approvalDate);
+  const approvalYear = approvalIso ? Number(approvalIso.slice(0, 4)) : null;
+  const is2000To2006 = approvalYear !== null && approvalYear >= 2000 && approvalYear <= 2006;
+  const isMultiFamilyVilla =
+    input.exclusiveUsage === 'RESIDENTIAL_VILLA' ||
+    courtPurpose.includes('다세대') ||
+    courtPurpose.includes('연립') ||
+    districtPurpose.includes('다세대') ||
+    districtPurpose.includes('연립');
+
+  if (is2000To2006 && isMultiFamilyVilla && input.ledgerSource === 'API_ONLY') {
+    results.push({
+      code: 'X04',
+      title: '대장 변동사항 · 원본 확인',
+      severity: 'ORANGE',
+      winner: 'DISTRICT',
+      courtValue: approvalIso ? `${approvalIso} 사용승인 구간` : '전환 이력 확인 필요',
+      districtValue: '공공 API 조회 (원본 PDF 미제출)',
+      summary:
+        '2000~2006년 사용승인 구축 다세대는 공공 API만으로 2003.12.30 다가구→다세대 전환 이력을 100% 확정할 수 없습니다. 정부24 건축물대장 변동사항란 원본 확인이 필수입니다.',
+    });
+  } else {
+    results.push({
+      code: 'X04',
+      title: '대장 변동사항 · 원본 확인',
+      severity: 'PASS',
+      courtValue: input.hasMultiToVillaConversion ? '전환 이력 대조 반영' : '특이 전환 미감지',
+      districtValue:
+        input.ledgerSource === 'MANUAL_PDF'
+          ? '정부24 건축물대장 PDF 원본 대조 완료'
+          : '건축HUB 공공 API 기준 확인',
+      summary:
+        input.ledgerSource === 'MANUAL_PDF'
+          ? '정부24 건축물대장 PDF 원본과 등기부 변동사항을 교차 확인했습니다.'
+          : '2000~2006년 전환 집중 사각지대 미해당 또는 기본 공부 대조 완료 상태입니다.',
+    });
+  }
+
+  return results;
+}
+
+/**
+ * 17대 결정론적 Rule Engine v2.1.0 (R01 ~ R17) + 법원×구청 교차 검증(X01 ~ X04) 순수 실행 함수.
  * 외부 API·DB·LLM I/O를 전혀 수행하지 않으며, 동일 입력에 대해 항상 동일한 결과를 반환한다.
  */
 export function evaluateAllRules(input: RuleInput): RuleEngineOutput {
@@ -1223,6 +1413,8 @@ export function evaluateAllRules(input: RuleInput): RuleEngineOutput {
     evaluateR17(input),
   ];
 
+  const crossCheckResults = evaluateCrossChecks(input);
+
   const counts: RuleCounts = { red: 0, orange: 0, yellow: 0, pass: 0 };
   for (const r of results) {
     if (r.severity === 'RED') counts.red += 1;
@@ -1231,9 +1423,12 @@ export function evaluateAllRules(input: RuleInput): RuleEngineOutput {
     else counts.pass += 1;
   }
 
+  const hasCrossRed = crossCheckResults.some((c) => c.severity === 'RED');
+  const hasCrossOrange = crossCheckResults.some((c) => c.severity === 'ORANGE');
+
   let overallGrade: OverallGrade = 'PROPERTY_CLEAR';
-  if (counts.red > 0) overallGrade = 'RED';
-  else if (counts.orange > 0) overallGrade = 'ORANGE';
+  if (counts.red > 0 || hasCrossRed) overallGrade = 'RED';
+  else if (counts.orange > 0 || hasCrossOrange) overallGrade = 'ORANGE';
   else if (counts.yellow > 0) overallGrade = 'YELLOW';
 
   return {
@@ -1241,6 +1436,7 @@ export function evaluateAllRules(input: RuleInput): RuleEngineOutput {
     overallGrade,
     counts,
     results,
+    crossCheckResults,
   };
 }
 

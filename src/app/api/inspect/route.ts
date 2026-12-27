@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { executeFreeLookup } from '@/lib/external/lookupService';
+import { mapPurposeToExclusiveUsage } from '@/lib/external/buildingHub';
 import {
   buildDemoRegistryExtract,
   parseMaskedRegistryImages,
@@ -11,8 +12,19 @@ import { evaluateAllRules } from '@/lib/rules/engine';
 import type { RuleInput } from '@/lib/rules/types';
 import { generateDefenseKit } from '@/lib/ai/defenseKit';
 import { sanitizeDeep } from '@/lib/ai/disclaimerFilter';
-import { saveAuditReport } from '@/lib/store/reportStore';
+import {
+  findRecentDuplicateAuditReport,
+  saveAuditReport,
+} from '@/lib/store/reportStore';
 import { getOrCreateGuestSession, GUEST_SESSION_COOKIE } from '@/lib/security/session';
+
+const ManualLedgerExtractSchema = z.object({
+  mainPurposeName: z.string().max(100).nullable().optional(),
+  hasViolationFlag: z.boolean().optional().default(false),
+  exclusiveAreaM2: z.number().nullable().optional(),
+  hasConversionNote: z.boolean().optional().default(false),
+  conversionNoteSnippet: z.string().max(200).nullable().optional(),
+});
 
 const InspectRequestSchema = z.object({
   address: z.string().min(2).max(200),
@@ -20,6 +32,11 @@ const InspectRequestSchema = z.object({
   // Zero-PII: 브라우저 Canvas에서 로컬 마스킹 완료된 WebP 이미지 DataURL 배열 (서버 메모리에서만 처리)
   maskedImages: z.array(z.string()).max(15).optional().default([]),
   nonPiiAuditTokens: z.array(z.string()).max(500).optional().default([]),
+  pdfSha256: z.string().max(128).optional(),
+  ownerNameHashMatch: z.boolean().nullable().optional(),
+  registryPurposeHint: z.string().max(80).nullable().optional(),
+  buildingLedgerSource: z.enum(['MANUAL_PDF', 'API_ONLY']).optional().default('API_ONLY'),
+  manualLedgerExtract: ManualLedgerExtractSchema.nullable().optional(),
   useSampleDemoRegistry: z.boolean().optional().default(false),
 
   // 사각지대 3~5문항 입력
@@ -72,6 +89,48 @@ export async function POST(req: Request) {
 
     const { parcel, zone, building, hasRecentUnverifiedDraftInDong, lawSnapshotDate } =
       lookupRes.body;
+
+    // 비회원 세션 해시 확인
+    const guestSession = await getOrCreateGuestSession();
+    const resolvedUnitName = input.unitName.trim() || building?.hoName || null;
+
+    // P0-4 #1: 동일 세션 + 동일 PNU + 동일 동·호수 + 동일 PDF SHA-256 24시간 내 중복 업로드 Idempotency 보호
+    if (input.pdfSha256 && !input.confirmedOverrides?.skipSanityModal) {
+      const duplicate = await findRecentDuplicateAuditReport({
+        guestSessionHash: guestSession.sessionHash,
+        pnu: parcel.pnu,
+        unitName: resolvedUnitName,
+        pdfSha256: input.pdfSha256,
+      });
+
+      if (duplicate) {
+        const dedupResponse = NextResponse.json({
+          requiresUserConfirmation: false,
+          deduplicated: true,
+          reportId: duplicate.report_id,
+          overallGrade: duplicate.overall_grade,
+          counts: {
+            red: duplicate.red_count,
+            orange: duplicate.orange_count,
+            yellow: duplicate.yellow_count,
+            pass: duplicate.pass_count,
+          },
+        });
+        if (guestSession.isNew) {
+          const isHttps =
+            req.url.startsWith('https://') ||
+            req.headers.get('x-forwarded-proto') === 'https';
+          dedupResponse.cookies.set(GUEST_SESSION_COOKIE, guestSession.rawToken, {
+            httpOnly: true,
+            secure: isHttps,
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 60 * 60 * 24 * 30,
+          });
+        }
+        return dedupResponse;
+      }
+    }
 
     // 2. Stage 1: 마스킹된 등기부등본 Vision 취소선 파싱 (메모리 내 처리 후 즉시 파기)
     let registry: RegistryVisionExtract;
@@ -136,7 +195,26 @@ export async function POST(req: Request) {
       }
     }
 
-    // 3. Stage 2: 17대 결정론적 순수 Rule Engine v2.0.0 실행 (LLM 개입 원천 차단)
+    // 건축물대장 PDF 보조 추출값이 있으면 API 결과보다 우선 반영 (구청 원본 우선)
+    const manualLedger = input.manualLedgerExtract ?? null;
+    const resolvedLedgerPurpose =
+      manualLedger?.mainPurposeName?.trim() ||
+      building?.mainPurposeName?.trim() ||
+      building?.buildingMainPurposeName?.trim() ||
+      null;
+    const resolvedExclusiveUsage = manualLedger?.mainPurposeName
+      ? mapPurposeToExclusiveUsage(manualLedger.mainPurposeName)
+      : (building?.exclusiveUsage ?? 'RESIDENTIAL_VILLA');
+    const resolvedLedgerAreaM2 =
+      manualLedger?.exclusiveAreaM2 ?? building?.exclusiveAreaM2 ?? null;
+    const resolvedViolationFlag = Boolean(
+      building?.hasViolationFlag || manualLedger?.hasViolationFlag
+    );
+    const resolvedOwnerMismatch = Boolean(
+      registry.landBuildingOwnerMismatch || input.ownerNameHashMatch === false
+    );
+
+    // 3. Stage 2: 17대 결정론적 순수 Rule Engine + 법원×구청 교차 검증(X01~X04) 실행
     const normalizedInput: RuleInput = {
       projectLaw: zone?.projectLaw ?? 'URBAN_REDEV',
       currentStage: zone?.currentStage ?? 'PRE_CANDIDATE',
@@ -159,23 +237,24 @@ export async function POST(req: Request) {
       constructionStartDate: building?.constructionStartDate ?? null,
       approvalDate: building?.approvalDate ?? null,
       preservationRegDate: registry.preservationRegDate,
-      exclusiveAreaM2: registry.exclusiveAreaM2 ?? building?.exclusiveAreaM2 ?? 36.5,
+      exclusiveAreaM2: registry.exclusiveAreaM2 ?? resolvedLedgerAreaM2 ?? 36.5,
       landShareM2: registry.landShareM2 ?? 24.8,
       landCategory:
         parcel.landCategory === '도' || parcel.landCategory === '도로'
           ? parcel.landCategory
           : registry.landCategory || parcel.landCategory || '대',
-      exclusiveUsage: building?.exclusiveUsage ?? 'RESIDENTIAL_VILLA',
+      exclusiveUsage: resolvedExclusiveUsage,
       isTopFloor: building?.isTopFloor ?? false,
-      hasViolationFlag: building?.hasViolationFlag ?? false,
+      hasViolationFlag: resolvedViolationFlag,
 
-      hasMultiToVillaConversion: registry.hasMultiToVillaConversion,
+      hasMultiToVillaConversion:
+        registry.hasMultiToVillaConversion || Boolean(manualLedger?.hasConversionNote),
       conversionDate: registry.conversionDate,
       landSplitDates: registry.landSplitDates,
       lotOriginalSplitDate: registry.landSplitDates[0] ?? null,
       isUnlicensedBuilding: false,
       isRegisteredIn1989Ledger: false,
-      landBuildingOwnerMismatch: registry.landBuildingOwnerMismatch,
+      landBuildingOwnerMismatch: resolvedOwnerMismatch,
 
       ownerCount: registry.ownerCount,
       isSpouseJointOnly: registry.isSpouseJointOnly,
@@ -190,6 +269,14 @@ export async function POST(req: Request) {
       sellerHoldYears: input.sellerHoldYears ?? null,
       sellerResideYears: input.sellerResideYears ?? null,
       priorOwnerAppliedForUnit: input.priorOwnerAppliedForUnit,
+
+      // P0-3 법원×구청 교차 검증 및 P0-4 Idempotency 메타
+      registryBuildingPurpose: input.registryPurposeHint ?? null,
+      ledgerBuildingPurpose: resolvedLedgerPurpose,
+      registryExclusiveAreaM2: registry.exclusiveAreaM2 ?? null,
+      ledgerExclusiveAreaM2: resolvedLedgerAreaM2,
+      ledgerSource: input.buildingLedgerSource,
+      pdfSha256: input.pdfSha256 ?? null,
     };
 
     const ruleOutput = evaluateAllRules(normalizedInput);
@@ -198,7 +285,7 @@ export async function POST(req: Request) {
     // 4. Stage 3: 방어 키트 생성 + Hard Legal Disclaimer Filter
     const defenseKit = await generateDefenseKit({
       fullAddress: parcel.fullAddress,
-      unitName: input.unitName || building?.hoName || '',
+      unitName: resolvedUnitName ?? '',
       guName: parcel.guName,
       dongName: parcel.dongName,
       zoneName: zone?.zoneName ?? null,
@@ -206,15 +293,13 @@ export async function POST(req: Request) {
       ruleOutput,
     });
 
-    // 5. 비회원 세션 해시 생성 및 audit_reports 영구 저장 (기본 잠금 is_unlocked = false)
-    const guestSession = await getOrCreateGuestSession();
-
+    // 5. audit_reports 영구 저장 (기본 잠금 is_unlocked = false)
     const saved = await saveAuditReport({
       user_id: null,
       guest_session_hash: guestSession.sessionHash,
       pnu: parcel.pnu,
       full_address: parcel.fullAddress,
-      unit_name: input.unitName || building?.hoName || null,
+      unit_name: resolvedUnitName,
       zone_id: zone?.zoneId ?? null,
       rule_engine_version: ruleOutput.engineVersion,
       law_snapshot_date: lawSnapshotDate,

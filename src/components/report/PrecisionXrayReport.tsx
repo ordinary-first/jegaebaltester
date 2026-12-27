@@ -468,6 +468,83 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
           )}
         </section>
 
+        {/* [2.5단] 법원 등기부 vs 구청 건축물대장 교차 대조표 (P0-3) */}
+        {data.crossCheckRows && data.crossCheckRows.length > 0 && (
+          <section
+            data-testid="court-district-crosscheck-table"
+            className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3.5"
+          >
+            <div className="space-y-1">
+              <h2 className="text-[17px] sm:text-[18px] font-bold text-[#111827]">
+                법원 등기부 vs 구청 건축물대장 교차 대조표
+              </h2>
+              <p className="text-xs sm:text-[13px] text-[#64748B]">
+                등기부에 주택으로 보여도 구청 건축물대장이 비주거·위반건축물이면 입주권이 박탈될 수 있어 양 기관 공부를 1:1 교차 대조했습니다.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0]">
+              <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                    <th className="px-3.5 py-2.5 font-semibold">대조 항목</th>
+                    <th className="px-3.5 py-2.5 font-semibold">법원 등기부등본</th>
+                    <th className="px-3.5 py-2.5 font-semibold">구청 건축물대장</th>
+                    <th className="px-3.5 py-2.5 font-semibold text-right">대조 결과</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F5F9] bg-white">
+                  {data.crossCheckRows.map((row) => (
+                    <tr key={row.item}>
+                      <td className="px-3.5 py-3 font-semibold text-[#111827] whitespace-nowrap">
+                        {row.item}
+                      </td>
+                      <td className="px-3.5 py-3 text-[#334155] font-mono-num">
+                        {row.courtValue}
+                      </td>
+                      <td className="px-3.5 py-3 text-[#111827] font-medium font-mono-num">
+                        {row.districtValue}
+                      </td>
+                      <td className="px-3.5 py-3 text-right whitespace-nowrap">
+                        {row.status === 'MATCH' ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-semibold text-[#475569]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
+                            {row.verdictLabel}
+                          </span>
+                        ) : (
+                          <StatusDotPill
+                            status={row.status === 'DISQUALIFIED' ? 'DISQUALIFIED' : 'FIELD_VERIFY'}
+                            label={row.verdictLabel}
+                          />
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {data.crossCheckRows.some((r) => Boolean(r.note)) && (
+              <div className="space-y-2">
+                {data.crossCheckRows
+                  .filter((r) => Boolean(r.note))
+                  .map((r) => (
+                    <div
+                      key={`${r.item}-note`}
+                      className={`rounded-[10px] border px-3.5 py-2.5 text-xs leading-relaxed ${
+                        r.status === 'DISQUALIFIED'
+                          ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#DC2626] font-semibold'
+                          : 'border-amber-200 bg-[#FFFBEB] text-amber-950 font-medium'
+                      }`}
+                    >
+                      <strong className="font-bold">{r.item}:</strong> {r.note}
+                    </div>
+                  ))}
+              </div>
+            )}
+          </section>
+        )}
+
         {/* [3단] 17대 법령·공부 전수 점검표 */}
         <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
           <div className="space-y-1">

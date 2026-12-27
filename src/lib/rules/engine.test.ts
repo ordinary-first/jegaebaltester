@@ -348,4 +348,113 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(out.counts.pass).toBe(17);
     expect(out.overallGrade).toBe('PROPERTY_CLEAR');
   });
+
+  // === v3.2 법원(등기부) × 구청(건축물대장) 교차 검증 테스트 (X-T01 ~ X-T05) ===
+
+  it('X-T01: 등기부 다세대주택 vs 건축물대장 전유부 제2종근린생활시설(사무소) 충돌 시 X01 RED 및 winner=DISTRICT', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        registryBuildingPurpose: '다세대주택',
+        ledgerBuildingPurpose: '제2종근린생활시설(사무소)',
+        exclusiveUsage: 'NEIGHBORHOOD_FACILITY',
+      })
+    );
+    const x01 = out.crossCheckResults.find((r) => r.code === 'X01');
+    expect(x01).toBeDefined();
+    expect(x01?.severity).toBe('RED');
+    expect(x01?.winner).toBe('DISTRICT');
+    expect(x01?.summary).toContain('구청 건축물대장 기준이 우선');
+    expect(out.overallGrade).toBe('RED');
+  });
+
+  it('X-T02: 등기부 권리 깨끗함 vs 건축물대장 hasViolationFlag=true 시 X02 ORANGE + 위반 경고 문구', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        hasViolationFlag: true,
+        registryExclusiveAreaM2: 40.0,
+        ledgerExclusiveAreaM2: 36.0, // 11.1% 오차 → X03도 함께 검증
+      })
+    );
+    const x02 = out.crossCheckResults.find((r) => r.code === 'X02');
+    const x03 = out.crossCheckResults.find((r) => r.code === 'X03');
+    expect(x02?.severity).toBe('ORANGE');
+    expect(x02?.summary).toContain('위반건축물 이력이 등재');
+    expect(x03?.severity).toBe('ORANGE');
+    expect(x03?.summary).toContain('3% 이상 차이');
+    expect(out.overallGrade).toBe('ORANGE');
+  });
+
+  it('X-T03: 2004-03-15 사용승인 구축 다세대 + ledgerSource=API_ONLY 시 X04 ORANGE + 원본 확인 경고', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        approvalDate: '2004-03-15',
+        exclusiveUsage: 'RESIDENTIAL_VILLA',
+        ledgerSource: 'API_ONLY',
+      })
+    );
+    const x04 = out.crossCheckResults.find((r) => r.code === 'X04');
+    expect(x04?.severity).toBe('ORANGE');
+    expect(x04?.summary).toContain('정부24 건축물대장 변동사항란 원본 확인이 필수');
+    expect(out.overallGrade).toBe('ORANGE');
+  });
+
+  it('X-T04: 유저 입력 B01호, API 전유부 목록 [지하1층 1호, 101호, 201호] 불일치 시 unitMatchStatus=MANUAL_SELECT_REQUIRED', async () => {
+    const { resolveUnitMatchStatus } = await import('../external/buildingHub');
+    const mockUnits = [
+      {
+        key: '지하1층 1호',
+        dongName: null,
+        hoName: '지하1층 1호',
+        label: '지하1층 1호',
+        floorNo: -1,
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA' as const,
+        exclusiveAreaM2: 33.1,
+        hasViolationFlag: false,
+      },
+      {
+        key: '101호',
+        dongName: null,
+        hoName: '101호',
+        label: '101호',
+        floorNo: 1,
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA' as const,
+        exclusiveAreaM2: 36.5,
+        hasViolationFlag: false,
+      },
+      {
+        key: '201호',
+        dongName: null,
+        hoName: '201호',
+        label: '201호',
+        floorNo: 2,
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA' as const,
+        exclusiveAreaM2: 36.5,
+        hasViolationFlag: false,
+      },
+    ];
+
+    const res = resolveUnitMatchStatus({
+      isCollectiveBuilding: true,
+      availableUnits: mockUnits,
+      unitName: 'B01호',
+    });
+    expect(res.matchedUnit).toBeNull();
+    expect(res.unitMatchStatus).toBe('MANUAL_SELECT_REQUIRED');
+  });
+
+  it('X-T05: 일반건축물(다가구) 토지·건물 소유자 불일치(landBuildingOwnerMismatch=true) 시 R15 RED 자동 트리거', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        exclusiveUsage: 'DETACHED_HOUSE',
+        landBuildingOwnerMismatch: true,
+      })
+    );
+    const r15 = findRule(out.results, 'R15');
+    expect(r15.severity).toBe('RED');
+    expect(r15.outcomeType).toBe('MERGED_ALLOCATION');
+    expect(out.overallGrade).toBe('RED');
+  });
 });

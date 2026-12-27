@@ -6,13 +6,17 @@ import Link from 'next/link';
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
   Loader2,
   MapPin,
   ShieldCheck,
   Sparkles,
   Tag,
 } from 'lucide-react';
-import LocalPdfMaskUploader from '@/components/LocalPdfMaskUploader';
+import LocalPdfMaskUploader, {
+  type GeneralBuildingMaskedBundle,
+  type ManualLedgerUploadState,
+} from '@/components/LocalPdfMaskUploader';
 import BlindSpotQuestions, {
   type BlindSpotAnswers,
 } from '@/components/BlindSpotQuestions';
@@ -61,6 +65,14 @@ function InspectNewContent() {
   const [lookupMeta, setLookupMeta] = useState<LookupSuccessData | null>(null);
 
   const [maskedPdf, setMaskedPdf] = useState<LocalPdfMaskResult | null>(null);
+  const [generalBundle, setGeneralBundle] = useState<GeneralBuildingMaskedBundle>({
+    land: null,
+    building: null,
+    ownerNameHashMatch: null,
+  });
+  const [manualLedger, setManualLedger] = useState<ManualLedgerUploadState | null>(null);
+  const [cancellationBlocked, setCancellationBlocked] = useState(false);
+
   const [useSampleDemo, setUseSampleDemo] = useState(false);
   const [answers, setAnswers] = useState<BlindSpotAnswers>({
     sellerMultiPropertyConfirmed: 'UNKNOWN',
@@ -108,22 +120,42 @@ function InspectNewContent() {
       return;
     }
     let active = true;
-    fetch('/api/lookup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ address, unitName }),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (active && data && 'parcel' in data) {
-          setLookupMeta(data as LookupSuccessData);
-        }
+    const timer = setTimeout(() => {
+      fetch('/api/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address, unitName }),
       })
-      .catch(() => {});
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (active && data && 'parcel' in data) {
+            setLookupMeta(data as LookupSuccessData);
+          }
+        })
+        .catch(() => {});
+    }, 250);
+
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [address, unitName]);
+
+  // P0-2: 일반건축물(단독·다가구·단독 근생) 자동 판별
+  const isGeneralBuilding = Boolean(
+    lookupMeta?.building &&
+      lookupMeta.building.source !== 'UNAVAILABLE' &&
+      lookupMeta.building.isCollectiveBuilding === false
+  );
+
+  // 집합건물 호수 피커 노출 조건: availableUnits가 존재하고 unitName 미입력 또는 표기 불일치
+  const availableUnits = lookupMeta?.building?.availableUnits ?? [];
+  const showCollectiveUnitPicker = Boolean(
+    !isGeneralBuilding &&
+      lookupMeta?.building?.isCollectiveBuilding &&
+      availableUnits.length > 0 &&
+      (lookupMeta.building.unitMatchStatus === 'MANUAL_SELECT_REQUIRED' || !unitName.trim())
+  );
 
   const showQ4 = Boolean(
     lookupMeta?.zone?.isSpeculativeZone &&
@@ -144,9 +176,13 @@ function InspectNewContent() {
       ['PROJECT_APPROVED', 'MGMT_DISPOSAL'].includes(lookupMeta.zone.currentStage)
   );
 
+  const isRegistryReady = isGeneralBuilding
+    ? Boolean(generalBundle.land && generalBundle.building)
+    : Boolean(maskedPdf);
+
   function fillSampleAddress() {
     setAddress('서울특별시 영등포구 신길동 116-1');
-    setUnitName('101호');
+    setUnitName('');
     setEditingAddress(false);
   }
 
@@ -158,7 +194,9 @@ function InspectNewContent() {
   }) {
     const effectiveAddress =
       address.trim() || (useSampleDemo ? '서울특별시 영등포구 신길동 116-1' : '');
-    const effectiveUnit = unitName.trim() || (useSampleDemo ? '101호' : '');
+    const effectiveUnit = isGeneralBuilding
+      ? ''
+      : unitName.trim() || (useSampleDemo ? '101호' : '');
 
     if (!effectiveAddress) {
       setErrorMsg('검사할 서울 지번 또는 도로명 주소를 먼저 입력해 주세요.');
@@ -167,11 +205,25 @@ function InspectNewContent() {
       return;
     }
 
-    if (!maskedPdf && !useSampleDemo) {
-      setErrorMsg(
-        '등기부등본 PDF를 업로드해 주세요. 등기부가 없다면 [등기부 없이 30초 샘플 리포트 먼저 보기]에서 100% 공개 완성본을 바로 확인하실 수 있습니다.'
-      );
-      return;
+    if (!useSampleDemo) {
+      if (isGeneralBuilding && (!generalBundle.land || !generalBundle.building)) {
+        setErrorMsg(
+          '일반건축물(단독·다가구)은 토지 등기부등본 PDF와 건물 등기부등본 PDF 2장을 모두 올려주셔야 분리 취득 여부를 정확히 대조할 수 있습니다.'
+        );
+        return;
+      }
+      if (!isGeneralBuilding && !maskedPdf) {
+        setErrorMsg(
+          '등기부등본 PDF를 업로드해 주세요. 등기부가 없다면 [등기부 없이 30초 샘플 리포트 먼저 보기]에서 100% 공개 완성본을 바로 확인하실 수 있습니다.'
+        );
+        return;
+      }
+      if (cancellationBlocked) {
+        setErrorMsg(
+          '현재 유효사항 등기부 경고 안내를 확인하시고 [말소사항 포함] PDF로 재업로드하거나 아래 인지 체크박스에 동의해 주세요.'
+        );
+        return;
+      }
     }
 
     setErrorMsg(null);
@@ -182,14 +234,51 @@ function InspectNewContent() {
     const t3 = setTimeout(() => setProgressStep(3), 1600);
 
     try {
+      const combinedImages = isGeneralBuilding
+        ? [
+            ...(generalBundle.land?.pages.map((p) => p.dataUrl) ?? []),
+            ...(generalBundle.building?.pages.map((p) => p.dataUrl) ?? []),
+          ].slice(0, 15)
+        : maskedPdf
+          ? maskedPdf.pages.map((p) => p.dataUrl)
+          : [];
+
+      const combinedAuditTokens = isGeneralBuilding
+        ? Array.from(
+            new Set([
+              ...(generalBundle.land?.nonPiiAuditTokens ?? []),
+              ...(generalBundle.building?.nonPiiAuditTokens ?? []),
+            ])
+          ).slice(0, 500)
+        : maskedPdf
+          ? maskedPdf.nonPiiAuditTokens
+          : [];
+
+      const combinedPdfSha256 = isGeneralBuilding
+        ? generalBundle.land?.pdfSha256 && generalBundle.building?.pdfSha256
+          ? `${generalBundle.land.pdfSha256.slice(0, 32)}_${generalBundle.building.pdfSha256.slice(0, 32)}`
+          : undefined
+        : maskedPdf?.pdfSha256 || undefined;
+
+      const registryPurposeHint = isGeneralBuilding
+        ? generalBundle.building?.registryPurposeHint ??
+          generalBundle.land?.registryPurposeHint ??
+          null
+        : maskedPdf?.registryPurposeHint ?? null;
+
       const res = await fetch('/api/inspect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           address: effectiveAddress,
           unitName: effectiveUnit,
-          maskedImages: maskedPdf ? maskedPdf.pages.map((p) => p.dataUrl) : [],
-          nonPiiAuditTokens: maskedPdf ? maskedPdf.nonPiiAuditTokens : [],
+          maskedImages: combinedImages,
+          nonPiiAuditTokens: combinedAuditTokens,
+          pdfSha256: combinedPdfSha256,
+          ownerNameHashMatch: isGeneralBuilding ? generalBundle.ownerNameHashMatch : null,
+          registryPurposeHint,
+          buildingLedgerSource: manualLedger ? 'MANUAL_PDF' : 'API_ONLY',
+          manualLedgerExtract: manualLedger?.result.manualLedgerExtract ?? null,
           useSampleDemoRegistry: useSampleDemo,
           sellerMultiPropertyConfirmed: answers.sellerMultiPropertyConfirmed,
           buyerReWinningWithin5Yr: answers.buyerReWinningWithin5Yr,
@@ -249,8 +338,8 @@ function InspectNewContent() {
         </div>
       )}
 
-      {/* 상단 대상 물건 요약 / 입력 바 (P0-3 #3: 입력창·확정·1차 조회로 버튼 단일 수평 행 정렬) */}
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5 space-y-2.5">
+      {/* 상단 대상 물건 요약 / 입력 바 */}
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2">
           <MapPin className="h-4 w-4 text-[#0F172A] shrink-0" />
           <p className="text-xs font-bold text-[#475569]">정밀 검사 대상 서울 주소</p>
@@ -264,16 +353,19 @@ function InspectNewContent() {
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="서울 지번 또는 도로명 입력 (예: 영등포구 신길동 116-1)"
+                placeholder="서울 지번 또는 도로명 입력 (예: 동작구 사당동 1044-1)"
                 className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full md:flex-1 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
               />
-              <input
-                type="text"
-                value={unitName}
-                onChange={(e) => setUnitName(e.target.value)}
-                placeholder="동 · 호수 (선택)"
-                className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full md:w-36 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
-              />
+              {/* 일반건축물(단독·다가구)은 동·호수 입력창 자동 숨김 */}
+              {!isGeneralBuilding && (
+                <input
+                  type="text"
+                  value={unitName}
+                  onChange={(e) => setUnitName(e.target.value)}
+                  placeholder="동 · 호수 (선택)"
+                  className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full md:w-36 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                />
+              )}
               <div className="flex items-center gap-2 shrink-0">
                 {address.trim() && (
                   <button
@@ -308,7 +400,8 @@ function InspectNewContent() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="space-y-0.5 min-w-0">
               <p className="text-sm sm:text-base font-extrabold text-[#0F172A] truncate">
-                {address} {unitName}
+                {address}
+                {!isGeneralBuilding && unitName ? ` ${unitName}` : ''}
               </p>
               {lookupMeta?.zone && (
                 <p className="text-xs text-[#64748B] font-mono-num">
@@ -334,11 +427,48 @@ function InspectNewContent() {
             </div>
           </div>
         )}
+
+        {/* P0-2 #2: 집합건물 호수 미입력/불일치 시 실제 건축물대장 호수 드롭다운 피커 */}
+        {showCollectiveUnitPicker && (
+          <div
+            data-testid="inspect-unit-picker"
+            className="rounded-[12px] border border-amber-200 bg-[#FFFBEB] p-3.5 space-y-2 text-xs"
+          >
+            <p className="font-bold text-amber-950">
+              건축물대장 전유부 호수를 선택해 주세요 (층·호수별 근생/주택 정확한 교차 대조)
+            </p>
+            <div className="relative max-w-sm">
+              <select
+                aria-label="정밀 검사 대상 동·호수 선택"
+                value={unitName}
+                onChange={(e) => setUnitName(e.target.value)}
+                className="w-full appearance-none rounded-[10px] border border-[#0F172A] bg-white py-2 pl-3 pr-8 text-xs font-bold text-[#111827] cursor-pointer font-mono-num"
+              >
+                <option value="">
+                  실제 동·호수 선택하기 (총 {availableUnits.length}개 호수)
+                </option>
+                {availableUnits.map((u) => (
+                  <option key={u.key} value={u.label}>
+                    {u.label}
+                    {u.floorNo !== null
+                      ? ` (${u.floorNo < 0 ? `지하${Math.abs(u.floorNo)}` : `${u.floorNo}`}층)`
+                      : ''}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#111827]" />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* 1단계: 로컬 PII 마스킹 업로더 */}
+      {/* 1단계: 로컬 PII 마스킹 업로더 (P0-1 스캔차단·말소사항 검증 + P0-2 일반 2슬롯·건축물대장 PDF 슬롯) */}
       <LocalPdfMaskUploader
         onMaskedReady={setMaskedPdf}
+        isGeneralBuilding={isGeneralBuilding}
+        onGeneralMaskedReady={setGeneralBundle}
+        onManualLedgerReady={setManualLedger}
+        onCancellationBlockedChange={setCancellationBlocked}
         useSampleDemo={useSampleDemo}
         onToggleSampleDemo={setUseSampleDemo}
         showManualLedgerHint={Boolean(
@@ -371,9 +501,9 @@ function InspectNewContent() {
       <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
         <button
           type="button"
-          disabled={submitting}
+          disabled={submitting || cancellationBlocked}
           onClick={() => void submitInspection()}
-          className="w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-6 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-6 py-4 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
         >
           {submitting ? (
             <>
@@ -383,7 +513,7 @@ function InspectNewContent() {
           ) : (
             <>
               <ShieldCheck className="h-5 w-5" />
-              {maskedPdf
+              {isRegistryReady
                 ? '개인정보 가림 확인 후 검사 시작 (요약 무료)'
                 : '17대 정밀 X-ray 실행하기 (요약 무료)'}
             </>
@@ -398,9 +528,9 @@ function InspectNewContent() {
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E2E8F0] bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
         <button
           type="button"
-          disabled={submitting}
+          disabled={submitting || cancellationBlocked}
           onClick={() => void submitInspection()}
-          className="w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-4 py-3.5 text-sm font-extrabold text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
         >
           {submitting ? (
             <>
@@ -410,7 +540,7 @@ function InspectNewContent() {
           ) : (
             <>
               <ShieldCheck className="h-4 w-4" />
-              {maskedPdf
+              {isRegistryReady
                 ? '개인정보 가림 확인 후 검사 시작'
                 : '17대 정밀 X-ray 실행하기 (요약 무료)'}
             </>
@@ -426,18 +556,18 @@ function InspectNewContent() {
               <Loader2 className="h-6 w-6 animate-spin text-slate-900" />
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  17대 정밀 X-ray 판독 진행 중
+                  법원 등기부 × 구청 대장 정밀 대조 진행 중
                 </h3>
                 <p className="text-xs text-slate-500">
-                  취소선 판독과 결정론적 법령 룰(v2.0) 대조를 분리 실행합니다.
+                  취소선 추출과 결정론적 법령·교차 검증 규칙을 분리 실행합니다.
                 </p>
               </div>
             </div>
             <ol className="space-y-3 text-sm">
               {[
                 { step: 1, label: '① 브라우저 로컬 PII 마스킹 전송' },
-                { step: 2, label: '② 등기부 취소선·보존등기·권리 Vision 정밀 판독 중...' },
-                { step: 3, label: '③ 서울시 조례 5대 부칙 & 17대 룰셋(v2.0) 대조 중...' },
+                { step: 2, label: '② 등기부 취소선·보존등기·권리 정밀 추출 중...' },
+                { step: 3, label: '③ 법원×구청 교차 대조 및 서울시 조례 17대 규칙 대조 중...' },
               ].map((s) => {
                 const done = progressStep > s.step;
                 const active = progressStep === s.step;
@@ -476,7 +606,7 @@ function InspectNewContent() {
               등기부 추출 수치 1초 확인 (인식 오류 방지)
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              등기부등본 원문 스캔 상태에 따라 아래 수치를 확인해 주세요. 수정 후 확정하시면 17대 룰셋 판정에 정확히 반영됩니다.
+              등기부등본 원문 상태에 따라 아래 수치를 확인해 주세요. 수정 후 확정하시면 17대 규칙 대조에 정확히 반영됩니다.
             </p>
             <ul className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 space-y-1">
               {sanityModal.flags.map((f, idx) => (

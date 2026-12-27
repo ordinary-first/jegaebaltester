@@ -93,15 +93,10 @@ export async function saveAuditReport(
       return data as unknown as StoredAuditReport;
     }
 
-    // 무중단 하위 호환: 0004_v2_1_dual_shield.sql 원격 적용 전에도 저장 실패가 나지 않도록 안전 재시도
-    const legacyGrade =
-      report.overall_grade === 'PROPERTY_CLEAR' ? 'PASS' : report.overall_grade;
+    // human_defense_checklist 컬럼이 아직 없는 구형 환경 폴백 (PROPERTY_CLEAR 그대로 유지)
     const { data: fallbackData, error: fallbackError } = await admin
       .from('audit_reports')
-      .insert({
-        ...basePayload,
-        overall_grade: legacyGrade,
-      })
+      .insert(basePayload)
       .select()
       .single();
 
@@ -117,6 +112,68 @@ export async function saveAuditReport(
   memoryReports.set(reportId, fullRecord);
   memoryChecklists.set(reportId, checklist);
   return fullRecord;
+}
+
+/**
+ * 동일 세션 + 동일 지번(PNU) + 동일 동·호수 + 동일 PDF SHA-256으로
+ * 최근 24시간 내 생성된 리포트를 조회한다(중복 업로드·새로고침 크레딧 이중 차감 방지).
+ */
+export async function findRecentDuplicateAuditReport(params: {
+  guestSessionHash: string;
+  pnu: string;
+  unitName: string | null;
+  pdfSha256: string;
+}): Promise<StoredAuditReport | null> {
+  const cleanHash = params.pdfSha256.trim();
+  if (!cleanHash) return null;
+
+  const normalizedUnit = (params.unitName ?? '').trim();
+  const sinceMs = Date.now() - 24 * 60 * 60 * 1000;
+  const sinceIso = new Date(sinceMs).toISOString();
+
+  const matchesRecord = (row: StoredAuditReport): boolean => {
+    const rowUnit = (row.unit_name ?? '').trim();
+    const rowSha =
+      row.normalized_input &&
+      typeof row.normalized_input === 'object' &&
+      'pdfSha256' in row.normalized_input
+        ? String((row.normalized_input as { pdfSha256?: string | null }).pdfSha256 ?? '').trim()
+        : '';
+    return rowUnit === normalizedUnit && rowSha === cleanHash;
+  };
+
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    const { data, error } = await admin
+      .from('audit_reports')
+      .select('*')
+      .eq('guest_session_hash', params.guestSessionHash)
+      .eq('pnu', params.pnu)
+      .gte('created_at', sinceIso)
+      .order('is_unlocked', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    if (!error && data) {
+      const matched = (data as unknown as StoredAuditReport[]).find(matchesRecord);
+      if (matched) return matched;
+    }
+  }
+
+  const memMatches = Array.from(memoryReports.values())
+    .filter(
+      (r) =>
+        r.guest_session_hash === params.guestSessionHash &&
+        r.pnu === params.pnu &&
+        Date.parse(r.created_at) >= sinceMs &&
+        matchesRecord(r)
+    )
+    .sort((a, b) => {
+      if (a.is_unlocked !== b.is_unlocked) return a.is_unlocked ? -1 : 1;
+      return b.created_at.localeCompare(a.created_at);
+    });
+
+  return memMatches[0] ?? null;
 }
 
 export async function getAuditReportById(reportId: string): Promise<StoredAuditReport | null> {
@@ -454,10 +511,12 @@ export async function consumeRedeemOrderCredit(
   if (order.status !== 'PAID' && order.provider !== 'COUPON') return false;
   if (order.remaining_credits <= 0) return false;
 
-  const nextCredits = order.remaining_credits - 1;
+  const expectedCurrent = order.remaining_credits;
+  const nextCredits = expectedCurrent - 1;
   const admin = getSupabaseAdminClient();
   if (admin) {
-    await admin
+    // 원자적 낙관적 락 + 잔여 크레딧 > 0 조건: 동시 클릭 레이스 컨디션 원천 차단
+    const { data: updatedRows, error } = await admin
       .from('orders')
       .update({
         remaining_credits: nextCredits,
@@ -465,8 +524,16 @@ export async function consumeRedeemOrderCredit(
         report_id: order.report_id ?? reportId,
         paid_at: order.paid_at ?? new Date().toISOString(),
       })
-      .eq('order_id', orderId);
+      .eq('order_id', orderId)
+      .eq('remaining_credits', expectedCurrent)
+      .gt('remaining_credits', 0)
+      .select('order_id');
+
+    if (error || !updatedRows || updatedRows.length === 0) {
+      return false;
+    }
   } else {
+    if (order.remaining_credits <= 0) return false;
     order.remaining_credits = nextCredits;
     order.status = 'PAID';
     order.report_id = order.report_id ?? reportId;

@@ -15,6 +15,8 @@ export interface BuildingUnitOption {
   hasViolationFlag: boolean;
 }
 
+export type UnitMatchStatus = 'EXACT' | 'NOT_APPLICABLE' | 'MANUAL_SELECT_REQUIRED';
+
 export interface BuildingHubSpec {
   pnu: string;
   dongName: string | null;
@@ -35,6 +37,7 @@ export interface BuildingHubSpec {
   hasViolationFlag: boolean;
   isCollectiveBuilding: boolean; // 집합건축물(전유부 존재) 여부
   requiresUnitSelection: boolean; // 집합건물 + 호수 미선택(또는 미매칭) 시 true
+  unitMatchStatus: UnitMatchStatus; // EXACT | NOT_APPLICABLE | MANUAL_SELECT_REQUIRED
   hasMixedGeunsaeng: boolean; // 건물 내 근린생활시설 혼재 감지 여부
   availableUnits: BuildingUnitOption[]; // 실제 건축물대장 동·호수 정렬 목록
   requiresManualBuildingLedger: boolean;
@@ -482,6 +485,21 @@ function buildUnitOptionsFromHub(
   return sortUnitOptions(options);
 }
 
+export function resolveUnitMatchStatus(params: {
+  isCollectiveBuilding: boolean;
+  availableUnits: BuildingUnitOption[];
+  unitName?: string | null;
+}): { matchedUnit: BuildingUnitOption | null; unitMatchStatus: UnitMatchStatus } {
+  if (!params.isCollectiveBuilding) {
+    return { matchedUnit: null, unitMatchStatus: 'NOT_APPLICABLE' };
+  }
+  const matched = matchUnitOption(params.availableUnits, params.unitName);
+  if (matched) {
+    return { matchedUnit: matched, unitMatchStatus: 'EXACT' };
+  }
+  return { matchedUnit: null, unitMatchStatus: 'MANUAL_SELECT_REQUIRED' };
+}
+
 function buildSpecFromSnapshot(
   snapshot: BuildingHubParcelSnapshot,
   unitName?: string | null
@@ -510,6 +528,7 @@ function buildSpecFromSnapshot(
       hasViolationFlag: snapshot.titleViolationFlag,
       isCollectiveBuilding: false,
       requiresUnitSelection: false,
+      unitMatchStatus: 'NOT_APPLICABLE',
       hasMixedGeunsaeng: false,
       availableUnits: [],
       requiresManualBuildingLedger: snapshot.requiresManualBuildingLedger,
@@ -520,7 +539,11 @@ function buildSpecFromSnapshot(
 
   // Case B: 집합건축물대장(빌라·다세대·연립·오피스텔·근생복합)
   // 대표 호수 fallback 전면 금지! 입력된 호수가 실제 목록과 매칭된 경우에만 전유부 개방
-  const selected = matchUnitOption(snapshot.availableUnits, unitName);
+  const { matchedUnit: selected, unitMatchStatus } = resolveUnitMatchStatus({
+    isCollectiveBuilding: true,
+    availableUnits: snapshot.availableUnits,
+    unitName,
+  });
 
   if (!selected) {
     return {
@@ -543,6 +566,7 @@ function buildSpecFromSnapshot(
       hasViolationFlag: snapshot.titleViolationFlag,
       isCollectiveBuilding: true,
       requiresUnitSelection: true,
+      unitMatchStatus,
       hasMixedGeunsaeng: snapshot.hasMixedGeunsaeng,
       availableUnits: snapshot.availableUnits,
       requiresManualBuildingLedger: snapshot.requiresManualBuildingLedger,
@@ -578,6 +602,7 @@ function buildSpecFromSnapshot(
     hasViolationFlag: selected.hasViolationFlag,
     isCollectiveBuilding: true,
     requiresUnitSelection: false,
+    unitMatchStatus,
     hasMixedGeunsaeng: snapshot.hasMixedGeunsaeng,
     availableUnits: snapshot.availableUnits,
     requiresManualBuildingLedger: snapshot.requiresManualBuildingLedger,

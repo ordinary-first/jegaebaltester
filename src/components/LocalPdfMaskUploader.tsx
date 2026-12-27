@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   ArrowRight,
+  Building2,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -11,11 +13,13 @@ import {
   FileUp,
   Loader2,
   Lock,
+  ShieldAlert,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
   maskPdfLocallyInBrowser,
+  SCAN_PDF_BLOCKED_CODE,
   type LocalPdfMaskResult,
 } from '@/lib/parsers/maskPiiClient';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
@@ -23,8 +27,26 @@ import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 const PDF_REQUEST_KAKAO_TEXT =
   '소장님, 오늘 본 매물 긍정적으로 검토 중입니다. 가족들과 같이 확인해보려고 하는데, 최신 등기부등본 PDF 파일 하나만 카톡으로 보내주실 수 있을까요?';
 
+const SCAN_PDF_BLOCKED_MESSAGE =
+  "스캔·사진으로 저장된 PDF는 개인정보 자동 마스킹이 불가능해 보안상 업로드가 차단됩니다. 인터넷등기소(iros.go.kr)에서 'PDF 저장'으로 발급받은 전자 원본 파일을 올려주세요.";
+
+export interface GeneralBuildingMaskedBundle {
+  land: LocalPdfMaskResult | null;
+  building: LocalPdfMaskResult | null;
+  ownerNameHashMatch: boolean | null;
+}
+
+export interface ManualLedgerUploadState {
+  fileName: string;
+  result: LocalPdfMaskResult;
+}
+
 interface LocalPdfMaskUploaderProps {
   onMaskedReady: (result: LocalPdfMaskResult | null) => void;
+  isGeneralBuilding?: boolean;
+  onGeneralMaskedReady?: (bundle: GeneralBuildingMaskedBundle) => void;
+  onManualLedgerReady?: (ledger: ManualLedgerUploadState | null) => void;
+  onCancellationBlockedChange?: (blocked: boolean) => void;
   useSampleDemo?: boolean;
   onToggleSampleDemo?: (enabled: boolean) => void;
   showManualLedgerHint?: boolean;
@@ -51,8 +73,25 @@ const IROS_STEPS = [
   },
 ];
 
+function formatMaskError(err: unknown): { message: string; isScanBlocked: boolean } {
+  if (err instanceof Error && err.message === SCAN_PDF_BLOCKED_CODE) {
+    return { message: SCAN_PDF_BLOCKED_MESSAGE, isScanBlocked: true };
+  }
+  return {
+    message:
+      err instanceof Error
+        ? err.message
+        : 'PDF 로컬 렌더링에 실패했습니다. 인터넷등기소 열람용 PDF 파일인지 확인해 주세요.',
+    isScanBlocked: false,
+  };
+}
+
 export default function LocalPdfMaskUploader({
   onMaskedReady,
+  isGeneralBuilding = false,
+  onGeneralMaskedReady,
+  onManualLedgerReady,
+  onCancellationBlockedChange,
   useSampleDemo = false,
   onToggleSampleDemo,
   showManualLedgerHint,
@@ -61,13 +100,74 @@ export default function LocalPdfMaskUploader({
   submitting = false,
 }: LocalPdfMaskUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const landInputRef = useRef<HTMLInputElement | null>(null);
+  const buildingInputRef = useRef<HTMLInputElement | null>(null);
+  const ledgerInputRef = useRef<HTMLInputElement | null>(null);
+
+  // 집합건물 단일 슬롯 상태
   const [processing, setProcessing] = useState(false);
   const [progressText, setProgressText] = useState('');
   const [maskResult, setMaskResult] = useState<LocalPdfMaskResult | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // 일반건축물(단독·다가구) 2슬롯 상태 (토지 + 건물)
+  const [landProcessing, setLandProcessing] = useState(false);
+  const [landResult, setLandResult] = useState<LocalPdfMaskResult | null>(null);
+  const [landFileName, setLandFileName] = useState<string | null>(null);
+  const [bldgProcessing, setBldgProcessing] = useState(false);
+  const [bldgResult, setBldgResult] = useState<LocalPdfMaskResult | null>(null);
+  const [bldgFileName, setBldgFileName] = useState<string | null>(null);
+
+  // 정부24 건축물대장 PDF 보조 업로드 슬롯 상태
+  const [ledgerProcessing, setLedgerProcessing] = useState(false);
+  const [ledgerUpload, setLedgerUpload] = useState<ManualLedgerUploadState | null>(null);
+  const [ledgerError, setLedgerError] = useState<{ message: string; isScanBlocked: boolean } | null>(
+    null
+  );
+
+  // 말소사항 미포함 경고 인지 체크박스
+  const [cancellationAck, setCancellationAck] = useState(false);
+
+  const [errorState, setErrorState] = useState<{ message: string; isScanBlocked: boolean } | null>(
+    null
+  );
   const [pdfRequestCopied, setPdfRequestCopied] = useState(false);
   const [irosOpen, setIrosOpen] = useState(false);
+
+  // 말소사항 미포함 여부 집계 (단일 슬롯 또는 일반건축물 2슬롯 중 하나라도 미포함 시 경고)
+  const hasCancellationWarning = isGeneralBuilding
+    ? Boolean(
+        (landResult && !landResult.isCancellationIncluded) ||
+          (bldgResult && !bldgResult.isCancellationIncluded)
+      )
+    : Boolean(maskResult && !maskResult.isCancellationIncluded);
+
+  const isBlockedByCancellation = hasCancellationWarning && !cancellationAck;
+
+  useEffect(() => {
+    onCancellationBlockedChange?.(isBlockedByCancellation);
+  }, [isBlockedByCancellation, onCancellationBlockedChange]);
+
+  // 일반건축물 토지·건물 소유자 로컬 해시 비교 (실명 미전송)
+  const ownerNameHashMatch: boolean | null =
+    landResult?.ownerNamesSha256 && bldgResult?.ownerNamesSha256
+      ? landResult.ownerNamesSha256 === bldgResult.ownerNamesSha256
+      : null;
+
+  function notifyGeneralBundle(
+    nextLand: LocalPdfMaskResult | null,
+    nextBldg: LocalPdfMaskResult | null
+  ) {
+    const match =
+      nextLand?.ownerNamesSha256 && nextBldg?.ownerNamesSha256
+        ? nextLand.ownerNamesSha256 === nextBldg.ownerNamesSha256
+        : null;
+    onGeneralMaskedReady?.({
+      land: nextLand,
+      building: nextBldg,
+      ownerNameHashMatch: match,
+    });
+  }
 
   async function handleCopyPdfRequest() {
     try {
@@ -81,11 +181,15 @@ export default function LocalPdfMaskUploader({
 
   async function handleFileSelect(file: File) {
     if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
-      setErrorMsg('등기부등본 PDF 파일(.pdf)만 업로드할 수 있습니다.');
+      setErrorState({
+        message: '등기부등본 PDF 파일(.pdf)만 업로드할 수 있습니다.',
+        isScanBlocked: false,
+      });
       return;
     }
 
-    setErrorMsg(null);
+    setErrorState(null);
+    setCancellationAck(false);
     setProcessing(true);
     setProgressText('내 브라우저에서 주민번호·성명 자동 마스킹 중...');
     setFileName(file.name);
@@ -93,62 +197,180 @@ export default function LocalPdfMaskUploader({
 
     const startedAt = Date.now();
     try {
-      const masked = await maskPdfLocallyInBrowser(file, (curr, total) => {
-        setProgressText(
-          `내 브라우저에서 주민번호·성명 자동 마스킹 중... (${curr}/${total} 페이지)`
-        );
-      });
+      const masked = await maskPdfLocallyInBrowser(
+        file,
+        (curr, total) => {
+          setProgressText(
+            `내 브라우저에서 주민번호·성명 자동 마스킹 중... (${curr}/${total} 페이지)`
+          );
+        },
+        { documentKind: 'REGISTRY' }
+      );
       const elapsed = Date.now() - startedAt;
-      if (elapsed < 1000) {
-        await new Promise((resolve) => setTimeout(resolve, 1000 - elapsed));
+      if (elapsed < 700) {
+        await new Promise((resolve) => setTimeout(resolve, 700 - elapsed));
       }
       setMaskResult(masked);
       onMaskedReady(masked);
       trackFunnelEvent('pdf_upload_masked', {
         pageCount: masked.processedPages,
         maskedRegions: masked.totalMaskedPiiCount,
+        isCancellationIncluded: masked.isCancellationIncluded,
       });
     } catch (err) {
       setMaskResult(null);
+      setFileName(null);
       onMaskedReady(null);
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'PDF 로컬 렌더링에 실패했습니다. 인터넷등기소 열람용 PDF 파일인지 확인해 주세요.'
-      );
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      setErrorState(formatMaskError(err));
     } finally {
       setProcessing(false);
       setProgressText('');
     }
   }
 
+  async function handleGeneralSlotSelect(slot: 'land' | 'building', file: File) {
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      setErrorState({
+        message: '등기부등본 PDF 파일(.pdf)만 업로드할 수 있습니다.',
+        isScanBlocked: false,
+      });
+      return;
+    }
+
+    setErrorState(null);
+    setCancellationAck(false);
+    onToggleSampleDemo?.(false);
+
+    if (slot === 'land') {
+      setLandProcessing(true);
+      setLandFileName(file.name);
+    } else {
+      setBldgProcessing(true);
+      setBldgFileName(file.name);
+    }
+
+    try {
+      const masked = await maskPdfLocallyInBrowser(file, undefined, {
+        documentKind: 'REGISTRY',
+      });
+      if (slot === 'land') {
+        setLandResult(masked);
+        notifyGeneralBundle(masked, bldgResult);
+      } else {
+        setBldgResult(masked);
+        notifyGeneralBundle(landResult, masked);
+      }
+      trackFunnelEvent('pdf_upload_masked', {
+        slot,
+        pageCount: masked.processedPages,
+        maskedRegions: masked.totalMaskedPiiCount,
+      });
+    } catch (err) {
+      if (slot === 'land') {
+        setLandResult(null);
+        setLandFileName(null);
+        notifyGeneralBundle(null, bldgResult);
+        if (landInputRef.current) landInputRef.current.value = '';
+      } else {
+        setBldgResult(null);
+        setBldgFileName(null);
+        notifyGeneralBundle(landResult, null);
+        if (buildingInputRef.current) buildingInputRef.current.value = '';
+      }
+      setErrorState(formatMaskError(err));
+    } finally {
+      if (slot === 'land') setLandProcessing(false);
+      else setBldgProcessing(false);
+    }
+  }
+
+  async function handleManualLedgerSelect(file: File) {
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      setLedgerError({
+        message: '정부24 건축물대장 PDF 파일(.pdf)만 업로드할 수 있습니다.',
+        isScanBlocked: false,
+      });
+      return;
+    }
+    setLedgerError(null);
+    setLedgerProcessing(true);
+    try {
+      const masked = await maskPdfLocallyInBrowser(file, undefined, {
+        documentKind: 'BUILDING_LEDGER',
+      });
+      const next: ManualLedgerUploadState = { fileName: file.name, result: masked };
+      setLedgerUpload(next);
+      onManualLedgerReady?.(next);
+    } catch (err) {
+      setLedgerUpload(null);
+      onManualLedgerReady?.(null);
+      if (ledgerInputRef.current) ledgerInputRef.current.value = '';
+      setLedgerError(formatMaskError(err));
+    } finally {
+      setLedgerProcessing(false);
+    }
+  }
+
   function handleReset() {
     setMaskResult(null);
     setFileName(null);
-    setErrorMsg(null);
+    setCancellationAck(false);
+    setErrorState(null);
     onMaskedReady(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
+  function handleGeneralReset(slot: 'land' | 'building') {
+    setErrorState(null);
+    setCancellationAck(false);
+    if (slot === 'land') {
+      setLandResult(null);
+      setLandFileName(null);
+      notifyGeneralBundle(null, bldgResult);
+      if (landInputRef.current) landInputRef.current.value = '';
+    } else {
+      setBldgResult(null);
+      setBldgFileName(null);
+      notifyGeneralBundle(landResult, null);
+      if (buildingInputRef.current) buildingInputRef.current.value = '';
+    }
+  }
+
+  const isGeneralReady = Boolean(landResult && bldgResult);
+
   return (
     <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
       <div className="space-y-1">
-        <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
-          1단계 · 등기부 PDF 로컬 마스킹 업로드
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+            1단계 · 등기부 PDF 로컬 마스킹 업로드
+          </p>
+          {isGeneralBuilding && (
+            <span
+              data-testid="general-building-badge"
+              className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]"
+            >
+              <Building2 className="h-3 w-3" />
+              일반건축물(단독·다가구) · 토지+건물 2슬롯
+            </span>
+          )}
+        </div>
         <h2 className="text-base sm:text-lg font-extrabold text-[#111827]">
-          등기부등본 PDF 1장 업로드 (말소사항 포함 권장)
+          {isGeneralBuilding
+            ? '토지·건물 등기부등본 PDF 2장 업로드 (말소사항 포함 권장)'
+            : '등기부등본 PDF 1장 업로드 (말소사항 포함 권장)'}
         </h2>
       </div>
 
-      {/* P2 라이트 가로 스텝퍼 (드롭존 시선 집중) */}
+      {/* P2 라이트 가로 스텝퍼 */}
       <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-[#334155]">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
               1
             </span>
-            <span className="font-semibold text-[#111827]">브라우저 로컬 마스킹</span>
+            <span className="font-semibold text-[#111827]">전자 PDF 검증·로컬 마스킹</span>
           </div>
           <ArrowRight className="hidden md:block h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
           <div className="flex items-center gap-2">
@@ -162,12 +384,12 @@ export default function LocalPdfMaskUploader({
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
               3
             </span>
-            <span className="font-semibold text-[#111827]">17대 법령 즉시 대조</span>
+            <span className="font-semibold text-[#111827]">법원×구청 17대 법령 대조</span>
           </div>
         </div>
       </div>
 
-      {/* 핵심 블록 1: 풀-와이드 주인공 PDF 드롭존 */}
+      {/* 핵심 블록 1: 업로드 영역 (일반건축물 2슬롯 vs 집합건물 1슬롯) */}
       {useSampleDemo ? (
         <div className="rounded-[14px] border border-[#CBD5E1] bg-[#F8FAFC] p-5 flex flex-col justify-center space-y-2 text-sm text-[#334155]">
           <div className="flex items-center justify-between gap-2">
@@ -187,6 +409,167 @@ export default function LocalPdfMaskUploader({
             실제 PDF를 준비하기 전에 17대 물딱지 X-ray 리포트와 2단계 집주인 방어 키트 전체 흐름을 바로 체험할 수 있습니다. 하단 실행 버튼을 눌러 결과를 확인하세요.
           </p>
         </div>
+      ) : isGeneralBuilding ? (
+        <div data-testid="general-two-slot-uploader" className="space-y-3">
+          <p className="text-xs text-[#475569] leading-relaxed">
+            단독·다가구 등 일반건축물은 토지와 건물 등기부가 분리되어 있습니다. 두 등기부를 모두 올리면 브라우저에서 소유자 일치 여부를 실명 전송 없이 자동 대조해 토지·건물 분리 취득(현금청산) 위험을 바로 잡아냅니다.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* 슬롯 1: 토지 등기부등본 */}
+            <div className="rounded-[14px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/80 p-4 space-y-2.5">
+              <input
+                ref={landInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleGeneralSlotSelect('land', f);
+                }}
+                className="hidden"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[#111827]">
+                  슬롯 1 (필수) · 토지 등기부등본 PDF
+                </span>
+                {landResult && (
+                  <button
+                    type="button"
+                    onClick={() => handleGeneralReset('land')}
+                    className="text-[11px] font-semibold text-[#64748B] hover:text-[#DC2626] cursor-pointer"
+                  >
+                    변경
+                  </button>
+                )}
+              </div>
+              {landProcessing ? (
+                <div className="flex items-center gap-2 py-4 text-xs font-bold text-[#0F172A]">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>토지 등기부 로컬 마스킹 중...</span>
+                </div>
+              ) : landResult ? (
+                <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 space-y-1 text-xs">
+                  <p className="font-bold text-[#111827] flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#0F172A] shrink-0" />
+                    <span className="truncate">{landFileName}</span>
+                  </p>
+                  <p className="text-[11px] text-[#64748B] font-mono-num">
+                    개인정보 {landResult.totalMaskedPiiCount}건 가림 · {landResult.processedPages}페이지
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2 py-2">
+                  <p className="text-[11.5px] text-[#64748B]">
+                    말소사항 포함 전자 원본 PDF를 올려주세요.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => landInputRef.current?.click()}
+                    className="w-full rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                  >
+                    토지 등기부등본 PDF 선택
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* 슬롯 2: 건물 등기부등본 */}
+            <div className="rounded-[14px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/80 p-4 space-y-2.5">
+              <input
+                ref={buildingInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleGeneralSlotSelect('building', f);
+                }}
+                className="hidden"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[#111827]">
+                  슬롯 2 (필수) · 건물 등기부등본 PDF
+                </span>
+                {bldgResult && (
+                  <button
+                    type="button"
+                    onClick={() => handleGeneralReset('building')}
+                    className="text-[11px] font-semibold text-[#64748B] hover:text-[#DC2626] cursor-pointer"
+                  >
+                    변경
+                  </button>
+                )}
+              </div>
+              {bldgProcessing ? (
+                <div className="flex items-center gap-2 py-4 text-xs font-bold text-[#0F172A]">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>건물 등기부 로컬 마스킹 중...</span>
+                </div>
+              ) : bldgResult ? (
+                <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 space-y-1 text-xs">
+                  <p className="font-bold text-[#111827] flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#0F172A] shrink-0" />
+                    <span className="truncate">{bldgFileName}</span>
+                  </p>
+                  <p className="text-[11px] text-[#64748B] font-mono-num">
+                    개인정보 {bldgResult.totalMaskedPiiCount}건 가림 · {bldgResult.processedPages}페이지
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2 py-2">
+                  <p className="text-[11.5px] text-[#64748B]">
+                    말소사항 포함 전자 원본 PDF를 올려주세요.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => buildingInputRef.current?.click()}
+                    className="w-full rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                  >
+                    건물 등기부등본 PDF 선택
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 토지·건물 소유자 해시 불일치 즉시 경고 */}
+          {ownerNameHashMatch === false && (
+            <div
+              role="alert"
+              className="rounded-[12px] border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 flex items-start gap-2.5 text-xs font-bold text-[#DC2626] leading-relaxed"
+            >
+              <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                토지·건물 소유자 불일치 감지: 토지 등기부와 건물 등기부의 현 소유자가 다르게 감지되었습니다. 도시정비법 제77조 토지·건축물 분리 취득(입주권 탈락 사유) 규칙이 자동 반영됩니다.
+              </span>
+            </div>
+          )}
+
+          {isGeneralReady && onConfirmStartInspection && (
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+              <p className="text-xs text-[#475569]">
+                토지·건물 등기부 2종의 개인정보 마스킹이 완료되었습니다.
+              </p>
+              <button
+                type="button"
+                disabled={submitting || isBlockedByCancellation}
+                onClick={onConfirmStartInspection}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    17대 대조 진행 중...
+                  </>
+                ) : (
+                  <>
+                    <span>개인정보 가림 확인 후 검사 시작</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
       ) : !maskResult ? (
         <div
           onDragOver={(e) => e.preventDefault()}
@@ -199,6 +582,7 @@ export default function LocalPdfMaskUploader({
         >
           <input
             ref={fileInputRef}
+            data-testid="registry-pdf-input"
             type="file"
             accept="application/pdf,.pdf"
             onChange={(e) => {
@@ -256,7 +640,7 @@ export default function LocalPdfMaskUploader({
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#111827]">
               <CheckCircle2 className="h-4 w-4 text-[#0F172A] shrink-0" />
               <span>
-                내 기기에서 성명·주민번호·호수 등 개인정보 {maskResult.totalMaskedPiiCount}건 가림 완료 (
+                내 기기에서 성명·주민번호 등 개인정보 {maskResult.totalMaskedPiiCount}건 가림 완료 (
                 {maskResult.processedPages}페이지)
               </span>
             </div>
@@ -289,7 +673,7 @@ export default function LocalPdfMaskUploader({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={maskResult.pages[0].dataUrl}
-                alt="성명·주민번호·호수가 검은 박스로 가려진 등기부등본 1페이지 축소 미리보기"
+                alt="성명·주민번호가 검은 박스로 가려진 등기부등본 1페이지 축소 미리보기"
                 className="max-h-64 w-auto rounded-lg border border-[#E2E8F0] bg-white"
               />
             </div>
@@ -302,9 +686,9 @@ export default function LocalPdfMaskUploader({
               </p>
               <button
                 type="button"
-                disabled={submitting}
+                disabled={submitting || isBlockedByCancellation}
                 onClick={onConfirmStartInspection}
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
               >
                 {submitting ? (
                   <>
@@ -323,7 +707,131 @@ export default function LocalPdfMaskUploader({
         </div>
       )}
 
-      {/* 핵심 블록 2: PDF 없는 유저 이탈 구제 2열 바 (모노크롬 정제) */}
+      {/* P0-1 #1: 스캔·사진 PDF 차단 빨간 경고 박스 */}
+      {errorState && (
+        <div
+          role="alert"
+          data-testid={errorState.isScanBlocked ? 'scan-pdf-blocked-alert' : 'pdf-upload-error'}
+          className="rounded-[12px] border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3.5 flex items-start gap-2.5 text-xs sm:text-[13px] font-bold text-[#DC2626] leading-relaxed"
+        >
+          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-[#DC2626]" />
+          <span>{errorState.message}</span>
+        </div>
+      )}
+
+      {/* P0-1 #2: '말소사항 포함' 미감지 주의 배너 + 인지 체크박스 */}
+      {hasCancellationWarning && (
+        <div
+          role="alert"
+          data-testid="cancellation-warning-banner"
+          className="rounded-[12px] border border-amber-300 bg-[#FFFBEB] p-4 space-y-3 text-xs text-amber-950"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+            <p className="font-semibold leading-relaxed">
+              &lsquo;말소사항 포함&rsquo;이 아닌 현재 유효사항 등기부로 감지되었습니다. 과거 임차권·가압류·지분 변동 취소선이 누락될 수 있으니 인터넷등기소에서 [말소사항 포함]으로 재발급해 올리시길 권장합니다.
+            </p>
+          </div>
+          <label className="flex items-start gap-2 cursor-pointer rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-xs font-bold text-[#111827]">
+            <input
+              type="checkbox"
+              checked={cancellationAck}
+              onChange={(e) => setCancellationAck(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#0F172A] cursor-pointer"
+            />
+            <span>현재 유효사항만으로 진행할 경우 과거 이력이 누락됨을 이해했습니다</span>
+          </label>
+        </div>
+      )}
+
+      {/* P0-2 #1: 조건부 건축물대장 PDF 스마트 업로드 슬롯 (유령 배너 제거) */}
+      {showManualLedgerHint && (
+        <div
+          data-testid="manual-ledger-upload-slot"
+          className="rounded-[12px] border border-amber-300 bg-amber-50/70 p-4 text-xs text-amber-950 space-y-3"
+        >
+          <div className="space-y-1">
+            <p className="font-extrabold text-[#111827] flex items-center gap-1.5">
+              <Building2 className="h-4 w-4 text-[#D97706]" />
+              정부24 건축물대장 PDF 업로드 (선택 권장)
+            </p>
+            <p className="leading-relaxed text-amber-950">
+              {manualLedgerReason ??
+                '공공 건축HUB 표제부가 미확인 상태입니다. 정부24 건축물대장 PDF를 함께 올리시면 용도·위반건축물·전유면적·변동사항란을 자동으로 교차 대조합니다.'}
+            </p>
+          </div>
+
+          <input
+            ref={ledgerInputRef}
+            data-testid="manual-ledger-file-input"
+            type="file"
+            accept="application/pdf,.pdf"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleManualLedgerSelect(f);
+            }}
+            className="hidden"
+          />
+
+          {ledgerProcessing ? (
+            <div className="rounded-lg border border-amber-200 bg-white px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>건축물대장 PDF 로컬 마스킹 및 용도·위반·면적 추출 중...</span>
+            </div>
+          ) : ledgerUpload ? (
+            <div className="rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-bold text-[#111827] flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#0F172A] shrink-0" />
+                  <span className="truncate">{ledgerUpload.fileName}</span>
+                </p>
+                <p className="text-[11px] text-[#475569] font-mono-num">
+                  추출 용도: {ledgerUpload.result.manualLedgerExtract?.mainPurposeName ?? '확인 중'} ·{' '}
+                  {ledgerUpload.result.manualLedgerExtract?.hasViolationFlag
+                    ? '위반건축물 표기 감지'
+                    : '위반건축물 표기 없음'}
+                  {ledgerUpload.result.manualLedgerExtract?.exclusiveAreaM2
+                    ? ` · 전유 ${ledgerUpload.result.manualLedgerExtract.exclusiveAreaM2}㎡`
+                    : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLedgerUpload(null);
+                  onManualLedgerReady?.(null);
+                  if (ledgerInputRef.current) ledgerInputRef.current.value = '';
+                }}
+                className="text-[11px] font-semibold text-[#64748B] hover:text-[#DC2626] cursor-pointer"
+              >
+                삭제
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => ledgerInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#0F172A] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors cursor-pointer"
+              >
+                <FileUp className="h-3.5 w-3.5" />
+                정부24 건축물대장 PDF 선택 (선택 권장)
+              </button>
+              <span className="text-[11px] text-amber-900">
+                미제출 시에도 검사는 진행되며 대장 원본 확인 경고가 함께 안내됩니다.
+              </span>
+            </div>
+          )}
+
+          {ledgerError && (
+            <p className="text-xs font-bold text-[#DC2626]" role="alert">
+              {ledgerError.message}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* 핵심 블록 2: PDF 없는 유저 이탈 구제 2열 바 */}
       <div className="border-t border-[#E5E7EB] pt-4 space-y-2.5">
         <p className="text-xs font-bold text-[#475569]">PDF가 아직 없나요?</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -384,23 +892,6 @@ export default function LocalPdfMaskUploader({
           </div>
         )}
       </div>
-
-      {errorMsg && (
-        <p className="text-xs font-semibold text-[#DC2626]" role="alert">
-          {errorMsg}
-        </p>
-      )}
-
-      {/* 조건부 노출: 실제 주소 조회 결과 표제부 미조회일 때만 표시 */}
-      {showManualLedgerHint && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-3.5 text-xs text-amber-950 space-y-1">
-          <p className="font-bold">건축물대장 변동사항 교차 확인 권장</p>
-          <p>
-            {manualLedgerReason ??
-              '공공 건축HUB 표제부가 미확인 상태입니다. 정부24 건축물대장 원문의 변동사항란을 함께 대조해 주세요.'}
-          </p>
-        </div>
-      )}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import type { UnlockedReportDTO } from '@/lib/reports/paywallDto';
+import { evaluateCrossChecks } from '@/lib/rules/engine';
 import type { OverallGrade, RuleId, RuleInput, RuleResult, Severity } from '@/lib/rules/types';
 
 export type PrecisionReportStatus =
@@ -39,6 +40,15 @@ export interface CriticalRiskItem {
   comparisonRows: FactComparisonRow[];
   plainSummary: [string, string];
   expertNote?: string;
+}
+
+export interface CrossCheckTableRow {
+  item: string;
+  courtValue: string;
+  districtValue: string;
+  status: 'MATCH' | 'DISQUALIFIED' | 'FIELD_VERIFY';
+  verdictLabel: string;
+  note?: string;
 }
 
 export interface AuditTableRow {
@@ -96,6 +106,7 @@ export interface PrecisionReportData {
     ctaLabel: string;
   };
   criticalItems: CriticalRiskItem[];
+  crossCheckRows: CrossCheckTableRow[];
   all17Items: AuditTableRow[];
   defenseKit: {
     kakaoTones: {
@@ -844,6 +855,36 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
   const projectLawKey =
     typeof dto.zoneSnapshot?.projectLaw === 'string' ? dto.zoneSnapshot.projectLaw : 'URBAN_REDEV';
 
+  const crossCheckRows: CrossCheckTableRow[] = evaluateCrossChecks(input).map((xc) => {
+    const labelMap: Record<string, string> = {
+      X01: '전유부 용도',
+      X02: '위반건축물 표기',
+      X03: '전유면적',
+      X04: '대장 변동사항 · 원본 확인',
+    };
+    const status: CrossCheckTableRow['status'] =
+      xc.severity === 'RED'
+        ? 'DISQUALIFIED'
+        : xc.severity === 'ORANGE' || xc.severity === 'YELLOW'
+          ? 'FIELD_VERIFY'
+          : 'MATCH';
+    const verdictLabel =
+      status === 'DISQUALIFIED'
+        ? '입주권 탈락 사유'
+        : status === 'FIELD_VERIFY'
+          ? '현장 확인 필수'
+          : '일치';
+
+    return {
+      item: labelMap[xc.code] ?? xc.title,
+      courtValue: xc.courtValue,
+      districtValue: xc.districtValue,
+      status,
+      verdictLabel,
+      note: status !== 'MATCH' ? xc.summary : undefined,
+    };
+  });
+
   return {
     reportId: dto.reportId,
     isSample: false,
@@ -866,6 +907,7 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
     headlineConclusion,
     immediateAction,
     criticalItems,
+    crossCheckRows,
     all17Items,
     defenseKit: {
       kakaoTones,
