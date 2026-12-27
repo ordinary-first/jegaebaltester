@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateAllRules } from './engine';
+import { evaluateAllRules, resolveCutoffComparisonRule } from './engine';
+import { buildTimelineForRule } from '@/lib/reports/reportModel';
 import type { RuleInput, RuleResult } from './types';
 
 function makeCleanBaseInput(overrides: Partial<RuleInput> = {}): RuleInput {
@@ -456,5 +457,78 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(r15.severity).toBe('RED');
     expect(r15.outcomeType).toBe('MERGED_ALLOCATION');
     expect(out.overallGrade).toBe('RED');
+  });
+
+  // === 사업 유형·고시 시점별 권리산정기준일 분기 테스트 (B-T01 ~ B-T04) ===
+
+  it('B-T01: 일반 재개발/신통기획은 기준일 전 착공·준공이어도 소유권보존등기일이 기준일 익일 이후면 R01 RED', () => {
+    const input = makeCleanBaseInput({
+      projectLaw: 'URBAN_REDEV',
+      rightsCutoffDate: '2022-01-28',
+      permitDate: '2021-06-01',
+      constructionStartDate: '2021-07-01',
+      approvalDate: '2022-01-20',
+      preservationRegDate: '2022-01-29',
+    });
+    expect(resolveCutoffComparisonRule(input).mode).toBe('PRESERVATION_REG');
+    const out = evaluateAllRules(input);
+    const r01 = findRule(out.results, 'R01');
+    expect(r01.severity).toBe('RED');
+    expect(r01.summary).toContain('소유권보존등기일(2022-01-29)');
+  });
+
+  it('B-T02: 기존 모아타운(2026.10 이전)은 기준일 전 허가·착공 후 준공·보존등기 시 고시 단서 예외로 R01 ORANGE (조합설립인가 전 소유권 확보 확인)', () => {
+    const input = makeCleanBaseInput({
+      projectLaw: 'MOA_TOWN',
+      rightsCutoffDate: '2022-01-28',
+      permitDate: '2021-12-10',
+      constructionStartDate: '2022-01-10',
+      approvalDate: '2022-07-15',
+      preservationRegDate: '2022-08-01',
+    });
+    expect(resolveCutoffComparisonRule(input).mode).toBe('CONSTRUCTION_START_EXEMPTION');
+    const out = evaluateAllRules(input);
+    const r01 = findRule(out.results, 'R01');
+    expect(r01.severity).toBe('ORANGE');
+    expect(r01.outcomeType).toBe('CHECK_REQUIRED');
+    expect(r01.summary).toContain('조합설립인가 전 소유권 확보');
+  });
+
+  it('B-T03: 신규 모아타운(2026.10 모아통합기획 개편 이후)은 기준일 전 착공이어도 소유권보존등기 접수일 초과 시 R01 RED', () => {
+    const input = makeCleanBaseInput({
+      projectLaw: 'MOA_TOWN',
+      rightsCutoffDate: '2026-11-02',
+      permitDate: '2026-08-10',
+      constructionStartDate: '2026-09-15',
+      approvalDate: '2026-11-20',
+      preservationRegDate: '2026-12-01',
+    });
+    const spec = resolveCutoffComparisonRule(input);
+    expect(spec.mode).toBe('PRESERVATION_REG');
+    expect(spec.isNewMoaReform).toBe(true);
+    const out = evaluateAllRules(input);
+    const r01 = findRule(out.results, 'R01');
+    expect(r01.severity).toBe('RED');
+    expect(r01.summary).toContain('모아통합기획 개편 기준');
+  });
+
+  it('B-T04: 신통기획 기준일 전 착공·후 보존등기 물건의 타임라인은 착공일이 아닌 소유권보존등기일(+154일 초과)로 렌더링되어 판정과 일치한다', () => {
+    const input = makeCleanBaseInput({
+      projectLaw: 'URBAN_REDEV',
+      rightsCutoffDate: '2022-01-28',
+      permitDate: '2021-08-15',
+      constructionStartDate: '2021-10-01',
+      approvalDate: '2022-06-15',
+      preservationRegDate: '2022-07-01',
+    });
+    const out = evaluateAllRules(input);
+    const r01 = findRule(out.results, 'R01');
+    expect(r01.severity).toBe('RED');
+    const timeline = buildTimelineForRule(r01, input);
+    expect(timeline).toBeDefined();
+    expect(timeline?.eventDate).toBe('2022.07.01');
+    expect(timeline?.eventLabel).toContain('소유권보존등기일');
+    expect(timeline?.isExceeded).toBe(true);
+    expect(timeline?.deltaText).toBe('+154일 초과');
   });
 });

@@ -91,9 +91,79 @@ function isTransferRestrictedStage(input: RuleInput): boolean {
   return false;
 }
 
+export interface CutoffComparisonRuleSpec {
+  mode: 'PRESERVATION_REG' | 'CONSTRUCTION_START_EXEMPTION';
+  isNewMoaReform: boolean;
+  basisLabel: string;
+  shortDateLabel: string;
+  lawRef: string;
+}
+
 /**
- * R01 (v2.0): 권리산정기준일 4시점(허가일·착공일·사용승인일·소유권보존등기일) 전수 대조.
- * 기준일 전 착공·기준일 후 사용승인/보존등기(상도15구역 1심 취소 유형)도 놓치지 않고 RED 경보한다.
+ * 사업 유형 및 고시 시점(2026년 10월 모아통합기획 개편 전/후)에 따른
+ * 권리산정기준일 법정 비교 시점을 단일 기준(Single Source of Truth)으로 결정한다.
+ *
+ * - 일반 재개발 / 신속통합기획 / 재정비촉진지구: 소유권보존등기일 기준 (구분소유 확보)
+ * - 기존 모아타운 (2026.10 개편 이전 지정 구역): 착공신고일 기준 (고시문 단서 예외 · 조합설립인가 전 소유권 확보 조건)
+ * - 신규 모아타운 (2026.10 모아통합기획 개편 이후): 소유권보존등기 접수일 기준 통합 강화
+ */
+export function resolveCutoffComparisonRule(
+  input: Pick<RuleInput, 'projectLaw' | 'rightsCutoffDate' | 'cutoffTriggerType'>
+): CutoffComparisonRuleSpec {
+  const cutoff = normalizeIsoDate(input.rightsCutoffDate);
+  const trigger = (input.cutoffTriggerType ?? '').trim().toUpperCase();
+
+  if (trigger === 'CONSTRUCTION_START_EXEMPTION') {
+    return {
+      mode: 'CONSTRUCTION_START_EXEMPTION',
+      isNewMoaReform: false,
+      basisLabel: '착공신고일 (기존 모아타운 고시 단서 예외)',
+      shortDateLabel: '착공신고일',
+      lawRef: '소규모주택정비법 제24조 · 제28조의2 / 서울시 모아타운 권리산정기준일 고시 단서',
+    };
+  }
+
+  if (input.projectLaw === 'MOA_TOWN') {
+    const isNewMoaReform =
+      trigger === 'PRESERVATION_REG' ||
+      Boolean(cutoff && compareIsoDate(cutoff, SEOUL_ORDINANCE_DATES.MOA_REFORM_2026_10) >= 0);
+
+    if (isNewMoaReform) {
+      return {
+        mode: 'PRESERVATION_REG',
+        isNewMoaReform: true,
+        basisLabel: '소유권보존등기 접수일 (2026.10 모아통합기획 강화 기준)',
+        shortDateLabel: '소유권보존등기일',
+        lawRef: '소규모주택정비법 제24조 · 제28조의2 / 서울시 모아통합기획 권리산정기준일 강화 기준(2026.10)',
+      };
+    }
+
+    return {
+      mode: 'CONSTRUCTION_START_EXEMPTION',
+      isNewMoaReform: false,
+      basisLabel: '착공신고일 (기존 모아타운 고시 단서 예외)',
+      shortDateLabel: '착공신고일',
+      lawRef: '소규모주택정비법 제24조 · 제28조의2 / 서울시 모아타운 권리산정기준일 고시 단서',
+    };
+  }
+
+  return {
+    mode: 'PRESERVATION_REG',
+    isNewMoaReform: false,
+    basisLabel: '소유권보존등기일 (구분소유 확보 기준)',
+    shortDateLabel: '소유권보존등기일',
+    lawRef:
+      input.projectLaw === 'PROMOTION_DISTRICT'
+        ? '도시재정비촉진법 제33조 / 도시정비법 제77조 (권리산정기준일)'
+        : '도시정비법 제77조 제1항 제4호 / 서울시보 권리산정기준일 고시',
+  };
+}
+
+/**
+ * R01 (v2.2): 사업 유형·고시 시점별 권리산정기준일 4시점(허가·착공·사용승인·소유권보존등기) 정밀 대조.
+ * 1) 일반 재개발 / 신속통합기획 / 촉진지구: 소유권보존등기일 기준 (기준일 전 착공·준공이어도 보존등기 초과 시 원칙적 현금청산 위험 RED)
+ * 2) 기존 모아타운 (2026.10 이전): 착공신고일 예외 단서 적용 (기준일 전 착공·후 준공/보존등기 시 조합설립인가 전 소유권 확보 조건 확인 ORANGE)
+ * 3) 신규 모아타운 (2026.10 모아통합기획 개편 이후): 소유권보존등기 접수일 기준으로 통합 강화 (RED)
  */
 function evaluateR01(input: RuleInput): RuleResult {
   const cutoff = normalizeIsoDate(input.rightsCutoffDate);
@@ -107,12 +177,8 @@ function evaluateR01(input: RuleInput): RuleResult {
     input.projectLaw === 'MOA_TOWN' ||
     input.projectLaw === 'PROMOTION_DISTRICT';
 
-  const baseLawRef =
-    input.projectLaw === 'MOA_TOWN'
-      ? '소규모주택정비법 제24조 (권리산정기준일)'
-      : input.projectLaw === 'PROMOTION_DISTRICT'
-        ? '도촉법 제33조 / 도시정비법 제77조 (권리산정기준일)'
-        : '도시정비법 제77조 (권리산정기준일)';
+  const ruleSpec = resolveCutoffComparisonRule(input);
+  const baseLawRef = ruleSpec.lawRef;
   const lawUrl =
     input.projectLaw === 'MOA_TOWN'
       ? LAW_SOURCE_URLS.MOA_ACT
@@ -131,7 +197,7 @@ function evaluateR01(input: RuleInput): RuleResult {
       severity: 'PASS',
       outcomeType: 'NONE',
       summary: cutoff
-        ? '공부상 확인 가능한 건축 4시점(허가·착공·사용승인·보존등기일)이 권리산정기준일 위반 대상에 해당하지 않습니다.'
+        ? `공부상 확인 가능한 건축 4시점(허가·착공·사용승인·보존등기일)이 권리산정기준일 위반 대상에 해당하지 않습니다(적용 기준: ${ruleSpec.basisLabel}).`
         : '현재 구역에 고시된 권리산정기준일이 없어 기준일 초과 신축 신호가 감지되지 않았습니다.',
       actionGuide:
         '향후 자치구 추천일 소급 고시 여부를 관할 구청 주거정비과에서 최종 확인하세요.',
@@ -140,63 +206,193 @@ function evaluateR01(input: RuleInput): RuleResult {
     };
   }
 
-  // 1) 착공일 초과 (가장 전형적인 기준일 후 신축)
-  if (constructionStartDate && compareIsoDate(constructionStartDate, cutoff) > 0) {
-    return {
-      ruleId: 'R01',
-      title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
-      severity: 'RED',
-      outcomeType: 'CASH_OR_MERGED',
-      summary: `착공일(${constructionStartDate})이 구역 권리산정기준일(${cutoff})을 초과한 신축 물건입니다. 현금청산 또는 합산 분양(N명→1채 공유) 위험이 매우 높습니다.`,
-      actionGuide:
-        '현금청산 또는 합산 분양 위험이 매우 높으므로 가계약을 즉시 보류하고, 서울시 고시 원문과 경과규정을 구청 주거정비과에 서면 확인하세요.',
-      lawRef:
-        input.projectLaw === 'MOA_TOWN'
-          ? '소규모주택정비법 제24조 / 도시정비법 제77조'
-          : '도시정비법 제77조 / 소규모주택정비법 제24조',
-      lawUrl,
-    };
-  }
-
-  // 2) 사용승인일 또는 소유권보존등기일 초과 (상도15구역 1심 취소 유형 — 전 착공·후 준공/보존등기)
+  const permitAfter = Boolean(permitDate && compareIsoDate(permitDate, cutoff) > 0);
+  const constructionAfter = Boolean(
+    constructionStartDate && compareIsoDate(constructionStartDate, cutoff) > 0
+  );
+  const constructionOnOrBefore = Boolean(
+    constructionStartDate && compareIsoDate(constructionStartDate, cutoff) <= 0
+  );
   const approvalAfter = Boolean(approvalDate && compareIsoDate(approvalDate, cutoff) > 0);
+  const approvalOnOrBefore = Boolean(
+    approvalDate && compareIsoDate(approvalDate, cutoff) <= 0
+  );
   const preservationAfter = Boolean(
     preservationRegDate && compareIsoDate(preservationRegDate, cutoff) > 0
   );
-  if (approvalAfter || preservationAfter) {
-    const triggeredLabel = [
-      approvalAfter ? `사용승인일(${approvalDate})` : null,
-      preservationAfter ? `소유권보존등기일(${preservationRegDate})` : null,
-    ]
-      .filter(Boolean)
-      .join('·');
 
-    return {
-      ruleId: 'R01',
-      title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
-      severity: 'RED',
-      outcomeType: 'CASH_OR_MERGED',
-      summary: `권리산정기준일(${cutoff}) 이후 ${triggeredLabel}이 완료된 신축 물건입니다(기준일 전 착공 구제 처분 관련 행정소송 리스크 존재).`,
-      actionGuide:
-        '관할 구청 고시 단서 및 관련 행정소송(상도15구역 등 기준일 전 착공 구제 취소 판결 동향) 확정 여부를 서면 확인하기 전 가계약을 보류하세요.',
-      lawRef: '도시정비법 제77조 / 서울시보 고시 단서 (상도15구역 1심 판결 참조)',
-      lawUrl,
-    };
-  }
+  // =========================================================================
+  // 분기 A: 기존 모아타운 (2026.10 개편 이전) — 착공신고일 단서 예외 적용
+  // =========================================================================
+  if (ruleSpec.mode === 'CONSTRUCTION_START_EXEMPTION') {
+    if (constructionAfter) {
+      return {
+        ruleId: 'R01',
+        title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+        severity: 'RED',
+        outcomeType: 'CASH_OR_MERGED',
+        summary: `기존 모아타운 법정 예외 기준인 착공신고일(${constructionStartDate})이 권리산정기준일(${cutoff})을 초과한 신축 물건입니다. 현금청산 또는 합산 분양(N명→1채 공유) 위험이 매우 높습니다.`,
+        actionGuide:
+          '가계약을 즉시 보류하고 해당 모아타운 고시문 원문과 경과규정을 관할 구청 주거정비과에 서면 확인하세요.',
+        lawRef: baseLawRef,
+        lawUrl,
+      };
+    }
 
-  // 3) 허가일 초과 (착공·승인일 누락 시 보조 차단)
-  if (permitDate && compareIsoDate(permitDate, cutoff) > 0) {
-    return {
-      ruleId: 'R01',
-      title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
-      severity: 'RED',
-      outcomeType: 'CASH_OR_MERGED',
-      summary: `건축허가일(${permitDate})이 구역 권리산정기준일(${cutoff})을 초과한 신축 물건입니다.`,
-      actionGuide:
-        '가계약을 즉시 보류하고 건축물대장 착공신고일·사용승인일 및 구청 분양자격 유권해석을 확인하세요.',
-      lawRef: baseLawRef,
-      lawUrl,
-    };
+    if (permitAfter) {
+      return {
+        ruleId: 'R01',
+        title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+        severity: 'RED',
+        outcomeType: 'CASH_OR_MERGED',
+        summary: `건축허가일(${permitDate})이 모아타운 권리산정기준일(${cutoff})을 초과해 착공신고 예외 요건을 충족하지 못합니다.`,
+        actionGuide:
+          '가계약을 즉시 보류하고 건축물대장 허가·착공신고일 원문과 구청 분양자격 유권해석을 확인하세요.',
+        lawRef: baseLawRef,
+        lawUrl,
+      };
+    }
+
+    if (approvalAfter || preservationAfter) {
+      const triggeredLabel = [
+        approvalAfter ? `사용승인일(${approvalDate})` : null,
+        preservationAfter ? `소유권보존등기일(${preservationRegDate})` : null,
+      ]
+        .filter(Boolean)
+        .join('·');
+
+      // 기준일까지 착공신고 완료 확인됨 → 고시문 단서 예외 해당 가능 (단, 조합설립인가 전 소유권 확보 조건 필수)
+      if (constructionOnOrBefore) {
+        return {
+          ruleId: 'R01',
+          title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+          severity: 'ORANGE',
+          outcomeType: 'CHECK_REQUIRED',
+          summary: `착공신고일(${constructionStartDate})은 권리산정기준일(${cutoff}) 이전이나, ${triggeredLabel}이 기준일 이후입니다. 기존 모아타운 고시문 단서(기준일까지 건축허가·착공신고 완료)에 따라 예외적 분양대상 인정 가능성이 있으나, 개별 모아주택 조합설립인가 전 소유권 확보 조건 충족 여부를 반드시 확인해야 합니다.`,
+          actionGuide:
+            '관할 구청 주거정비과에서 해당 모아타운 고시문 단서(착공신고 예외) 적용 여부와 개별 가로주택·모아주택 조합설립인가 전 소유권(등기) 확보 완료 여부를 서면 확인한 뒤 계약하세요.',
+          lawRef: baseLawRef,
+          lawUrl,
+        };
+      }
+
+      // 착공신고일이 확인되지 않은 상태에서 준공·보존등기가 기준일 이후면 예외 입증 불가 → 보수적 RED
+      return {
+        ruleId: 'R01',
+        title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+        severity: 'RED',
+        outcomeType: 'CASH_OR_MERGED',
+        summary: `권리산정기준일(${cutoff}) 이후 ${triggeredLabel}이 확인되며, 기준일 이전 착공신고 완료 여부가 공부상 입증되지 않았습니다.`,
+        actionGuide:
+          '가계약을 보류하고 건축물대장 원문에서 착공신고일이 기준일 이전인지, 그리고 고시문 단서 예외(조합설립인가 전 소유권 확보)에 해당하는지 관할 구청에 확인하세요.',
+        lawRef: baseLawRef,
+        lawUrl,
+      };
+    }
+  } else {
+    // =========================================================================
+    // 분기 B: 일반 재개발 · 신속통합기획 · 재정비촉진지구 · 2026.10 신규 모아타운(모아통합기획)
+    // → 소유권보존등기(접수)일 기준 적용
+    // =========================================================================
+    if (preservationAfter) {
+      if (ruleSpec.isNewMoaReform) {
+        return {
+          ruleId: 'R01',
+          title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+          severity: 'RED',
+          outcomeType: 'CASH_OR_MERGED',
+          summary: `2026년 10월 모아통합기획 개편 기준(소유권보존등기 접수일) 적용 구역으로, 소유권보존등기일(${preservationRegDate})이 권리산정기준일(${cutoff})을 초과했습니다. 신규 모아타운은 착공신고 예외가 배제되므로 기준일 이전 착공 여부와 무관하게 현금청산 위험이 매우 높습니다.`,
+          actionGuide:
+            '가계약을 즉시 보류하고 해당 구역의 모아통합기획 공고문(권리산정기준일·보존등기 접수 기준)을 관할 구청 주거정비과에 서면 확인하세요.',
+          lawRef: baseLawRef,
+          lawUrl,
+        };
+      }
+
+      if (constructionOnOrBefore && approvalOnOrBefore) {
+        return {
+          ruleId: 'R01',
+          title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+          severity: 'RED',
+          outcomeType: 'CASH_OR_MERGED',
+          summary: `착공(${constructionStartDate})·사용승인(${approvalDate})은 권리산정기준일(${cutoff}) 이전이나, 소유권보존등기일(${preservationRegDate})이 기준일 다음 날 이후로 확인됩니다. 일반 재개발·신속통합기획 실무상 원칙적 현금청산 위험 대상이며(기준일 전 물리적 완공·사용승인에 따른 구분소유 성립 구제 여부는 구청 유권해석 확인 필수), 가계약 보류가 권고됩니다.`,
+          actionGuide:
+            '가계약을 보류하고 관할 구청 주거정비과에 기준일 이전 사용승인·이후 보존등기 물건의 단독 분양자격 인정 여부를 서면으로 확인하세요.',
+          lawRef: '도시정비법 제77조 제1항 제4호 / 서울시보 고시 · 대법원 구분소유 성립 법리',
+          lawUrl,
+        };
+      }
+
+      if (constructionOnOrBefore) {
+        return {
+          ruleId: 'R01',
+          title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+          severity: 'RED',
+          outcomeType: 'CASH_OR_MERGED',
+          summary: `착공신고일(${constructionStartDate})은 권리산정기준일(${cutoff}) 이전이나, 법정 기준 시점인 소유권보존등기일(${preservationRegDate})${approvalAfter ? ` 및 사용승인일(${approvalDate})` : ''}이 기준일 다음 날 이후입니다. 일반 재개발·신속통합기획에서는 원칙적 현금청산 대상이며(상도15구역 착공 구제 처분 1심 취소 판결 리스크 존재), 가계약 보류가 권고됩니다.`,
+          actionGuide:
+            '관할 구청 고시 단서 및 관련 행정소송(상도15구역 등 기준일 전 착공 구제 취소 판결 동향) 확정 여부를 서면 확인하기 전 가계약을 보류하세요.',
+          lawRef: '도시정비법 제77조 / 서울시보 고시 (상도15구역 1심 판결 참조)',
+          lawUrl,
+        };
+      }
+
+      return {
+        ruleId: 'R01',
+        title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+        severity: 'RED',
+        outcomeType: 'CASH_OR_MERGED',
+        summary: `법정 기준 시점인 소유권보존등기일(${preservationRegDate})${constructionAfter ? ` 및 착공일(${constructionStartDate})` : ''}이 구역 권리산정기준일(${cutoff})을 초과한 신축 물건입니다. 현금청산 또는 합산 분양(N명→1채 공유) 위험이 매우 높습니다.`,
+        actionGuide:
+          '현금청산 또는 합산 분양 위험이 매우 높으므로 가계약을 즉시 보류하고, 서울시 고시 원문과 경과규정을 구청 주거정비과에 서면 확인하세요.',
+        lawRef: baseLawRef,
+        lawUrl,
+      };
+    }
+
+    if (constructionAfter) {
+      return {
+        ruleId: 'R01',
+        title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+        severity: 'RED',
+        outcomeType: 'CASH_OR_MERGED',
+        summary: `착공일(${constructionStartDate})이 구역 권리산정기준일(${cutoff})을 초과한 신축 물건입니다(${ruleSpec.basisLabel} 미충족). 현금청산 또는 합산 분양(N명→1채 공유) 위험이 매우 높습니다.`,
+        actionGuide:
+          '현금청산 또는 합산 분양 위험이 매우 높으므로 가계약을 즉시 보류하고, 서울시 고시 원문과 경과규정을 구청 주거정비과에 서면 확인하세요.',
+        lawRef: baseLawRef,
+        lawUrl,
+      };
+    }
+
+    if (approvalAfter) {
+      return {
+        ruleId: 'R01',
+        title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+        severity: 'RED',
+        outcomeType: 'CASH_OR_MERGED',
+        summary: `권리산정기준일(${cutoff}) 이후 사용승인일(${approvalDate})이 완료된 신축 물건입니다(${ruleSpec.basisLabel} 위반 및 상도15구역 착공 구제 1심 취소 판결 리스크 존재).`,
+        actionGuide:
+          '관할 구청 고시 단서 및 관련 행정소송 확정 여부를 서면 확인하기 전 가계약을 보류하세요.',
+        lawRef: ruleSpec.isNewMoaReform
+          ? baseLawRef
+          : '도시정비법 제77조 / 서울시보 고시 단서 (상도15구역 1심 판결 참조)',
+        lawUrl,
+      };
+    }
+
+    if (permitAfter) {
+      return {
+        ruleId: 'R01',
+        title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+        severity: 'RED',
+        outcomeType: 'CASH_OR_MERGED',
+        summary: `건축허가일(${permitDate})이 구역 권리산정기준일(${cutoff})을 초과한 신축 물건입니다.`,
+        actionGuide:
+          '가계약을 즉시 보류하고 건축물대장 착공신고일·사용승인일·소유권보존등기일 및 구청 분양자격 유권해석을 확인하세요.',
+        lawRef: baseLawRef,
+        lawUrl,
+      };
+    }
   }
 
   // 4) 당일 일치 경계값
@@ -211,7 +407,7 @@ function evaluateR01(input: RuleInput): RuleResult {
       title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
       severity: 'ORANGE',
       outcomeType: 'CHECK_REQUIRED',
-      summary: `건축 4시점(허가·착공·사용승인·보존등기일) 중 일부가 권리산정기준일(${cutoff}) 당일과 일치합니다.`,
+      summary: `건축 4시점(허가·착공·사용승인·보존등기일) 중 일부가 권리산정기준일(${cutoff}) 당일과 일치합니다(적용 기준: ${ruleSpec.basisLabel}).`,
       actionGuide:
         '접수 시각 및 서울시 고시 문구("기준일 다음 날부터" 적용 여부)에 따라 입주권 여부가 갈리므로 관할 구청 주거정비과 서면 확인이 필수입니다.',
       lawRef: baseLawRef,
@@ -248,7 +444,7 @@ function evaluateR01(input: RuleInput): RuleResult {
     title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
     severity: 'PASS',
     outcomeType: 'NONE',
-    summary: `확인된 건축 시점(${verifiedDateText})이 모두 구역 권리산정기준일(${cutoff}) 이전으로 기준일 초과 신축 신호가 감지되지 않았습니다.`,
+    summary: `확인된 건축 시점(${verifiedDateText})이 모두 구역 권리산정기준일(${cutoff}) 이전으로 ${ruleSpec.basisLabel} 위반 신호가 감지되지 않았습니다.`,
     actionGuide:
       '다만 건축물대장 변동사항란에 기준일 이후 증축·세대수 증가 이력이 없는지 함께 확인하세요.',
     lawRef: baseLawRef,

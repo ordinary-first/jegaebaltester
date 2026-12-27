@@ -36,7 +36,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
     title:
       '가계약금 송금을 보류하고 동작구청 주거정비과·사업시행자(신탁사)에 기준일 예외 해당 여부부터 확인하세요',
     detail:
-      '상도15구역 권리산정기준일(2022.01.28) 이후 착공(2022.02.18)된 신축 다세대는 원칙적으로 현금청산 대상입니다. 아래 30초 전화 대본으로 동작구청 주거정비과와 사업시행자(신탁사)에 예외 인정 여부를 먼저 확인해야 합니다.',
+      '상도15구역(신속통합기획) 권리산정기준일(2022.01.28) 이후 소유권보존등기(2022.08.04) 및 착공(2022.02.18)이 진행된 신축 다세대는 원칙적으로 현금청산 대상입니다. 아래 30초 전화 대본으로 동작구청 주거정비과와 사업시행자(신탁사)에 예외 인정 여부를 먼저 확인해야 합니다.',
     targetTab: 'call',
     ctaLabel: '구청·신탁사 30초 대본 바로 보기 ↓',
   },
@@ -44,15 +44,15 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
     {
       id: 'R01',
       status: 'DISQUALIFIED',
-      title: '사업별 법정 기준 시점 대조 (소급 기준일 이후 착공신고일 초과)',
-      lawRef: '도시정비법 제77조 · 서울시보 고시',
+      title: '사업별 법정 기준 시점 대조 (소급 기준일 이후 소유권보존등기일 초과)',
+      lawRef: '도시정비법 제77조 제1항 제4호 · 서울시보 고시',
       timeline: {
         cutoffDate: '2022.01.28',
         cutoffLabel: '입주권 마지노선 (소급 기준일)',
-        eventDate: '2022.02.18',
-        eventLabel: '이 집 법정 기준 시점 (착공신고일)',
-        deltaText: '+21일 초과',
-        subDetail: '착공 +21일 · 준공 2022.07.15 (+168일)',
+        eventDate: '2022.08.04',
+        eventLabel: '이 집 법정 기준 시점 (소유권보존등기일)',
+        deltaText: '+188일 초과',
+        subDetail: '착공 2022.02.18 (+21일) · 준공 2022.07.15 (+168일)',
         isExceeded: true,
       },
       comparisonRows: [
@@ -64,7 +64,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
           status: 'DISQUALIFIED',
         },
         {
-          label: '착공신고일 (법정 기준)',
+          label: '착공신고일',
           propertyValue: '2022.02.18',
           legalStandard: '2022.01.28 이전 착공',
           verdict: '+21일 초과',
@@ -78,7 +78,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
           status: 'DISQUALIFIED',
         },
         {
-          label: '소유권보존등기일',
+          label: '소유권보존등기일 (법정 기준)',
           propertyValue: '2022.08.04',
           legalStandard: '2022.01.28 이전 보존등기',
           verdict: '+188일 초과',
@@ -86,7 +86,7 @@ export const SAMPLE_REPORT_DATA: PrecisionReportData = {
         },
       ],
       plainSummary: [
-        '신통기획·모아타운 신축의 법정 대조 기준인 착공신고일(2022.02.18)이 상도15구역 권리산정기준일(2022.01.28)보다 21일 늦고, 사용승인(2022.07.15) 역시 168일 초과해 신축 지분 쪼개기 제한 대상에 걸립니다.',
+        '일반 재개발·신속통합기획의 법정 대조 기준인 소유권보존등기일(2022.08.04)이 상도15구역 권리산정기준일(2022.01.28)보다 188일 늦고, 착공신고일(2022.02.18 · +21일)과 사용승인일(2022.07.15 · +168일) 역시 모두 기준일을 초과해 신축 지분 쪼개기 제한 대상에 걸립니다.',
         '동작구청 주거정비과와 사업시행자(신탁사)에서 별도 예외 사유를 서면 확인받지 못하면 입주권 대신 감정평가액 기준 현금청산으로 전환되어 매수가 대비 수억 원대 손실로 이어질 수 있습니다.',
       ],
       expertNote:

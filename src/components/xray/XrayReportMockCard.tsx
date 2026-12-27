@@ -85,10 +85,10 @@ export default function XrayReportMockCard() {
           <div className="space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
               <span className="font-medium text-[#64748B]">
-                사업유형별 법정 기준 시점(착공·전환·분할) 자동 대조
+                사업유형별 법정 기준 시점(보존등기·착공·전환) 자동 대조
               </span>
               <span className="font-bold text-[#DC2626] font-mono-num shrink-0">
-                착공 +21일 초과 · 기준선 돌파
+                보존등기 +188일 초과 · 기준선 돌파
               </span>
             </div>
 
@@ -131,12 +131,12 @@ export default function XrayReportMockCard() {
                 className="pointer-events-none absolute left-1/2 top-[74px] -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full border-[1.5px] border-[#0F172A] bg-white"
               />
 
-              {/* 2022.02.18 착공신고일 핀 마커 */}
+              {/* 2022.08.04 소유권보존등기일 핀 마커 */}
               <div className="pointer-events-none absolute left-[74%] top-[74px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
                 <span className="h-3 w-3 rounded-full bg-[#DC2626] ring-4 ring-[#DC2626]/20" />
               </div>
               <div className="pointer-events-none absolute right-2.5 top-[92px] rounded-full bg-white/95 border border-[#FECACA] px-2.5 py-0.5 text-[10px] font-bold text-[#DC2626] whitespace-nowrap font-mono-num">
-                2022.02.18 착공 (+21일)
+                2022.08.04 보존등기 (+188일)
               </div>
             </div>
 
@@ -152,13 +152,13 @@ export default function XrayReportMockCard() {
               </div>
               <div className="space-y-0.5 border-l border-[#F1F5F9] pl-3 sm:pl-4">
                 <p className="text-[11px] font-medium text-[#64748B] font-sans">
-                  이 집 법정 기준 시점 (착공일)
+                  이 집 법정 기준 시점 (소유권보존등기일)
                 </p>
                 <p className="text-[15px] font-extrabold text-[#DC2626]">
-                  2022.02.18
+                  2022.08.04
                 </p>
                 <p className="text-[10.5px] font-medium text-[#64748B] leading-tight">
-                  착공 +21일 · 준공 2022.07.15 (+168일)
+                  착공 2022.02.18 (+21일) · 준공 2022.07.15 (+168일)
                 </p>
               </div>
             </div>

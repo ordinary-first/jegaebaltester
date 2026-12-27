@@ -84,4 +84,38 @@ describe('freeLookupSignals (28번 패치 무료 1차 조회 날짜 비교 및 �
     expect(res.topRedBanners).toHaveLength(1);
     expect(res.topRedBanners[0]?.id).toBe('cutoff-exceeded');
   });
+
+  it('사업별 기준 안내 분기: 기존 모아타운은 착공신고 단서 예외를, 신규 모아타운(2026.10~)은 소유권보존등기 접수일 강화를 안내한다', () => {
+    const legacyMoa = evaluateFreeLookupSignals({
+      zone: {
+        rightsCutoffDate: '2022-01-28',
+        isToheoje: true,
+        projectLaw: 'MOA_TOWN',
+      },
+      building: {
+        approvalDate: '2023-05-01',
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA',
+        hasViolationFlag: false,
+      },
+    });
+    expect(legacyMoa.topRedBanners[0]?.text).toContain('기존 모아타운');
+    expect(legacyMoa.topRedBanners[0]?.text).toContain('착공신고');
+
+    const newMoa = evaluateFreeLookupSignals({
+      zone: {
+        rightsCutoffDate: '2026-11-02',
+        isToheoje: true,
+        projectLaw: 'MOA_TOWN',
+      },
+      building: {
+        approvalDate: '2026-12-01',
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA',
+        hasViolationFlag: false,
+      },
+    });
+    expect(newMoa.topRedBanners[0]?.text).toContain('2026년 10월 모아통합기획');
+    expect(newMoa.topRedBanners[0]?.text).toContain('소유권보존등기 접수일');
+  });
 });

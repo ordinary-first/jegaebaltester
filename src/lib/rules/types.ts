@@ -28,6 +28,17 @@ export type ProjectLaw =
   | 'PRIVATE_COMPLEX'
   | 'PROMOTION_DISTRICT';
 
+/**
+ * 사업 유형·고시 시점별 권리산정기준일 비교 기준 모드:
+ * - PRESERVATION_REG: 일반 재개발·신속통합기획·촉진지구·2026.10 개편 이후 신규 모아타운(모아통합기획) — 소유권보존등기(접수)일 기준
+ * - CONSTRUCTION_START_EXEMPTION: 2026.10 개편 이전 기존 모아타운 — 고시문 단서 착공신고일 예외 (조합설립인가 전 소유권 확보 조건)
+ * - APPROVAL_OR_PRESERVATION: 구형 DB 기본값(사업 유형·기준일 시점으로 자동 해석)
+ */
+export type CutoffTriggerType =
+  | 'PRESERVATION_REG'
+  | 'CONSTRUCTION_START_EXEMPTION'
+  | 'APPROVAL_OR_PRESERVATION';
+
 export type ProjectStage =
   | 'PRE_CANDIDATE'
   | 'CANDIDATE'
@@ -121,6 +132,7 @@ export interface RuleInput {
   projectAppBefore20180124?: boolean; // 2018.01.24 이전 사업시행인가 신청 구역 여부 (R05)
   isDelayedOver3YrAfterStart?: boolean; // 착공 후 3년 미준공 지연 구역 여부 (R05)
   hasCutoffLitigation?: boolean; // 권리산정기준일 관련 행정소송 진행 구역 여부 (R01)
+  cutoffTriggerType?: CutoffTriggerType | string | null; // 구역별 권리산정기준일 비교 기준 타입 (seoul_zones.cutoff_trigger_type)
   isOfficiallyListedZone?: boolean; // 공식 서울시보 등재 구역 여부 (false면 미등재 점선 구역, R17)
   hasExcessiveNewBuildsRisk?: boolean; // 기준일 밖 신축 급증 노후도 훼손 우려 여부 (R17)
 

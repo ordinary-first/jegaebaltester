@@ -9,6 +9,7 @@ export const SEOUL_ORDINANCE_DATES = {
   PRE_TRANSFER_EXEMPTION_2018: '2018-01-24', // 투기과열지구 재개발 사업시행인가 신청 양도제한 예외 기준일
   SHINTONG_BULK_2022: '2022-01-28', // 신통기획·모아타운 1차 일괄 기준일
   PUBLIC_COMPLEX_DEFAULT: '2021-06-29', // 도심공공주택복합사업 우선공급기준일
+  MOA_REFORM_2026_10: '2026-10-01', // 서울시 모아통합기획 개편 기준일 (신규 공모 구역부터 소유권보존등기 접수일 기준 통합 강화)
 } as const;
 
 export const MIN_LAND_ONLY_AREA_M2 = 90; // 서울시 조례 제36조 토지 단독 분양 최소 면적

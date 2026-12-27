@@ -22,6 +22,41 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2026-12-27 | LOCAL] 사업 유형·고시 시점별 권리산정기준일 3분화(`R01`) + 타임라인 역전 버그 수정 + 32번 라이브 QA 완료
+
+#### 1) 변경사항
+- **법령·서울시 고시·모아통합기획(2026.10) 기준 단일 진실 원천 구축 (`src/lib/rules/constants.ts`, `src/lib/rules/types.ts`, `src/lib/rules/engine.ts`, `src/app/api/inspect/route.ts`)**:
+  - `SEOUL_ORDINANCE_DATES.MOA_REFORM_2026_10 = '2026-10-01'` 상수 및 `CutoffTriggerType`(`'PRESERVATION_REG' | 'CONSTRUCTION_START_EXEMPTION' | 'APPROVAL_OR_PRESERVATION'`) 타입 추가, `api/inspect/route.ts`에서 `zone.cutoffTriggerType`을 `RuleInput`에 실연결.
+  - `resolveCutoffComparisonRule` 순수 함수를 신설해 사업 유형·시점별 법정 비교 시점을 3분화:
+    1. **일반 재개발 · 신속통합기획 · 재정비촉진지구**: **소유권보존등기일(구분소유 확보)** 기준 — 기준일 전 착공·준공이더라도 보존등기가 기준일 다음 날 이후면 원칙적 `RED` 차단(기준일 전 사용승인 완료 시 대법원 구분소유 성립 법리·구청 서면 확인 안내 병기).
+    2. **기존 모아타운 (2026.10 개편 이전 지정 구역)**: **착공신고일(고시문 단서 예외)** 기준 — 착공 > 기준일이면 `RED`, 기준일까지 건축허가·착공신고 완료 후 준공·보존등기된 경우 기존 일괄 `RED` 오판을 바로잡아 `ORANGE`(고시문 단서 예외 및 조합설립인가 전 소유권 확보 조건 확인)로 분기.
+    3. **신규 모아타운 (2026.10 모아통합기획 개편 · 2026.11.02 공모 접수 개시 이후)**: 착공신고 예외 배제, **소유권보존등기 접수일** 기준으로 통합 강화(`RED`).
+- **리포트 타임라인 역전 버그 수정 및 UI 정합성 통일 (`src/lib/reports/reportModel.ts`, `src/lib/reports/freeLookupSignals.ts`, `src/lib/reports/sampleReportData.ts`, `src/components/xray/XrayReportMockCard.tsx`)**:
+  - `buildTimelineForRule`과 `buildComparisonRowsForRule`이 `resolveCutoffComparisonRule`을 공유하도록 개편해, 신통기획 기준일 전 착공·후 보존등기 물건에서 엔진은 `RED`인데 타임라인은 착공일 기준 '기준일 이전'으로 그려지던 역전 버그를 원천 해소.
+  - 상도15구역(신통기획) 샘플 리포트 및 메인 목업 카드의 법정 기준 시점을 `착공신고일` → `소유권보존등기일 (법정 기준)`으로 교정.
+  - 무료 1차 조회 경고 배너(`freeLookupSignals.ts`)도 기존 모아타운(착공 예외) vs 신규 모아타운·재개발·신통기획(소유권보존등기 기준)으로 안내 문구 분기.
+- **신규 단위 테스트 5종 추가 (`src/lib/rules/engine.test.ts` `B-T01~B-T04`, `src/lib/reports/freeLookupSignals.test.ts`)**.
+- **래피드 상품 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 운영 보정 완료**: 구매자 설문 문구에서 헷갈리는 `리포트 ID` 제거(`방금 검사하신 서울 지번 주소`), 상품명·상세 설명 `14대 → 17대` 및 내부 코드 정리 완료.
+
+#### 2) 진행사항
+- **완료**:
+  - 로컬 PC 개발 환경(Git · Node.js LTS · 저장소 클론 · `npm install`) 구축 완료
+  - 32번 통합 패치(`d6b1413`) 라이브 프로덕션(`https://jegaebaltester.vercel.app`) 브라우저 DoD 5/5 전부 PASS 검증(스캔 PDF 차단 + `/api/inspect` 0건, `상도동 279-20` 건축물대장 슬롯, 일반건축물 `종로구 가회동 1-1` 2슬롯, `/sample-report` 교차 대조표 및 금지어 0건)
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 13파일 76/76 PASS (`engine.test.ts` 32/32 포함) / Next.js 88/88 SSG 빌드 통과**
+- **다음 남은 항목**:
+  - Vercel 자동 배포 완료 후 `/sample-report` 및 메인 목업의 `소유권보존등기일 (법정 기준)` 반영 확인
+  - (선택) 래피드 단건 상품(`ppAbJ`) 썸네일 이미지 내 `14대` 이미지 텍스트 → `17대` 교체 및 본인 카드 실결제 1건 E2E 최종 테스트
+
+#### 3) 결정 사유 (Why)
+- **도시정비법 제77조 제1항 제4호**, **소규모주택정비법 제24조·제28조의2**, **상도15구역 1심 판결(서울시 착공 구제 처분 취소)**, **서울시 2026년 10월 모아통합기획 개편(2026.11.02 접수 개시 · 신규 공모 구역 보존등기 접수일 강화)** 원문을 직접 교차 확인한 결과, 기존 `evaluateR01`의 4시점 일괄 `RED`는 기존 모아타운의 고시 단서 예외를 과도하게 `RED` 오판하고, 반대로 `reportModel.ts`는 신통기획 물건에 착공일을 1순위로 찍어 엔진과 타임라인이 서로 모순되는 구조적 결함이 있었다.
+- 엔진(`engine.ts`)·리포트 모델(`reportModel.ts`)·무료 조회(`freeLookupSignals.ts`)가 모두 단일 함수 `resolveCutoffComparisonRule`을 참조하도록 통합해 추후 법령·조례 변경 시 한 곳만 수정해도 전체 화면이 동기화되게 했다.
+
+#### 4) 주의사항 (Gotchas)
+- `seoul_zones.cutoff_trigger_type` 기본값은 `'APPROVAL_OR_PRESERVATION'`이므로, `resolveCutoffComparisonRule`은 이 기본값을 만났을 때 무조건 `PRESERVATION_REG`로 덮어쓰지 않고 `projectLaw === 'MOA_TOWN'` + `rightsCutoffDate < '2026-10-01'` 조건으로 기존 모아타운 예외를 자동 판별한다. 추후 2026.10 이전 구역이라도 개별 고시에서 보존등기 기준을 명시했다면 DB의 `cutoff_trigger_type`을 `'PRESERVATION_REG'`로 명시하면 즉시 오버라이드된다.
+- `src/lib/reports/reportModel.ts`의 `buildTimelineForRule`은 엔진이 `RED`일 때 1순위 날짜가 기준일 이하인 경우 실제 초과 날짜를 자동 탐색해 타임라인 역전 모순을 막도록 방어되어 있으므로, 이 가드를 제거하지 말 것.
+
+---
+
 ### [2026-12-27 | REMOTE] 32번 명세 — 보안 가드 · 법원×구청 교차 검증(X01~X04) · 업로드 슬롯 · 크레딧 보호 통합 패치 완료
 
 #### 1) 변경사항

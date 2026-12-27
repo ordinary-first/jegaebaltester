@@ -1,8 +1,12 @@
 import type { BuildingHubSpec } from '@/lib/external/buildingHub';
 import type { ZoneLookupInfo } from '@/lib/external/lookupService';
+import { resolveCutoffComparisonRule } from '@/lib/rules/engine';
 
 export interface FreeLookupSignalInput {
-  zone: Pick<ZoneLookupInfo, 'rightsCutoffDate' | 'isToheoje'> | null;
+  zone:
+    | (Pick<ZoneLookupInfo, 'rightsCutoffDate' | 'isToheoje'> &
+        Partial<Pick<ZoneLookupInfo, 'projectLaw' | 'cutoffTriggerType'>>)
+    | null;
   building:
     | (Pick<
         BuildingHubSpec,
@@ -93,10 +97,22 @@ export function evaluateFreeLookupSignals(
   const amberNotices: FreeLookupBanner[] = [];
 
   if (isApprovalAfterCutoff && cutoffIso && exceededDays !== null) {
+    const ruleSpec = resolveCutoffComparisonRule({
+      projectLaw: input.zone?.projectLaw ?? 'URBAN_REDEV',
+      rightsCutoffDate: cutoffIso,
+      cutoffTriggerType: input.zone?.cutoffTriggerType ?? null,
+    });
+    const basisDetail =
+      ruleSpec.mode === 'CONSTRUCTION_START_EXEMPTION'
+        ? '기존 모아타운은 기준일까지 착공신고를 마쳤다면 고시문 단서 예외(조합설립인가 전 소유권 확보 조건) 대상일 수 있으므로, 2단계 등기부 정밀 X-ray로 착공신고일과 숨은 함정 16개를 대조하세요.'
+        : ruleSpec.isNewMoaReform
+          ? '2026년 10월 모아통합기획 개편 구역은 소유권보존등기 접수일 기준으로 강화되었으므로, 2단계 등기부 정밀 X-ray로 소유권보존등기일과 숨은 함정 16개를 반드시 대조하세요.'
+          : '일반 재개발·신속통합기획은 소유권보존등기일(구분소유 확보) 기준으로 분양자격을 산정하므로, 2단계 등기부 정밀 X-ray로 소유권보존등기일·예외 여부와 숨은 함정 16개를 반드시 대조하세요.';
+
     topRedBanners.push({
       id: 'cutoff-exceeded',
       level: 'red',
-      text: `입주권 탈락 사유 의심: 구역 권리산정기준일(${cutoffIso})보다 +${exceededDays}일 늦은 준공 이력이 포착되었습니다. 다만 착공신고일·예외 구제 여부와 등기부 숨은 함정 16개는 2단계 등기부 정밀 X-ray로 대조해야 최종 판단할 수 있습니다.`,
+      text: `입주권 탈락 사유 의심: 구역 권리산정기준일(${cutoffIso})보다 +${exceededDays}일 늦은 준공 이력이 포착되었습니다. ${basisDetail}`,
     });
   }
 

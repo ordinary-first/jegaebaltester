@@ -231,6 +231,7 @@ export async function POST(req: Request) {
       projectAppBefore20180124: zone?.projectAppBefore20180124 ?? false,
       isDelayedOver3YrAfterStart: zone?.isDelayedOver3YrAfterStart ?? false,
       hasCutoffLitigation: zone?.hasCutoffLitigation ?? false,
+      cutoffTriggerType: zone?.cutoffTriggerType ?? null,
       isOfficiallyListedZone: zone !== null,
 
       permitDate: building?.permitDate ?? null,
