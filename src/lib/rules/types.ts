@@ -155,6 +155,7 @@ export interface RuleInput {
   lotOriginalSplitDate?: string | null; // 토지 최초 분할일 (90㎡ 과소필지 부칙 확인용)
   isUnlicensedBuilding: boolean;
   isRegisteredIn1989Ledger?: boolean;
+  buildingLedgerUnavailable?: boolean; // 건축물대장 자동 조회 및 수동 PDF 모두 미확보 상태 (R11 거짓 PASS 방지)
   landBuildingOwnerMismatch?: boolean; // 토지·건축물 소유자 분리 취득 여부 (R15)
 
   // 등기부 권리 및 소유 현황

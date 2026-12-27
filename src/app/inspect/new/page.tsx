@@ -485,6 +485,7 @@ function InspectNewContent() {
         onChange={setAnswers}
         showTransferExceptionQ4={showQ4}
         showPriorOwnerApplicationQ5={showQ5}
+        projectLaw={lookupMeta?.zone?.projectLaw ?? null}
       />
 
       {errorMsg && (

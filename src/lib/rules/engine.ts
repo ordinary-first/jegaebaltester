@@ -453,13 +453,16 @@ function evaluateR01(input: RuleInput): RuleResult {
 }
 
 function evaluateR02(input: RuleInput): RuleResult {
-  const lawRef = '서울시 도시정비조례 제36조 및 2003.12.30 부칙';
-  const lawUrl = LAW_SOURCE_URLS.SEOUL_DOJUNG_ORD;
+  const isMoa = input.projectLaw === 'MOA_TOWN';
+  const lawRef = isMoa
+    ? '서울시 빈집 및 소규모주택 정비에 관한 조례 제37조 제2항 제1호'
+    : '서울시 도시정비조례 제36조 제2항 제1호 및 2003.12.30 부칙 제5조';
+  const lawUrl = isMoa ? LAW_SOURCE_URLS.SEOUL_MOA_ORD : LAW_SOURCE_URLS.SEOUL_DOJUNG_ORD;
 
   if (!input.hasMultiToVillaConversion) {
     return {
       ruleId: 'R02',
-      title: '다가구→다세대 전환 (2003.12.30 부칙)',
+      title: isMoa ? '다가구→다세대 전환 (권리산정기준일 기준)' : '다가구→다세대 전환 (2003.12.30 부칙)',
       severity: 'PASS',
       outcomeType: 'NONE',
       summary: '제출 공부 기준 단독·다가구주택에서 다세대주택으로 전환된 이력이 감지되지 않았습니다.',
@@ -473,13 +476,73 @@ function evaluateR02(input: RuleInput): RuleResult {
   const conversionDate = normalizeIsoDate(input.conversionDate);
   const cutoff = normalizeIsoDate(input.rightsCutoffDate);
 
-  const after2003 =
-    !conversionDate ||
-    compareIsoDate(conversionDate, SEOUL_ORDINANCE_DATES.CONVERSION_AND_SMALL_LOT) > 0;
-  const afterZoneCutoff =
-    Boolean(cutoff && conversionDate && compareIsoDate(conversionDate, cutoff) > 0);
+  // 모아타운·소규모주택정비사업은 2003.12.30 도시정비조례 부칙이 아닌 빈집조례 제37조(권리산정기준일 후 전환) 기준 적용
+  if (isMoa) {
+    if (!conversionDate || !cutoff) {
+      return {
+        ruleId: 'R02',
+        title: '다가구→다세대 전환 (권리산정기준일 기준)',
+        severity: 'ORANGE',
+        outcomeType: 'CHECK_REQUIRED',
+        summary: `모아타운 구역 내 다가구→다세대 전환 이력이 감지되었으나 전환일(${conversionDate ?? '미확인'}) 또는 구역 권리산정기준일(${cutoff ?? '미고시'}) 대조가 완료되지 않았습니다.`,
+        actionGuide:
+          '집합건축물대장 전환일과 등기부 구분등기 접수일이 해당 모아타운 권리산정기준일 이전인지 관할 구청 주거정비과에 서면 확인하세요.',
+        lawRef,
+        lawUrl,
+      };
+    }
 
-  if (after2003 || afterZoneCutoff) {
+    const cmpCutoff = compareIsoDate(conversionDate, cutoff);
+    if (cmpCutoff > 0) {
+      return {
+        ruleId: 'R02',
+        title: '다가구→다세대 전환 (권리산정기준일 기준)',
+        severity: 'RED',
+        outcomeType: 'MERGED_ALLOCATION',
+        summary: `다가구→다세대 구분등기 전환일(${conversionDate})이 모아타운 권리산정기준일(${cutoff}) 이후로, 서울시 빈집·소규모주택정비조례 제37조상 전체 세대를 1인으로 묶는 합산 분양·현금청산 위험이 매우 높습니다.`,
+        actionGuide:
+          '가계약을 보류하고 집합건축물대장 전환일과 등기부 구분등기 접수일 원문을 관할 구청 주거정비과에 확인하세요.',
+        lawRef,
+        lawUrl,
+      };
+    }
+
+    if (cmpCutoff === 0) {
+      return {
+        ruleId: 'R02',
+        title: '다가구→다세대 전환 (권리산정기준일 기준)',
+        severity: 'ORANGE',
+        outcomeType: 'CHECK_REQUIRED',
+        summary: `다가구→다세대 전환일(${conversionDate})이 모아타운 권리산정기준일(${cutoff}) 당일과 일치해 접수 시각 및 고시문 해석 확인이 필수입니다.`,
+        actionGuide:
+          '관할 구청 주거정비과에 권리산정기준일 당일 전환 물건의 개별 분양자격 인정 여부를 서면 확인하세요.',
+        lawRef,
+        lawUrl,
+      };
+    }
+
+    return {
+      ruleId: 'R02',
+      title: '다가구→다세대 전환 (권리산정기준일 기준)',
+      severity: 'PASS',
+      outcomeType: 'NONE',
+      summary: `모아타운 권리산정기준일(${cutoff}) 이전 다가구→다세대 전환(${conversionDate})으로 확인되어 빈집·소규모주택정비조례 제37조 기준 전환 결격 신호가 감지되지 않았습니다.`,
+      actionGuide:
+        '다만 등기부상 최초 구분등기 접수일과 건축물대장 전환일 일치 여부 및 조합 정관상 세부 기준을 최종 확인하세요.',
+      lawRef,
+      lawUrl,
+    };
+  }
+
+  // 일반 재개발 · 신통기획 · 촉진지구: 서울시 도시정비조례 제36조 및 2003.12.30 부칙 제5조("이 조례 시행 전")
+  const cmp2003 = conversionDate
+    ? compareIsoDate(conversionDate, SEOUL_ORDINANCE_DATES.CONVERSION_AND_SMALL_LOT)
+    : 1;
+  const afterZoneCutoff = Boolean(
+    cutoff && conversionDate && compareIsoDate(conversionDate, cutoff) > 0
+  );
+
+  if (!conversionDate || cmp2003 > 0 || afterZoneCutoff) {
     return {
       ruleId: 'R02',
       title: '다가구→다세대 전환 (2003.12.30 부칙)',
@@ -493,13 +556,28 @@ function evaluateR02(input: RuleInput): RuleResult {
     };
   }
 
-  if (input.exclusiveAreaM2 <= CONVERSION_SMALL_AREA_M2) {
+  // 부칙 원문은 "이 조례 시행 전(2003.12.30 전)"이므로 당일(2003-12-30)은 경계 확인(ORANGE)
+  if (cmp2003 === 0) {
+    return {
+      ruleId: 'R02',
+      title: '다가구→다세대 전환 (2003.12.30 부칙)',
+      severity: 'ORANGE',
+      outcomeType: 'CHECK_REQUIRED',
+      summary: `다가구→다세대 전환일(${conversionDate})이 서울시 구 조례 시행 당일(2003-12-30)과 일치합니다. 부칙 경과조치는 "2003년 12월 30일 전" 구분등기 완료 주택을 대상으로 하므로 구청 유권해석 확인이 필수입니다.`,
+      actionGuide:
+        '등기부 구분등기 접수일 및 집합건축물대장 전환일 원문을 관할 구청 주거정비과에 서면 확인한 뒤 계약을 검토하세요.',
+      lawRef,
+      lawUrl,
+    };
+  }
+
+  if (input.exclusiveAreaM2 > 0 && input.exclusiveAreaM2 <= CONVERSION_SMALL_AREA_M2) {
     return {
       ruleId: 'R02',
       title: '다가구→다세대 전환 (2003.12.30 부칙)',
       severity: 'YELLOW',
       outcomeType: 'PROJECT_RISK',
-      summary: `2003-12-30 이전 전환(${conversionDate})에 해당하나 전용면적(${input.exclusiveAreaM2}㎡)이 60㎡ 이하이므로 소형(60㎡ 이하) 주택 또는 임대주택 공급으로 제한될 수 있습니다.`,
+      summary: `2003-12-30 전 전환(${conversionDate})에 해당하나 전용면적(${input.exclusiveAreaM2}㎡)이 60㎡ 이하이므로 소형(60㎡ 이하) 주택 또는 임대주택 공급으로 제한될 수 있습니다.`,
       actionGuide:
         '84㎡ 등 중대형 평형 배정 가능 여부를 조합 정관 및 구청 안내 기준과 대조해 자금·투자 계획을 세우세요.',
       lawRef,
@@ -512,7 +590,7 @@ function evaluateR02(input: RuleInput): RuleResult {
     title: '다가구→다세대 전환 (2003.12.30 부칙)',
     severity: 'PASS',
     outcomeType: 'NONE',
-    summary: `2003-12-30 이전 전환(${conversionDate}) 및 전용 60㎡ 초과(${input.exclusiveAreaM2}㎡) 조건으로 전환 부칙상 결격 신호가 감지되지 않았습니다.`,
+    summary: `2003-12-30 전 전환(${conversionDate}) 및 전용 60㎡ 초과(${input.exclusiveAreaM2}㎡) 조건으로 전환 부칙상 결격 신호가 감지되지 않았습니다.`,
     actionGuide: '등기부상 최초 구분등기 접수일과 건축물대장 전환일 일치 여부를 최종 확인하세요.',
     lawRef,
     lawUrl,
@@ -520,21 +598,40 @@ function evaluateR02(input: RuleInput): RuleResult {
 }
 
 function evaluateR03(input: RuleInput): RuleResult {
-  const lawRef = '공공주택 특별법 제40조의10 (우선공급기준일)';
+  const lawRef = '공공주택 특별법 제40조의10 (우선공급기준일 · 2025.08.01 개정 시행)';
   const lawUrl = LAW_SOURCE_URLS.PUBLIC_HOUSING_ACT;
 
   if (input.projectLaw === 'PUBLIC_COMPLEX') {
     const cutoff =
       normalizeIsoDate(input.rightsCutoffDate) ??
       SEOUL_ORDINANCE_DATES.PUBLIC_COMPLEX_DEFAULT;
+    const acquired = normalizeIsoDate(input.currentOwnerAcquiredDate);
+    const alreadyTransferredAfterCutoff = Boolean(
+      acquired && compareIsoDate(acquired, cutoff) > 0
+    );
+
+    if (alreadyTransferredAfterCutoff) {
+      return {
+        ruleId: 'R03',
+        title: '도심공공주택복합사업 우선공급기준일',
+        severity: 'RED',
+        outcomeType: 'CASH_LIQUIDATION',
+        summary: `도심공공주택복합사업 구역이며, 등기부상 현 소유자가 이미 우선공급기준일(${cutoff}) 이후(${acquired})에 취득한 물건입니다. 2025년 개정 공공주택 특별법 제40조의10의 현물보상 지위 승계는 기준일 이전 계속 소유자로부터의 '1회 승계'로 엄격히 제한되므로 재매수 시 무주택자라도 현금청산 위험이 매우 높습니다.`,
+        actionGuide:
+          '가계약을 즉시 보류하세요. 기준일 이후 이미 소유권 이전 이력이 있는 물건은 1회 승계 예외가 소진되었을 가능성이 높으므로 LH/SH·구청 서면 확인 없이는 절대 계약하지 마세요.',
+        lawRef,
+        lawUrl,
+      };
+    }
+
     return {
       ruleId: 'R03',
       title: '도심공공주택복합사업 우선공급기준일',
       severity: 'RED',
       outcomeType: 'CASH_LIQUIDATION',
-      summary: `도심공공주택복합사업 구역입니다. 원칙적 우선공급기준일(${cutoff}) 이후 매수 시 현금청산 대상이 되며, 매도인의 1세대 1주택 장기보유 등 매우 엄격한 예외 승계 요건을 충족해야 합니다.`,
+      summary: `도심공공주택복합사업 구역입니다. 원칙적 우선공급기준일(${cutoff}) 이후 매수 시 현금청산 대상이며, 2025년 개정 공공주택 특별법 제40조의10에 따라 '기준일 이전 계속 소유자로부터 매수 + 매수인 자연인 무주택 세대구성원(입주일까지 유지) + 1회 승계 한정' 요건을 모두 충족해야만 예외적으로 현물보상 승계가 가능합니다.`,
       actionGuide:
-        '매도인이 기준일 이전 취득·1세대 1주택·장기보유 예외 승계 요건을 모두 충족하는지 국토부/LH/SH 및 관할 구청 확인서 없이 계약하지 마세요.',
+        '매도인의 기준일 이전 계속 소유 여부(1회 승계 미소진), 매수인 세대 전원 무주택 요건, 공공주택사업자(LH/SH) 지위 승계 특약 확인서 없이 계약하지 마세요.',
       lawRef,
       lawUrl,
     };
@@ -632,9 +729,10 @@ function evaluateR05(input: RuleInput): RuleResult {
 
   const holdYears = input.sellerHoldYears ?? 0;
   const resideYears = input.sellerResideYears ?? 0;
+  const isConfirmedMulti = input.sellerMultiPropertyConfirmed === 'MULTI';
 
-  // v2.0 예외 1: 2018.01.24 이전 사업시행인가 신청 재개발 구역 (오탐 RED 방지)
-  if (input.projectAppBefore20180124 === true) {
+  // v2.0 예외 1: 2018.01.24 이전 사업시행인가 신청 재개발 구역 (도시정비법 경과규정, 모아타운 제외)
+  if (!isMoa && input.projectAppBefore20180124 === true) {
     return {
       ruleId: 'R05',
       title: '투기과열지구 조합원 지위 양도 제한',
@@ -659,22 +757,31 @@ function evaluateR05(input: RuleInput): RuleResult {
       summary: `착공 후 3년 이상 미준공 지연 구역 및 매도인 3년 이상 소유(${holdYears}년) 법정 양도 예외 해당 가능성이 있습니다 — 조합 사무실 최종 확인이 필수입니다.`,
       actionGuide:
         '실제 착공신고일 기준 3년 경과 여부와 매도인의 3년 이상 계속 소유 등기 이력을 조합·구청에 확인하세요.',
-      lawRef: '도시정비법 제39조 제2항 제4호 및 시행령 제37조 (사업지연 예외)',
+      lawRef: isMoa
+        ? '소규모주택정비법 제24조 제2항 및 시행령 제22조 (사업지연 예외)'
+        : '도시정비법 제39조 제2항 제7호 및 시행령 제37조 (사업지연 예외)',
       lawUrl,
     };
   }
 
-  // 기존 예외 3: 10년 보유·5년 거주
-  if (holdYears >= 10 && resideYears >= 5) {
+  // 예외 3: 1세대 1주택 장기 소유·거주 예외 (모아타운 5년 소유·3년 거주 / 일반 재개발 10년 소유·5년 거주)
+  // 다물권자(MULTI)는 1세대 1주택 요건을 명백히 미충족하므로 예외 배제
+  const minHoldYears = isMoa ? 5 : 10;
+  const minResideYears = isMoa ? 3 : 5;
+  if (!isConfirmedMulti && holdYears >= minHoldYears && resideYears >= minResideYears) {
     return {
       ruleId: 'R05',
       title: '투기과열지구 조합원 지위 양도 제한',
       severity: 'ORANGE',
       outcomeType: 'CHECK_REQUIRED',
-      summary: `투기과열지구 조합원 지위 양도 제한 단계이나, 매도인 10년 이상 보유(${holdYears}년)·5년 이상 거주(${resideYears}년) 예외 요건 해당 가능성이 있습니다.`,
+      summary: isMoa
+        ? `투기과열지구 모아타운 양도제한 단계이나, 소규모주택정비법 시행령 제22조상 1세대 1주택 5년 이상 소유(${holdYears}년)·3년 이상 거주(${resideYears}년) 예외 요건 해당 가능성이 있습니다.`
+        : `투기과열지구 조합원 지위 양도 제한 단계이나, 도시정비법 시행령 제37조상 1세대 1주택 10년 이상 소유(${holdYears}년)·5년 이상 거주(${resideYears}년) 예외 요건 해당 가능성이 있습니다.`,
       actionGuide:
-        '반드시 매도인의 주민등록초본(전체 주소변동 포함), 등기부 취득일, 1세대 1주택 증빙 및 조합 승계 확인서를 잔금 전 수령하세요.',
-      lawRef,
+        '반드시 매도인의 주민등록초본(전체 주소변동 포함), 등기부 취득일, 전국 기준 1세대 1주택 증빙 및 조합 승계 확인서를 잔금 전 수령하세요.',
+      lawRef: isMoa
+        ? '소규모주택정비법 제24조 제2항 및 시행령 제22조 (5년 소유·3년 거주 예외)'
+        : '도시정비법 제39조 제2항 제4호 및 시행령 제37조 (10년 소유·5년 거주 예외)',
       lawUrl,
     };
   }
@@ -685,10 +792,11 @@ function evaluateR05(input: RuleInput): RuleResult {
     severity: 'RED',
     outcomeType: 'CASH_LIQUIDATION',
     summary: isMoa
-      ? '투기과열지구 내 모아타운·가로주택정비사업은 조합설립인가 또는 사업시행자(신탁사) 지정고시일 이후 조합원 지위 양도가 금지됩니다. 매도인이 10년 보유·5년 거주 등 법정 예외를 충족하지 못해 현금청산 위험이 매우 높습니다.'
-      : '투기과열지구 내 관리처분인가 이후 단계로 조합원 지위 양도가 제한됩니다. 매도인 10년 보유·5년 거주 등 법정 예외 요건 미충족 시 현금청산 위험이 매우 높습니다.',
-    actionGuide:
-      '가계약을 중단하고, 매도인의 법정 양도 예외(10년 소유·5년 거주, 2018.01.24 이전 인가 신청, 해외이주·근무상 타 시군 이전, 착공 후 3년 지연 예외 등) 증빙을 조합과 구청에 확인하세요.',
+      ? `투기과열지구 내 모아타운·가로주택정비사업은 조합설립인가 또는 사업시행자(신탁사) 지정고시일 이후 조합원 지위 양도가 금지됩니다. ${isConfirmedMulti ? '매도인이 다물권자(1세대 1주택 미충족)이거나 ' : ''}소규모주택정비법상 1세대 1주택 5년 소유·3년 거주 등 법정 예외를 충족하지 못해 현금청산 위험이 매우 높습니다.`
+      : `투기과열지구 내 관리처분인가 이후 단계로 조합원 지위 양도가 제한됩니다. ${isConfirmedMulti ? '매도인이 다물권자(1세대 1주택 미충족)이거나 ' : ''}도시정비법상 1세대 1주택 10년 소유·5년 거주 등 법정 예외 요건 미충족 시 현금청산 위험이 매우 높습니다.`,
+    actionGuide: isMoa
+      ? '가계약을 중단하고, 매도인의 소규모주택정비법상 양도 예외(1세대 1주택 5년 소유·3년 거주, 조합·사업시행인가 후 2년 지연 + 2년 소유, 착공 후 3년 지연 + 3년 소유, 해외이주·근무 이전 등) 증빙을 조합과 구청에 확인하세요.'
+      : '가계약을 중단하고, 매도인의 법정 양도 예외(1세대 1주택 10년 소유·5년 거주, 2018.01.24 이전 인가 신청, 해외이주·근무상 타 시군 이전, 착공 후 3년 지연 예외 등) 증빙을 조합과 구청에 확인하세요.',
     lawRef,
     lawUrl,
   };
@@ -702,15 +810,21 @@ function evaluateR06(input: RuleInput): RuleResult {
   const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
 
   if (input.sellerMultiPropertyConfirmed === 'MULTI') {
+    const isPreUnionStage =
+      input.currentStage === 'PRE_CANDIDATE' ||
+      input.currentStage === 'CANDIDATE' ||
+      input.currentStage === 'ZONE_DESIGNATED';
     return {
       ruleId: 'R06',
       title: '동일인 다물권자 · 세대 중첩 · 결합개발 합산',
       severity: 'RED',
       outcomeType: 'MERGED_ALLOCATION',
-      summary:
-        '매도인(또는 세대 분리된 배우자·미혼 19세 미만 자녀)이 본 구역 또는 결합개발 인접 구역에 다른 주택·토지를 보유한 다물권자로 입력되었습니다. 조합설립인가일(또는 사업시행자 지정일) 이후 양수 시 단독 입주권이 제한(합산 분양 N명→1채 공유/현금청산)될 위험이 매우 높습니다.',
-      actionGuide:
-        '즉시 계약을 보류하고 조합설립인가일(또는 사업시행자 지정일) 기준 매도인 및 세대 분리 배우자·미혼 19세 미만 자녀의 본 구역·결합개발 구역 보유 현황을 조합·구청에 확인하세요.',
+      summary: isPreUnionStage
+        ? '매도인(또는 세대 분리된 배우자·미혼 19세 미만 자녀)이 본 구역 또는 결합개발 인접 구역에 다른 주택·토지를 보유한 다물권자로 입력되었습니다. 현재 조합설립인가 이전 단계라면 조합설립인가(또는 사업시행자 지정) 전까지 소유권이전등기를 완전히 마쳐야 합산을 피할 수 있으며, 잔금 전 인가 시 단독 입주권이 박탈(합산 분양 N명→1채 공유)됩니다.'
+        : '매도인(또는 세대 분리된 배우자·미혼 19세 미만 자녀)이 본 구역 또는 결합개발 인접 구역에 다른 주택·토지를 보유한 다물권자로 입력되었습니다. 조합설립인가(또는 사업시행자 지정) 이후 다물권자로부터 양수 시 대법원 2020두36724 판결상 단독 입주권이 불가(대표 1인 합산 분양·현금청산)합니다.',
+      actionGuide: isPreUnionStage
+        ? '즉시 계약을 보류하고 조합설립인가(또는 신탁 사업시행자 지정) 예정 일정과 잔금·등기 완료 가능 시점, 그리고 권리산정기준일 위반 여부를 구청·추진위에 서면 확인하세요.'
+        : '즉시 계약을 보류하고 조합설립인가일(또는 사업시행자 지정일) 기준 매도인 및 세대 분리 배우자·미혼 19세 미만 자녀의 본 구역·결합개발 구역 보유 현황을 조합·구청에 확인하세요.',
       lawRef,
       lawUrl,
     };
@@ -746,7 +860,10 @@ function evaluateR06(input: RuleInput): RuleResult {
 }
 
 function evaluateR07(input: RuleInput): RuleResult {
-  const lawRef = '도시정비법 제72조 제6항 (투기과열지구 5년 재당첨 제한)';
+  const isMoa = input.projectLaw === 'MOA_TOWN';
+  const lawRef = isMoa
+    ? '주택공급에 관한 규칙 제54조 / 도시정비법 제72조 제6항 (투기과열지구 5년 재당첨 제한)'
+    : '도시정비법 제72조 제6항 (투기과열지구 5년 재당첨 제한)';
   const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
 
   if (input.isSpeculativeZone && input.buyerReWinningWithin5Yr) {
@@ -787,8 +904,8 @@ function evaluateR08(input: RuleInput): RuleResult {
       title: '근린생활시설 불법 주거 (근생빌라)',
       severity: 'PASS',
       outcomeType: 'NONE',
-      summary: '건축물 전유부가 없는 토지 단독 물건으로, R09(30~90㎡ 과소필지 기준)에서 별도 검증합니다.',
-      actionGuide: 'R09 토지 단독 분양자격 판정 결과를 함께 확인하세요.',
+      summary: '건축물 전유부가 없는 토지 단독 물건으로, 토지 단독(30~90㎡ 과소필지) 기준 항목에서 별도 검증합니다.',
+      actionGuide: '토지 단독 분양자격 판정 결과를 함께 확인하세요.',
       lawRef,
       lawUrl,
     };
@@ -836,10 +953,29 @@ function evaluateR08(input: RuleInput): RuleResult {
  * - >= 90㎡ 또는 건축물 보유: PASS
  */
 function evaluateR09(input: RuleInput): RuleResult {
-  const lawRef = '서울시 도시정비조례 제36조 제1항 제3호 및 2003.12.30 / 2010.07.16 부칙';
-  const lawUrl = LAW_SOURCE_URLS.SEOUL_DOJUNG_ORD;
+  const isMoa = input.projectLaw === 'MOA_TOWN';
+  const lawRef = isMoa
+    ? '서울시 빈집 및 소규모주택 정비에 관한 조례 제37조 제1항 제2호 (종전 토지 90㎡ 이상)'
+    : '서울시 도시정비조례 제36조 제1항 제3호 및 2003.12.30 / 2010.07.16 부칙';
+  const lawUrl = isMoa ? LAW_SOURCE_URLS.SEOUL_MOA_ORD : LAW_SOURCE_URLS.SEOUL_DOJUNG_ORD;
+  const isLandOnly = input.exclusiveAreaM2 === 0 || input.exclusiveUsage === 'LAND_ONLY';
 
-  if (input.exclusiveAreaM2 === 0 && input.landShareM2 < MIN_LAND_ONLY_AREA_M2) {
+  if (isLandOnly && input.landShareM2 <= 0) {
+    return {
+      ruleId: 'R09',
+      title: '토지 단독 소유 30~90㎡ 과소필지 기준 (2010.07.16 부칙)',
+      severity: 'ORANGE',
+      outcomeType: 'CHECK_REQUIRED',
+      summary:
+        '건축물 전유면적이 확인되지 않는 토지 단독(또는 건축물대장 미확인) 물건이나, 공부상 정확한 토지면적이 자동 추출되지 않았습니다. 나대지 90㎡ 미만 여부를 토지대장 원문으로 반드시 확인해야 합니다.',
+      actionGuide:
+        '정부24 토지대장과 건축물대장 원문으로 주택 건축물 존재 여부 및 토지면적 90㎡ 이상 충족 여부를 확인한 뒤 계약하세요.',
+      lawRef,
+      lawUrl,
+    };
+  }
+
+  if (isLandOnly && input.landShareM2 < MIN_LAND_ONLY_AREA_M2) {
     // 1단계: 30㎡ 미만은 예외 없이 RED
     if (input.landShareM2 < MIN_LAND_ONLY_ABSOLUTE_M2) {
       return {
@@ -855,16 +991,19 @@ function evaluateR09(input: RuleInput): RuleResult {
       };
     }
 
-    // 2단계: 30㎡ 이상 ~ 90㎡ 미만 정밀 3요건 대조
+    // 2단계: 30㎡ 이상 ~ 90㎡ 미만 정밀 요건 대조 (모아타운은 구 도시정비조례 2010.07.16 부칙 미적용)
     const splitDate = normalizeIsoDate(input.lotOriginalSplitDate);
+    const hasNoSplitHistory = !splitDate && input.landSplitDates.length === 0;
     const isSingleParcelBefore20031230 = Boolean(
-      splitDate &&
-        compareIsoDate(splitDate, SEOUL_ORDINANCE_DATES.CONVERSION_AND_SMALL_LOT) <= 0
+      (splitDate &&
+        compareIsoDate(splitDate, SEOUL_ORDINANCE_DATES.CONVERSION_AND_SMALL_LOT) <= 0) ||
+        hasNoSplitHistory
     );
     const trimmedCat = input.landCategory.trim();
     const isNotRoad = trimmedCat !== '도' && trimmedCat !== '도로';
 
     if (
+      !isMoa &&
       input.isPre20100716OrdinanceZone === true &&
       isSingleParcelBefore20031230 &&
       isNotRoad
@@ -874,19 +1013,21 @@ function evaluateR09(input: RuleInput): RuleResult {
         title: '토지 단독 소유 30~90㎡ 과소필지 기준 (2010.07.16 부칙)',
         severity: 'ORANGE',
         outcomeType: 'CHECK_REQUIRED',
-        summary: `나대지 면적(${input.landShareM2}㎡)이 30~90㎡ 구간이며 2010.07.16 이전 조례 적용 구역·2003.12.30 이전 단독 필지(${splitDate}) 경과규정 예외 검토 대상입니다. 사업시행인가~공사완료까지 전 소유자를 포함한 세대원 전원 무주택 이력 검증이 필수입니다.`,
+        summary: `나대지 면적(${input.landShareM2}㎡)이 30~90㎡ 구간이며 2010.07.16 이전 조례 적용 구역·2003.12.30 이전 단독 필지(${splitDate ?? '분할 이력 없음 — 토지대장 확인 필요'}) 경과규정 예외 검토 대상입니다. 사업시행인가~공사완료까지 전 소유자를 포함한 세대원 전원 무주택 이력 검증이 필수입니다.`,
         actionGuide:
-          '지목이 "대"이고 사업시행계획인가 고시일부터 공사완료일까지 전 소유자 포함 세대원 전원 무주택 유지 이력을 관할 구청 주거정비과에 서면 확인하세요.',
+          '지목이 "대"이고 2003.12.30 이전부터 단일 필지이며, 사업시행계획인가 고시일부터 공사완료일까지 전 소유자 포함 세대원 전원 무주택 유지 이력을 관할 구청 주거정비과에 서면 확인하세요.',
         lawRef,
         lawUrl,
       };
     }
 
     const failReasons: string[] = [];
-    if (input.isPre20100716OrdinanceZone !== true) {
+    if (isMoa) {
+      failReasons.push('모아타운(서울시 빈집·소규모주택정비조례 제37조) 90㎡ 미만 기준 미충족');
+    } else if (input.isPre20100716OrdinanceZone !== true) {
       failReasons.push('2010.07.16 조례 삭제 부칙 적용 대상 구역 미해당');
     }
-    if (!isSingleParcelBefore20031230) {
+    if (!isMoa && !isSingleParcelBefore20031230) {
       failReasons.push(`2003.12.30 이전 단일 필지 요건 미충족(${splitDate ?? '분할일 미확인'})`);
     }
     if (!isNotRoad) {
@@ -898,7 +1039,7 @@ function evaluateR09(input: RuleInput): RuleResult {
       title: '토지 단독 소유 30~90㎡ 과소필지 기준 (2010.07.16 부칙)',
       severity: 'RED',
       outcomeType: 'CASH_LIQUIDATION',
-      summary: `건축물 없는 토지 단독 면적(${input.landShareM2}㎡)이 90㎡ 미만이며 조례 부칙 예외 요건(${failReasons.join(', ')})을 충족하지 못해 현금청산 위험이 매우 높습니다.`,
+      summary: `건축물 없는 토지 단독 면적(${input.landShareM2}㎡)이 90㎡ 미만이며 조례 예외 요건(${failReasons.join(', ')})을 충족하지 못해 현금청산 위험이 매우 높습니다.`,
       actionGuide:
         '가계약을 보류하고 구역 지정 시점(2010.07.16 이전 조례 적용 여부), 토지대장 분할 이력 및 권리가액 요건 충족 가능성을 관할 구청에 확인하세요.',
       lawRef,
@@ -925,8 +1066,12 @@ function evaluateR09(input: RuleInput): RuleResult {
  * R10 (v2.0): 2025.8 대법원 판결 & 2026 국토부 해석 반영 — 투기과열지구 양도제한 단계 공유지분 지분별 청산 경고.
  */
 function evaluateR10(input: RuleInput): RuleResult {
-  const lawRef = '도시정비법 제39조 (2025.8 대법원 공유지분 지분별 양도제한 판결 및 2026 국토부 해석)';
-  const lawUrl = LAW_SOURCE_URLS.DOJUNG_ACT;
+  const isMoa = input.projectLaw === 'MOA_TOWN';
+  const holdResideText = isMoa ? '5년 소유·3년 거주' : '10년 소유·5년 거주';
+  const lawRef = isMoa
+    ? '소규모주택정비법 제24조 / 대법원 2025.8.14 선고 2022다228230 판결 (공유지분 지분별 양도제한)'
+    : '도시정비법 제39조 / 대법원 2025.8.14 선고 2022다228230 판결 및 국토부 해석';
+  const lawUrl = isMoa ? LAW_SOURCE_URLS.MOA_ACT : LAW_SOURCE_URLS.DOJUNG_ACT;
 
   const shareEvents = input.shareTransferEvents ?? [];
 
@@ -935,7 +1080,7 @@ function evaluateR10(input: RuleInput): RuleResult {
       {
         code: 'PARTIAL_SHARE_LIQUIDATION_RISK',
         severity: 'ORANGE',
-        message: `${input.isSpouseJointOnly ? '부부 공동명의를 포함한 ' : ''}${input.ownerCount}인 공유지분 물건입니다. 공유자 중 1인이라도 10년 보유·5년 거주 등 예외 요건을 미충족하면 해당 지분만 현금청산될 위험이 있습니다.`,
+        message: `${input.isSpouseJointOnly ? '부부 공동명의를 포함한 ' : ''}${input.ownerCount}인 공유지분 물건입니다. 공유자 중 1인이라도 ${holdResideText} 등 예외 요건을 미충족하면 해당 지분만 현금청산될 위험이 있습니다.`,
       },
     ];
     if (shareEvents.length > 0) {
@@ -951,8 +1096,7 @@ function evaluateR10(input: RuleInput): RuleResult {
       title: '공유지분 지분별 양도제한 및 대표 조합원 1인 기준',
       severity: 'ORANGE',
       outcomeType: 'PARTIAL_LIQUIDATION',
-      summary:
-        '2025년 대법원 판결 및 2026년 국토부 해석에 따라 공유자 중 1인이라도 10년 보유·5년 거주 예외를 미충족하면 일부 지분만 현금청산될 위험이 있습니다(부부 공동명의 및 기존 공유자 간 지분 조정 포함).',
+      summary: `2025년 대법원 판결(2022다228230) 및 국토부 유권해석에 따라 공유자 중 1인이라도 ${holdResideText} 예외를 미충족하면 일부 지분만 현금청산될 위험이 있습니다(부부 공동명의 및 기존 공유자 간 지분 조정 포함).`,
       actionGuide:
         '공유자 전원(배우자 포함)의 지분별 최초 취득일·보유기간·실거주기간을 각각 등기부와 주민등록초본으로 검증하고, 조합의 지분 승계 가능 서면 확인 없이 잔금을 치르지 마세요.',
       lawRef,
@@ -995,6 +1139,21 @@ function evaluateR11(input: RuleInput): RuleResult {
   const lawUrl = LAW_SOURCE_URLS.SEOUL_DOJUNG_ORD;
 
   if (!input.isUnlicensedBuilding) {
+    if (input.buildingLedgerUnavailable === true) {
+      return {
+        ruleId: 'R11',
+        title: "무허가건축물('뚜껑') 1989.01.24 부칙",
+        severity: 'ORANGE',
+        outcomeType: 'CHECK_REQUIRED',
+        summary:
+          "건축HUB에서 건축물대장 표제부가 조회되지 않아 허가 건축물 등재 여부를 자동 확정할 수 없습니다. 실제 건물이 존재하는 경우 무허가건축물('뚜껑') 해당 여부와 1989-01-24 이전 특정무허가건축물 관리대장 등재 여부를 반드시 확인해야 합니다.",
+        actionGuide:
+          '정부24 건축물대장 발급 여부와 관할 구청 무허가건축물 관리대장 등재 여부·조합 정관 인정 조항을 서면 확인한 뒤 계약하세요.',
+        lawRef,
+        lawUrl,
+      };
+    }
+
     return {
       ruleId: 'R11',
       title: "무허가건축물('뚜껑') 1989.01.24 부칙",
@@ -1047,7 +1206,7 @@ function evaluateR12(input: RuleInput): RuleResult {
       severity: 'YELLOW',
       outcomeType: 'PROJECT_RISK',
       summary:
-        '건축물대장에 위반건축물로 등재되어 있습니다. 주택담보대출·전세대출이 거절될 수 있고 매년 이행강제금이 승계되며, 불법 방 쪼개기(가구수 무단 증가)인 경우 현금청산(RED)으로 격상될 수 있습니다.',
+        '건축물대장에 위반건축물로 등재되어 있습니다. 주택담보대출·전세대출이 거절될 수 있고 매년 이행강제금이 승계되며, 불법 방 쪼개기(가구수 무단 증가)인 경우 현금청산 대상으로 격상될 수 있습니다.',
       actionGuide:
         '위반 사유(발코니·징크 확장 vs 가구수 무단 증설)를 건축물대장 변동사항에서 확인하고, 철거·원상복구 비용 부담 특약을 계약서에 반영하세요.',
       lawRef,
@@ -1242,7 +1401,7 @@ function evaluateR15(input: RuleInput): RuleResult {
       summary:
         '등기부상 토지와 건축물의 소유자가 불일치하거나 권리산정기준일 이후 토지·건물이 분리 취득된 이력이 감지되었습니다. 단독 입주권이 인정되지 않고 합산 분양(N명→1채 공유) 대상이 될 위험이 매우 높습니다.',
       actionGuide:
-        '가계약을 즉시 보류하고 토지등기부·건물등기부 갑구 변동 이력을 대조해 권리산정기준일 이전부터 토지·건물 소유자가 별개였는지 관할 구청에 확인하세요.',
+        '가계약을 즉시 보류하고 토지등기부·건물등기부 갑구 변동 이력을 대조하세요. 권리산정기준일 이전부터 원래 토지·건물 소유자가 별개였던 기존 분리 소유는 조례상 최소면적·권리가액 충족 시 예외가 가능하므로 관할 구청에 서면 확인해야 합니다.',
       lawRef,
       lawUrl,
     };
@@ -1271,29 +1430,38 @@ function evaluateR16(input: RuleInput): RuleResult {
     input.projectLaw === 'PROMOTION_DISTRICT' || input.isRetentionZone === true;
   const approvalDate = normalizeIsoDate(input.approvalDate);
   const permitDate = normalizeIsoDate(input.permitDate);
-  const builtAfter20080730 = Boolean(
-    (approvalDate &&
-      compareIsoDate(approvalDate, SEOUL_ORDINANCE_DATES.SPLIT_PREVENTION_2008) > 0) ||
-      (permitDate &&
-        compareIsoDate(permitDate, SEOUL_ORDINANCE_DATES.SPLIT_PREVENTION_2008) > 0)
-  );
+  // 2008.07.30 조례 개정은 '2008.07.30 이후 최초 건축허가 신청분' 기준 → 허가일이 있으면 허가일을 1순위로 판정
+  const builtAfter20080730 = permitDate
+    ? compareIsoDate(permitDate, SEOUL_ORDINANCE_DATES.SPLIT_PREVENTION_2008) > 0
+    : Boolean(
+        approvalDate &&
+          compareIsoDate(approvalDate, SEOUL_ORDINANCE_DATES.SPLIT_PREVENTION_2008) > 0
+      );
 
   if (isPromotionTarget && builtAfter20080730) {
+    const cutoff = normalizeIsoDate(input.rightsCutoffDate);
+    const isStrictOldOrdinanceZone =
+      input.isRetentionZone === true ||
+      input.isPre20100716OrdinanceZone === true ||
+      !cutoff ||
+      compareIsoDate(cutoff, SEOUL_ORDINANCE_DATES.ORDINANCE_REPEAL_2010) < 0;
     const isSmallBelowRentalMin =
       input.exclusiveAreaM2 > 0 && input.exclusiveAreaM2 < PROMOTION_RENTAL_MIN_AREA_M2;
-    const severity: Severity = isSmallBelowRentalMin ? 'RED' : 'ORANGE';
-    const refDateText = approvalDate ?? permitDate ?? '2008-07-30 이후';
+    const severity: Severity =
+      isStrictOldOrdinanceZone && isSmallBelowRentalMin ? 'RED' : 'ORANGE';
+    const refDateText = permitDate ? `허가 ${permitDate}` : approvalDate ? `승인 ${approvalDate}` : '2008-07-30 이후';
 
     return {
       ruleId: 'R16',
       title: '재정비촉진지구 존치구역 2008.07.30 신축 합산',
       severity,
       outcomeType: 'MERGED_ALLOCATION',
-      summary: isSmallBelowRentalMin
-        ? `재정비촉진지구(뉴타운)${input.isRetentionZone ? ' 존치구역' : ''} 내 2008.07.30 이후 신축(${refDateText})이며 전용면적(${input.exclusiveAreaM2}㎡)이 임대주택 최소면적 기준(${PROMOTION_RENTAL_MIN_AREA_M2}㎡) 미만으로 합산 분양(N명→1채 공유)·현금청산 위험이 매우 높습니다.`
-        : `재정비촉진지구(뉴타운)${input.isRetentionZone ? ' 존치구역' : ''} 내 2008.07.30 이후 신축(${refDateText}) 물건입니다. 구역 재정비촉진계획 기준일 및 임대 최소면적 요건에 따라 합산 분양 대상이 될 수 있습니다.`,
+      summary:
+        severity === 'RED'
+          ? `재정비촉진지구(뉴타운)${input.isRetentionZone ? ' 존치구역' : ''} 내 2008.07.30 이후 신축(${refDateText})이며 전용면적(${input.exclusiveAreaM2}㎡)이 임대주택 최소면적 기준(${PROMOTION_RENTAL_MIN_AREA_M2}㎡) 미만으로 합산 분양(N명→1채 공유)·현금청산 위험이 매우 높습니다.`
+          : `재정비촉진지구(뉴타운)${input.isRetentionZone ? ' 존치구역' : ''} 내 2008.07.30 이후 신축(${refDateText}) 물건입니다. 해당 구역이 구 조례(2008.07.30 기준) 대상인지 최신 고시 권리산정기준일(${cutoff ?? '미고시'}) 대상인지 및 임대 최소면적 요건에 따라 합산 분양 여부가 갈립니다.`,
       actionGuide:
-        '가계약을 보류하고 해당 촉진지구·존치관리구역의 도촉법 제33조 권리산정기준일 고시 원문 및 개별 분양자격 인정 여부를 관할 구청 주거정비과에 서면 확인하세요.',
+        '가계약을 보류하고 해당 촉진지구·존치관리구역의 도시재정비촉진법 제33조 권리산정기준일 고시 원문(구 조례 vs 신 조례 적용 여부)과 개별 분양자격 인정 여부를 관할 구청 주거정비과에 서면 확인하세요.',
       lawRef,
       lawUrl,
     };

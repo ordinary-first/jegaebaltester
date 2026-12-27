@@ -202,11 +202,25 @@ export async function POST(req: Request) {
       building?.mainPurposeName?.trim() ||
       building?.buildingMainPurposeName?.trim() ||
       null;
-    const resolvedExclusiveUsage = manualLedger?.mainPurposeName
-      ? mapPurposeToExclusiveUsage(manualLedger.mainPurposeName)
-      : (building?.exclusiveUsage ?? 'RESIDENTIAL_VILLA');
+    const hasBuildingLedger = Boolean(
+      (building && building.source !== 'UNAVAILABLE') || manualLedger
+    );
     const resolvedLedgerAreaM2 =
       manualLedger?.exclusiveAreaM2 ?? building?.exclusiveAreaM2 ?? null;
+    const resolvedExclusiveAreaM2 =
+      registry.exclusiveAreaM2 ?? resolvedLedgerAreaM2 ?? 0;
+    const resolvedExclusiveUsage = manualLedger?.mainPurposeName
+      ? mapPurposeToExclusiveUsage(manualLedger.mainPurposeName)
+      : building && building.source !== 'UNAVAILABLE'
+        ? building.exclusiveUsage
+        : resolvedExclusiveAreaM2 === 0 && !input.registryPurposeHint
+          ? 'LAND_ONLY'
+          : 'RESIDENTIAL_VILLA';
+    const resolvedLandShareM2 =
+      registry.landShareM2 ??
+      (building?.isCollectiveBuilding === false || resolvedExclusiveUsage === 'LAND_ONLY'
+        ? (parcel.totalLandAreaM2 ?? 0)
+        : 0);
     const resolvedViolationFlag = Boolean(
       building?.hasViolationFlag || manualLedger?.hasViolationFlag
     );
@@ -238,8 +252,8 @@ export async function POST(req: Request) {
       constructionStartDate: building?.constructionStartDate ?? null,
       approvalDate: building?.approvalDate ?? null,
       preservationRegDate: registry.preservationRegDate,
-      exclusiveAreaM2: registry.exclusiveAreaM2 ?? resolvedLedgerAreaM2 ?? 36.5,
-      landShareM2: registry.landShareM2 ?? 24.8,
+      exclusiveAreaM2: resolvedExclusiveAreaM2,
+      landShareM2: resolvedLandShareM2,
       landCategory:
         parcel.landCategory === '도' || parcel.landCategory === '도로'
           ? parcel.landCategory
@@ -255,6 +269,7 @@ export async function POST(req: Request) {
       lotOriginalSplitDate: registry.landSplitDates[0] ?? null,
       isUnlicensedBuilding: false,
       isRegisteredIn1989Ledger: false,
+      buildingLedgerUnavailable: !hasBuildingLedger && !input.useSampleDemoRegistry,
       landBuildingOwnerMismatch: resolvedOwnerMismatch,
 
       ownerCount: registry.ownerCount,

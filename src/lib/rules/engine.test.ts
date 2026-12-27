@@ -531,4 +531,124 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(timeline?.isExceeded).toBe(true);
     expect(timeline?.deltaText).toBe('+154일 초과');
   });
+
+  // === 2·3차 17대 법령 전수 교차 감사 회귀 테스트 (L-T01 ~ L-T08) ===
+
+  it('L-T01: 투기과열지구 모아타운 조합설립인가 후, 1세대 1주택 5년 소유·3년 거주 시 소규모주택정비법 시행령 제22조 예외 R05 ORANGE', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'MOA_TOWN',
+        isSpeculativeZone: true,
+        currentStage: 'UNION_OR_TRUST',
+        sellerMultiPropertyConfirmed: 'CONFIRMED_SINGLE',
+        sellerHoldYears: 5,
+        sellerResideYears: 3,
+      })
+    );
+    const r05 = findRule(out.results, 'R05');
+    expect(r05.severity).toBe('ORANGE');
+    expect(r05.summary).toContain('5년 이상 소유');
+    expect(r05.summary).toContain('3년 이상 거주');
+  });
+
+  it('L-T02: 투기과열지구 재개발 관리처분인가 후, 10년 보유·5년 거주라도 다물권자(MULTI)면 1세대 1주택 미충족으로 R05 RED 유지', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'URBAN_REDEV',
+        isSpeculativeZone: true,
+        currentStage: 'MGMT_DISPOSAL',
+        sellerMultiPropertyConfirmed: 'MULTI',
+        sellerHoldYears: 12,
+        sellerResideYears: 6,
+      })
+    );
+    const r05 = findRule(out.results, 'R05');
+    expect(r05.severity).toBe('RED');
+  });
+
+  it('L-T03: 모아타운(기준일 2022-01-28) 내 2015년 다가구→다세대 전환은 빈집조례 제37조 기준 R02 PASS (2003.12.30 오적용 금지)', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'MOA_TOWN',
+        rightsCutoffDate: '2022-01-28',
+        hasMultiToVillaConversion: true,
+        conversionDate: '2015-06-10',
+      })
+    );
+    const r02 = findRule(out.results, 'R02');
+    expect(r02.severity).toBe('PASS');
+    expect(r02.lawRef).toContain('빈집 및 소규모주택 정비에 관한 조례 제37조');
+  });
+
+  it('L-T04: 일반 재개발 다가구→다세대 전환일이 2003-12-30 당일이면 부칙("시행 전") 경계 확인 R02 ORANGE', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'URBAN_REDEV',
+        hasMultiToVillaConversion: true,
+        conversionDate: '2003-12-30',
+      })
+    );
+    const r02 = findRule(out.results, 'R02');
+    expect(r02.severity).toBe('ORANGE');
+  });
+
+  it('L-T05: 도심공공주택복합사업(2021-06-29)에서 현 소유자가 기준일 후(2022-05-10) 취득한 물건은 1회 승계 소진 R03 RED', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'PUBLIC_COMPLEX',
+        rightsCutoffDate: '2021-06-29',
+        currentOwnerAcquiredDate: '2022-05-10',
+      })
+    );
+    const r03 = findRule(out.results, 'R03');
+    expect(r03.severity).toBe('RED');
+    expect(r03.summary).toContain('1회 승계');
+  });
+
+  it('L-T06: 건축물대장 자동 조회 미확인(buildingLedgerUnavailable=true) 시 R11은 거짓 PASS 대신 ORANGE 경고 반환', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        isUnlicensedBuilding: false,
+        buildingLedgerUnavailable: true,
+      })
+    );
+    const r11 = findRule(out.results, 'R11');
+    expect(r11.severity).toBe('ORANGE');
+    expect(r11.summary).toContain('무허가건축물');
+  });
+
+  it('L-T07: 재정비촉진지구 존치구역에서 2008.07.30 이전 건축허가(2008-07-15) 후 2008-12-01 준공 시 R16 PASS (허가일 1순위)', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'PROMOTION_DISTRICT',
+        isRetentionZone: true,
+        permitDate: '2008-07-15',
+        constructionStartDate: '2008-07-20',
+        approvalDate: '2008-12-01',
+        preservationRegDate: '2008-12-20',
+        exclusiveAreaM2: 30,
+      })
+    );
+    expect(findRule(out.results, 'R16').severity).toBe('PASS');
+  });
+
+  it('L-T08: 17대 룰 사용자 노출 문구(summary·actionGuide·lawRef)에 금지 코드(RED·ORANGE·PASS·R01~R17·도정법·도촉법·오파싱·m²) 0건', () => {
+    const scenarios = [
+      makeCleanBaseInput(),
+      makeCleanBaseInput({ exclusiveAreaM2: 0, exclusiveUsage: 'LAND_ONLY', landShareM2: 20 }),
+      makeCleanBaseInput({ hasViolationFlag: true, projectLaw: 'PROMOTION_DISTRICT', isRetentionZone: true, permitDate: '2012-01-01', exclusiveAreaM2: 28 }),
+    ];
+    const forbiddenRe = /\b(?:RED|ORANGE|PASS|R0[1-9]|R1[0-7]|X0[1-4])\b|도정법|도촉법|오파싱|m²/;
+    for (const sc of scenarios) {
+      const out = evaluateAllRules(sc);
+      for (const r of out.results) {
+        const text = `${r.title} ${r.summary} ${r.actionGuide} ${r.lawRef}`;
+        expect(text, `Forbidden token in ${r.ruleId}`).not.toMatch(forbiddenRe);
+      }
+      for (const xc of out.crossCheckResults) {
+        const text = `${xc.title} ${xc.courtValue} ${xc.districtValue} ${xc.summary}`;
+        expect(text, `Forbidden token in ${xc.code}`).not.toMatch(forbiddenRe);
+      }
+    }
+  });
 });

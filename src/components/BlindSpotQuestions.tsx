@@ -2,6 +2,7 @@
 
 import type {
   PriorOwnerApplicationStatus,
+  ProjectLaw,
   SellerMultiPropertyStatus,
 } from '@/lib/rules/types';
 
@@ -19,6 +20,7 @@ interface BlindSpotQuestionsProps {
   onChange: (next: BlindSpotAnswers) => void;
   showTransferExceptionQ4?: boolean;
   showPriorOwnerApplicationQ5?: boolean;
+  projectLaw?: ProjectLaw | null;
 }
 
 export default function BlindSpotQuestions({
@@ -26,7 +28,9 @@ export default function BlindSpotQuestions({
   onChange,
   showTransferExceptionQ4,
   showPriorOwnerApplicationQ5,
+  projectLaw,
 }: BlindSpotQuestionsProps) {
+  const isMoaTown = projectLaw === 'MOA_TOWN';
   return (
     <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-5">
       <div className="space-y-1">
@@ -142,11 +146,13 @@ export default function BlindSpotQuestions({
         </div>
       </div>
 
-      {/* Q4: 조건부 투기과열지구 양도제한 예외 (10년 보유 / 5년 거주) */}
+      {/* Q4: 조건부 투기과열지구 양도제한 예외 (모아타운 5년·3년 / 일반 재개발 10년·5년) */}
       {showTransferExceptionQ4 && (
         <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-4 space-y-3">
           <p className="text-xs font-bold text-orange-900">
-            Q4. [추가 확인] 투기과열지구 양도제한 단계 구역입니다. 매도인의 보유·실거주 기간을 입력해 주세요.
+            {isMoaTown
+              ? 'Q4. [추가 확인] 투기과열지구 모아타운 양도제한 단계입니다. 매도인의 1세대 1주택 보유·실거주 기간을 입력해 주세요 (법정 예외: 5년 소유 · 3년 거주).'
+              : 'Q4. [추가 확인] 투기과열지구 양도제한 단계 구역입니다. 매도인의 1세대 1주택 보유·실거주 기간을 입력해 주세요 (법정 예외: 10년 소유 · 5년 거주).'}
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -164,7 +170,7 @@ export default function BlindSpotQuestions({
                     sellerHoldYears: e.target.value === '' ? null : Number(e.target.value),
                   })
                 }
-                placeholder="예: 10"
+                placeholder={isMoaTown ? '예: 5' : '예: 10'}
                 className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
               />
             </div>
@@ -183,7 +189,7 @@ export default function BlindSpotQuestions({
                     sellerResideYears: e.target.value === '' ? null : Number(e.target.value),
                   })
                 }
-                placeholder="예: 5"
+                placeholder={isMoaTown ? '예: 3' : '예: 5'}
                 className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
               />
             </div>
