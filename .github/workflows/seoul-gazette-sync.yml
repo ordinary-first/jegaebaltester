@@ -1,4 +1,4 @@
-name: Seoul Gazette Weekly Sync (Phase 2)
+name: Seoul Gazette & MOLIT Layer 2 Sync (Phase B)
 
 on:
   schedule:
@@ -6,9 +6,14 @@ on:
     - cron: '0 5 * * 4'
     - cron: '0 9 * * 1-5'
   workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: '서울시보 최근 스캔 일수 (기본 14일)'
+        required: false
+        default: '14'
 
 jobs:
-  sync-seoul-gazette:
+  sync-layer2-notices:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,14 +28,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Seoul Gazette Crawler (AI_DRAFT upsert)
+      - name: Run Layer 2 Gazette / MOLIT / Toheoje Patch Collector
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEOUL_OPEN_DATA_API_KEY: ${{ secrets.SEOUL_OPEN_DATA_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: node scripts/sync-seoul-gazette.mjs
+        run: node scripts/sync-seoul-gazette.mjs --days=${{ github.event.inputs.lookback_days || '14' }}
 
       - name: Trigger Daily Law Diff Check (when configured)
         env:
@@ -53,4 +59,3 @@ jobs:
           else
             echo "APP_BASE_URL 또는 CRON_SECRET이 아직 설정되지 않아 IndexNow 호출을 건너뜁니다."
           fi
-

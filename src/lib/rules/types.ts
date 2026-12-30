@@ -26,11 +26,18 @@ export type ProjectLaw =
   | 'MOA_TOWN'
   | 'PUBLIC_COMPLEX'
   | 'PRIVATE_COMPLEX'
-  | 'PROMOTION_DISTRICT';
+  | 'PROMOTION_DISTRICT'
+  | 'NON_REDEV';
+
+export type BaseDateCompareTarget =
+  | 'PRESERVATION_REG'
+  | 'CONSTRUCTION_START'
+  | 'SALE_ACQUISITION'
+  | 'UNKNOWN';
 
 /**
  * 사업 유형·고시 시점별 권리산정기준일 비교 기준 모드:
- * - PRESERVATION_REG: 일반 재개발·신속통합기획·촉진지구·2026.10 개편 이후 신규 모아타운(모아통합기획) — 소유권보존등기(접수)일 기준
+ * - PRESERVATION_REG: 일반 재개발·신속통합기획·촉진지구·도심복합개발·2026.10 개편 이후 신규 모아타운(모아통합기획) — 소유권보존등기(접수)일 기준
  * - CONSTRUCTION_START_EXEMPTION: 2026.10 개편 이전 기존 모아타운 — 고시문 단서 착공신고일 예외 (조합설립인가 전 소유권 확보 조건)
  * - APPROVAL_OR_PRESERVATION: 구형 DB 기본값(사업 유형·기준일 시점으로 자동 해석)
  */
@@ -126,13 +133,19 @@ export interface RuleInput {
   inclusionStatus: InclusionStatus;
   hasRecentUnverifiedDraftInDong: boolean;
 
-  // v2.0 구역 법령 세부 플래그 (seoul_zones v2.0 컬럼 연동)
+  // v2.0~v2.3 구역 법령 세부 플래그 (seoul_zones 하이브리드 DB Layer 2 컬럼 연동)
   isRetentionZone?: boolean; // 재정비촉진지구 존치구역 여부 (R16)
   isPre20100716OrdinanceZone?: boolean; // 2010.07.16 조례 삭제 이전 구역 여부 (R09)
   projectAppBefore20180124?: boolean; // 2018.01.24 이전 사업시행인가 신청 구역 여부 (R05)
   isDelayedOver3YrAfterStart?: boolean; // 착공 후 3년 미준공 지연 구역 여부 (R05)
   hasCutoffLitigation?: boolean; // 권리산정기준일 관련 행정소송 진행 구역 여부 (R01)
   cutoffTriggerType?: CutoffTriggerType | string | null; // 구역별 권리산정기준일 비교 기준 타입 (seoul_zones.cutoff_trigger_type)
+  baseDateCompareTarget?: BaseDateCompareTarget | null; // Layer 2 기준일 비교 대상(PRESERVATION_REG/CONSTRUCTION_START/SALE_ACQUISITION/UNKNOWN)
+  hasConstructionStartException?: boolean; // 착공신고 예외 단서 유무
+  exceptionClauseText?: string | null; // 고시문 착공 예외 단서 원문 발췌
+  toheojeAreaThresholdM2?: number | null; // 토지거래허가구역 기준 대지지분(주거 6㎡ · 상업/공업 15㎡)
+  zoneVerifiedStatus?: 'VERIFIED' | 'MASTER_SYNCED' | 'AI_DRAFT' | null; // Layer 2 검증 완료 vs Layer 1 폴리곤 자동 매칭 구분
+  zoneSubType?: string | null; // 구역 세부 유형 코드
   isOfficiallyListedZone?: boolean; // 공식 서울시보 등재 구역 여부 (false면 미등재 점선 구역, R17)
   hasExcessiveNewBuildsRisk?: boolean; // 기준일 밖 신축 급증 노후도 훼손 우려 여부 (R17)
 

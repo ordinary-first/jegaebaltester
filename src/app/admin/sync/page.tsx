@@ -45,7 +45,8 @@ interface DraftZone {
     | 'MOA_TOWN'
     | 'PUBLIC_COMPLEX'
     | 'PRIVATE_COMPLEX'
-    | 'PROMOTION_DISTRICT';
+    | 'PROMOTION_DISTRICT'
+    | 'NON_REDEV';
   current_stage:
     | 'PRE_CANDIDATE'
     | 'CANDIDATE'
@@ -63,12 +64,37 @@ interface DraftZone {
   created_at: string;
 }
 
+interface ZonePatchDraft {
+  patch_id: string;
+  target_zone_id: string | null;
+  target_zone_name: string;
+  gu_name: string | null;
+  dong_name: string | null;
+  patch_action: 'CREATE_ZONE' | 'UPDATE_META' | 'CANCEL_ZONE';
+  source_provider: 'OA_23063_GAZETTE' | 'MOLIT_LH' | 'LAND_SEOUL_TOHEOJE' | 'MANUAL';
+  source_notice_no: string;
+  source_notice_date: string | null;
+  source_notice_url: string | null;
+  raw_excerpt: string | null;
+  proposed_patch_json: Record<string, unknown>;
+  review_status: 'PENDING' | 'APPLIED' | 'DISMISSED';
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
 interface SyncLog {
   log_id: number;
-  job_type: 'LAW_DIFF' | 'SEOUL_GAZETTE';
+  job_type: 'LAW_DIFF' | 'SEOUL_GAZETTE' | 'MOLIT_NOTICE' | 'TOHEOJE_SYNC' | 'LAYER1_MASTER_SYNC';
   target_ref: string;
   diff_summary: string | null;
-  ai_impact_level: 'NO_IMPACT' | 'ACTION_REQUIRED' | 'NEW_ZONE_DRAFT';
+  ai_impact_level:
+    | 'NO_IMPACT'
+    | 'ACTION_REQUIRED'
+    | 'NEW_ZONE_DRAFT'
+    | 'ZONE_PATCH_DRAFT'
+    | 'ZONE_CANCEL_DRAFT'
+    | 'SYNC_ERROR';
   status: 'OPEN' | 'APPROVED' | 'DISMISSED';
   raw_source_url: string | null;
   created_at: string;
@@ -102,13 +128,15 @@ export default function AdminSyncPage() {
   const [authorized, setAuthorized] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
   const [verifiedCount, setVerifiedCount] = useState(0);
+  const [polygonCount, setPolygonCount] = useState(0);
   const [draftZones, setDraftZones] = useState<DraftZone[]>([]);
+  const [patchDrafts, setPatchDrafts] = useState<ZonePatchDraft[]>([]);
   const [syncLogs, setSyncLogs] = useState<SyncLog[]>([]);
   const [recentOrders, setRecentOrders] = useState<AdminOrderRow[]>([]);
   const [recentReports, setRecentReports] = useState<AdminReportRow[]>([]);
   const [funnelSummary, setFunnelSummary] = useState<AdminFunnelSummary | null>(null);
   const [funnelRange, setFunnelRange] = useState<'7d' | '30d'>('7d');
-  const [activeTab, setActiveTab] = useState<'orders' | 'funnel' | 'drafts' | 'logs'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'funnel' | 'patches' | 'drafts' | 'logs'>('orders');
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<DraftZone | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -135,8 +163,10 @@ export default function AdminSyncPage() {
         setAuthorized(true);
         setAdminEmail(data.adminEmail ?? '');
         setVerifiedCount(data.verifiedZoneCount ?? 0);
+        setPolygonCount(data.polygonZoneCount ?? 0);
         const drafts = (data.draftZones ?? []) as DraftZone[];
         setDraftZones(drafts);
+        setPatchDrafts((data.patchDrafts ?? []) as ZonePatchDraft[]);
         setSyncLogs((data.syncLogs ?? []) as SyncLog[]);
         setRecentOrders((data.recentOrders ?? []) as AdminOrderRow[]);
         setRecentReports((data.recentReports ?? []) as AdminReportRow[]);
@@ -214,6 +244,51 @@ export default function AdminSyncPage() {
       });
       if (res.ok) {
         setToast('해당 초안을 무시(ARCHIVED) 처리했습니다.');
+        await loadDashboard();
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleApplyPatchDraft(patch: ZonePatchDraft) {
+    setSubmitting(true);
+    setToast(null);
+    try {
+      const res = await fetch('/api/admin/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'APPLY_PATCH_DRAFT', patchId: patch.patch_id }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const actionLabel =
+          patch.patch_action === 'CANCEL_ZONE'
+            ? '구역 해제 반영'
+            : patch.patch_action === 'CREATE_ZONE'
+              ? '신규 구역 발행'
+              : '메타 패치 반영';
+        setToast(`'${patch.target_zone_name}' ${actionLabel}이 완료되었습니다.`);
+        await loadDashboard();
+      } else {
+        setToast(data.message ?? '패치 반영에 실패했습니다.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDismissPatchDraft(patchId: string) {
+    setSubmitting(true);
+    setToast(null);
+    try {
+      const res = await fetch('/api/admin/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'DISMISS_PATCH_DRAFT', patchId }),
+      });
+      if (res.ok) {
+        setToast('해당 고시 패치 제안을 반려 처리했습니다.');
         await loadDashboard();
       }
     } finally {
@@ -372,10 +447,11 @@ export default function AdminSyncPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div>
           <h1 className="text-lg font-extrabold text-slate-900">
-            서울시보 · 국가법령 1클릭 검수 대시보드
+            하이브리드 구역 DB · 서울시보 · 국가법령 1클릭 검수 대시보드
           </h1>
           <p className="text-xs text-slate-500 tabular-nums">
-            운영자: {adminEmail} · 검증 발행 구역 {verifiedCount}곳 · 미검수 초안 {draftZones.length}건 · OPEN 경보{' '}
+            운영자: {adminEmail} · 검증 발행(Layer 2) {verifiedCount}곳 · 공간 폴리곤(Layer 1) {polygonCount.toLocaleString()}곳 · 대기 패치{' '}
+            {patchDrafts.filter((p) => p.review_status === 'PENDING').length}건 · OPEN 경보{' '}
             {syncLogs.filter((l) => l.status === 'OPEN').length}건
           </p>
         </div>
@@ -423,6 +499,18 @@ export default function AdminSyncPage() {
         </button>
         <button
           type="button"
+          onClick={() => setActiveTab('patches')}
+          className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-bold cursor-pointer ${
+            activeTab === 'patches'
+              ? 'border-slate-900 text-slate-900'
+              : 'border-transparent text-slate-500'
+          }`}
+        >
+          <FileText className="h-4 w-4" />
+          고시 패치·해제 승인 ({patchDrafts.filter((p) => p.review_status === 'PENDING').length} 대기)
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab('drafts')}
           className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-bold cursor-pointer ${
             activeTab === 'drafts'
@@ -431,7 +519,7 @@ export default function AdminSyncPage() {
           }`}
         >
           <FileText className="h-4 w-4" />
-          서울시보 AI_DRAFT 검수 ({draftZones.length})
+          레거시 초안 ({draftZones.length})
         </button>
         <button
           type="button"
@@ -446,6 +534,162 @@ export default function AdminSyncPage() {
           국가법령 Diff &amp; 동기화 로그 ({syncLogs.length})
         </button>
       </div>
+
+      {/* Tab Patches: Layer 2 고시 패치·해제 1클릭 승인 큐 */}
+      {activeTab === 'patches' && (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <h2 className="text-sm font-extrabold text-slate-900">
+              Layer 2 이벤트 고시 패치 큐 (서울시보 OA-23063 · 국토부 도심공공복합 · 서울시 토허제)
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              신규 구역 생성(CREATE_ZONE), 기존 구역 기준일·착공단서·단계·토허제 패치(UPDATE_META), 지정 해제(CANCEL_ZONE) 제안을 원문 발췌와 함께 1클릭으로 반영합니다.
+            </p>
+          </div>
+
+          {patchDrafts.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 space-y-2">
+              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
+              <p className="font-semibold text-slate-800">
+                현재 접수된 Layer 2 고시 패치·해제 제안이 없습니다.
+              </p>
+              <p className="text-xs">
+                평일 18:00 KST · 목요일 14:00 KST 자동 배치 실행 시 신규·변경·해제 고시가 이곳에 적재됩니다.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {patchDrafts.map((p) => {
+                const actionBadge =
+                  p.patch_action === 'CANCEL_ZONE'
+                    ? { label: '구역 지정 해제', cls: 'bg-red-100 text-red-700' }
+                    : p.patch_action === 'CREATE_ZONE'
+                      ? { label: '신규 구역 생성', cls: 'bg-blue-100 text-blue-800' }
+                      : { label: '메타 패치(UPDATE)', cls: 'bg-amber-100 text-amber-800' };
+                const providerLabel =
+                  p.source_provider === 'OA_23063_GAZETTE'
+                    ? '서울시보 OA-23063'
+                    : p.source_provider === 'MOLIT_LH'
+                      ? '국토부/LH'
+                      : p.source_provider === 'LAND_SEOUL_TOHEOJE'
+                        ? '서울시 토허제'
+                        : '수동 등록';
+                const statusBadge =
+                  p.review_status === 'APPLIED'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : p.review_status === 'DISMISSED'
+                      ? 'bg-slate-200 text-slate-600'
+                      : 'bg-slate-900 text-white';
+
+                const diffEntries = Object.entries(p.proposed_patch_json ?? {}).filter(
+                  ([k, v]) =>
+                    v !== null &&
+                    v !== undefined &&
+                    !['gu_code', 'gu_name', 'dong_name', 'zone_name', 'source_notice_no', 'source_notice_url'].includes(k)
+                );
+
+                return (
+                  <div
+                    key={p.patch_id}
+                    className="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className={`rounded px-2 py-0.5 font-bold ${actionBadge.cls}`}>
+                            {actionBadge.label}
+                          </span>
+                          <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                            {providerLabel}
+                          </span>
+                          <span className={`rounded px-2 py-0.5 font-bold ${statusBadge}`}>
+                            {p.review_status === 'PENDING'
+                              ? '승인 대기'
+                              : p.review_status === 'APPLIED'
+                                ? '반영 완료'
+                                : '반려됨'}
+                          </span>
+                          <span className="text-slate-400 tabular-nums">
+                            {p.source_notice_date ?? p.created_at.slice(0, 10)}
+                          </span>
+                        </div>
+                        <p className="text-sm font-extrabold text-slate-900">
+                          {p.gu_name ?? ''} {p.dong_name ?? ''} · {p.target_zone_name}
+                        </p>
+                        <p className="text-xs font-medium text-slate-600">
+                          근거 고시: {p.source_notice_no}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {p.source_notice_url && (
+                          <a
+                            href={p.source_notice_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          >
+                            원문 고시
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {p.review_status === 'PENDING' && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={submitting}
+                              onClick={() => void handleApplyPatchDraft(p)}
+                              className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer ${
+                                p.patch_action === 'CANCEL_ZONE'
+                                  ? 'bg-red-600 hover:bg-red-700'
+                                  : 'bg-emerald-600 hover:bg-emerald-700'
+                              }`}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              {p.patch_action === 'CANCEL_ZONE'
+                                ? '해제 반영'
+                                : '1클릭 승인·반영'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={submitting}
+                              onClick={() => void handleDismissPatchDraft(p.patch_id)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                              반려
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {p.raw_excerpt && (
+                      <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-700 leading-relaxed">
+                        <span className="font-bold text-slate-900">고시 원문 발췌: </span>
+                        {p.raw_excerpt}
+                      </div>
+                    )}
+
+                    {diffEntries.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 text-[11px]">
+                        {diffEntries.map(([k, v]) => (
+                          <span
+                            key={k}
+                            className="rounded-md border border-slate-200 bg-white px-2 py-1 font-mono text-slate-700"
+                          >
+                            <strong>{k}</strong>: {String(v)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Tab Funnel: Zero-PII 8대 전환 퍼널 요약 */}
       {activeTab === 'funnel' && (() => {
@@ -929,6 +1173,7 @@ export default function AdminSyncPage() {
                             <option value="PUBLIC_COMPLEX">PUBLIC_COMPLEX (도심공공복합)</option>
                             <option value="PRIVATE_COMPLEX">PRIVATE_COMPLEX (민간복합)</option>
                             <option value="PROMOTION_DISTRICT">PROMOTION_DISTRICT (재정비촉진지구)</option>
+                            <option value="NON_REDEV">NON_REDEV (비정비사업 · 입주권 비대상)</option>
                           </select>
                         </div>
                         <div>

@@ -5,7 +5,18 @@ import { resolveCutoffComparisonRule } from '@/lib/rules/engine';
 export interface FreeLookupSignalInput {
   zone:
     | (Pick<ZoneLookupInfo, 'rightsCutoffDate' | 'isToheoje'> &
-        Partial<Pick<ZoneLookupInfo, 'projectLaw' | 'cutoffTriggerType'>>)
+        Partial<
+          Pick<
+            ZoneLookupInfo,
+            | 'projectLaw'
+            | 'cutoffTriggerType'
+            | 'baseDateCompareTarget'
+            | 'hasConstructionStartException'
+            | 'inclusionStatus'
+            | 'verifiedStatus'
+            | 'subType'
+          >
+        >)
     | null;
   building:
     | (Pick<
@@ -79,10 +90,11 @@ export function calcUtcDaysDiff(fromIso: string, toIso: string): number | null {
 export function evaluateFreeLookupSignals(
   input: FreeLookupSignalInput
 ): FreeLookupSignalSummary {
+  const isNonRedev = input.zone?.projectLaw === 'NON_REDEV';
   const cutoffIso = normalizeIsoDate(input.zone?.rightsCutoffDate);
   const approvalIso = normalizeIsoDate(input.building?.approvalDate);
   const exceededDays =
-    cutoffIso && approvalIso ? calcUtcDaysDiff(cutoffIso, approvalIso) : null;
+    !isNonRedev && cutoffIso && approvalIso ? calcUtcDaysDiff(cutoffIso, approvalIso) : null;
   const isApprovalAfterCutoff = exceededDays !== null && exceededDays > 0;
 
   const isUnitPending = Boolean(input.building?.requiresUnitSelection);
@@ -96,11 +108,21 @@ export function evaluateFreeLookupSignals(
   const topRedBanners: FreeLookupBanner[] = [];
   const amberNotices: FreeLookupBanner[] = [];
 
+  if (isNonRedev) {
+    topRedBanners.push({
+      id: 'non-redev-zone',
+      level: 'red',
+      text: '비정비사업 구역 감지: 이 구역은 일반 재개발·모아타운(조합원 입주권 부여 방식)이 아닌 비정비사업(지구단위계획·역세권 활성화·청년안심주택 등)으로 분류됩니다. 매수해도 새 아파트 조합원 입주권이 자동으로 나오지 않으므로 구청 도시계획과에서 사업 방식을 반드시 확인하세요.',
+    });
+  }
+
   if (isApprovalAfterCutoff && cutoffIso && exceededDays !== null) {
     const ruleSpec = resolveCutoffComparisonRule({
       projectLaw: input.zone?.projectLaw ?? 'URBAN_REDEV',
       rightsCutoffDate: cutoffIso,
       cutoffTriggerType: input.zone?.cutoffTriggerType ?? null,
+      baseDateCompareTarget: input.zone?.baseDateCompareTarget ?? null,
+      hasConstructionStartException: input.zone?.hasConstructionStartException,
     });
     const basisDetail =
       ruleSpec.mode === 'CONSTRUCTION_START_EXEMPTION'
@@ -125,16 +147,32 @@ export function evaluateFreeLookupSignals(
     });
   }
 
+  if (input.zone?.inclusionStatus === 'BORDER_TOUCH') {
+    amberNotices.push({
+      id: 'border-touch-caution',
+      level: 'amber',
+      text: '구역 경계선 10m 인접 필지: 서울플랜+ 공간정보(참고 도면) 기준 구역 경계에 맞닿아 있어 제척·편입 변동 가능성이 있습니다. 관할 구청 최종 고시 도면에서 지번 포함 여부를 반드시 확인하세요.',
+    });
+  }
+
   if (input.zone?.isToheoje) {
     amberNotices.push({
       id: 'toheoje-live-in',
       level: 'amber',
-      text: '토허제 실거주 2년 필수 구역: 갭투자(전세 승계) 불가 조건 및 허가 요건 충돌을 2단계에서 점검합니다.',
+      text: '토허제 실거주 2년 필수 구역: 갭투자(전세 승계) 불가 조건 및 허가 대상 대지지분(주거 6㎡·상업/공업 15㎡ 초과) 요건을 2단계에서 점검합니다.',
+    });
+  }
+
+  if (input.zone?.verifiedStatus === 'MASTER_SYNCED' && !cutoffIso && !isNonRedev) {
+    amberNotices.push({
+      id: 'master-synced-layer2-pending',
+      level: 'amber',
+      text: '서울플랜+ 공간 경계 매칭 완료(고시 기준일 개별 확인 필요): 공식 공간정보 구역계 안에 위치하지만, 개별 서울시보 고시 기준일·토허제 세부 항목이 아직 수동 검수 전이므로 관할 구청 주거정비과와 서울시보 원문을 함께 확인하세요.',
     });
   }
 
   const approvalYear = approvalIso ? Number(approvalIso.slice(0, 4)) : null;
-  if (!isApprovalAfterCutoff) {
+  if (!isApprovalAfterCutoff && !isNonRedev) {
     if (cutoffIso && approvalIso) {
       if (approvalYear && (approvalYear <= 2003 || approvalYear >= 2021)) {
         amberNotices.push({
@@ -143,7 +181,7 @@ export function evaluateFreeLookupSignals(
           text: '전환·신축 시점 정밀 대조 필요: 서울시 도시정비조례 전환 부칙 및 권리산정기준일 전후 지분 쪼개기·다가구→다세대 전환 이력을 등기부로 확인하세요.',
         });
       }
-    } else if (!cutoffIso && !input.isUnassignedZone) {
+    } else if (!cutoffIso && !input.isUnassignedZone && input.zone?.verifiedStatus !== 'MASTER_SYNCED') {
       amberNotices.push({
         id: 'retroactive-cutoff-caution',
         level: 'amber',
@@ -153,7 +191,7 @@ export function evaluateFreeLookupSignals(
   }
 
   const hasRedSignal =
-    isApprovalAfterCutoff || isGeunsaeng || Boolean(input.isRoadParcelToheoje);
+    isNonRedev || isApprovalAfterCutoff || isGeunsaeng || Boolean(input.isRoadParcelToheoje);
 
   return {
     cutoffIso,

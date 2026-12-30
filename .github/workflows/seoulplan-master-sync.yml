@@ -1,0 +1,30 @@
+name: Seoul Plan+ Layer 1 Master & Polygon Bulk Sync
+
+on:
+  schedule:
+    # 분기별 15일 13:00 KST (UTC 04:00) — 서울 열린데이터광장 분기/반기 갱신 직후 자동 동기화
+    - cron: '0 4 15 3,6,9,12 *'
+  workflow_dispatch:
+
+jobs:
+  sync-layer1-master:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Layer 1 Seoul Plan+ Master & Polygon Bulk Sync
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SEOUL_OPEN_DATA_API_KEY: ${{ secrets.SEOUL_OPEN_DATA_API_KEY }}
+        run: node scripts/sync-seoulplan-master.mjs

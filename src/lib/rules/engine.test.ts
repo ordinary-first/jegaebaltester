@@ -637,6 +637,10 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
       makeCleanBaseInput(),
       makeCleanBaseInput({ exclusiveAreaM2: 0, exclusiveUsage: 'LAND_ONLY', landShareM2: 20 }),
       makeCleanBaseInput({ hasViolationFlag: true, projectLaw: 'PROMOTION_DISTRICT', isRetentionZone: true, permitDate: '2012-01-01', exclusiveAreaM2: 28 }),
+      makeCleanBaseInput({ projectLaw: 'NON_REDEV' }),
+      makeCleanBaseInput({ projectLaw: 'PRIVATE_COMPLEX', rightsCutoffDate: '2026-03-01', preservationRegDate: '2026-06-01' }),
+      makeCleanBaseInput({ isToheoje: true, toheojeScope: 'ALL', isResidentialPurchase: false, landShareM2: 5.5, toheojeAreaThresholdM2: 6 }),
+      makeCleanBaseInput({ zoneVerifiedStatus: 'MASTER_SYNCED', rightsCutoffDate: null }),
     ];
     const forbiddenRe = /\b(?:RED|ORANGE|PASS|R0[1-9]|R1[0-7]|X0[1-4])\b|도정법|도촉법|오파싱|m²/;
     for (const sc of scenarios) {
@@ -650,5 +654,95 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
         expect(text, `Forbidden token in ${xc.code}`).not.toMatch(forbiddenRe);
       }
     }
+  });
+
+  // === 하이브리드 DB & 5대 법률 + NON_REDEV 패치 테스트 (H-T01 ~ H-T05) ===
+
+  it('H-T01: 민간 도심복합개발(PRIVATE_COMPLEX) 권리산정기준일 초과 신축 시 R01 RED 및 도심복합개발법 제28조 판정', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'PRIVATE_COMPLEX',
+        rightsCutoffDate: '2026-03-01',
+        preservationRegDate: '2026-05-15',
+      })
+    );
+    const r01 = findRule(out.results, 'R01');
+    expect(r01.severity).toBe('RED');
+    expect(r01.lawRef).toContain('도심복합개발법 제28조');
+    expect(out.overallGrade).toBe('RED');
+  });
+
+  it('H-T02: 비정비사업(NON_REDEV: 지구단위계획·역세권활성화 등)은 R01을 오적용하지 않고 R17 RED로 1차 차단', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'NON_REDEV',
+        rightsCutoffDate: '2022-01-28',
+        preservationRegDate: '2024-01-01',
+      })
+    );
+    expect(findRule(out.results, 'R01').severity).toBe('PASS');
+    const r17 = findRule(out.results, 'R17');
+    expect(r17.severity).toBe('RED');
+    expect(r17.subFlags?.some((f) => f.code === 'NON_REDEV_NO_UNION_RIGHT')).toBe(true);
+    expect(out.overallGrade).toBe('RED');
+  });
+
+  it('H-T03: R14 토허제 법령 근거는 부동산 거래신고법 제10·11조이며, 기준면적(6㎡) 이하 소규모 지분은 ORANGE 확인으로 세분화', () => {
+    const underRes = evaluateAllRules(
+      makeCleanBaseInput({
+        isToheoje: true,
+        toheojeScope: 'ALL',
+        isResidentialPurchase: false,
+        landShareM2: 5.4,
+        toheojeAreaThresholdM2: 6,
+      })
+    );
+    const r14Under = findRule(underRes.results, 'R14');
+    expect(r14Under.lawRef).toContain('부동산 거래신고 등에 관한 법률');
+    expect(r14Under.lawRef).not.toContain('국계법 제118조');
+    expect(r14Under.severity).toBe('ORANGE');
+    expect(r14Under.subFlags?.some((f) => f.code === 'TOHEOJE_UNDER_THRESHOLD_VERIFY')).toBe(true);
+
+    const overRes = evaluateAllRules(
+      makeCleanBaseInput({
+        isToheoje: true,
+        toheojeScope: 'ALL',
+        isResidentialPurchase: false,
+        landShareM2: 18.2,
+        toheojeAreaThresholdM2: 6,
+      })
+    );
+    expect(findRule(overRes.results, 'R14').severity).toBe('RED');
+  });
+
+  it('H-T04: resolveCutoffComparisonRule이 Layer 2 컬럼(hasConstructionStartException / baseDateCompareTarget)을 최우선 반영', () => {
+    const withException = resolveCutoffComparisonRule({
+      projectLaw: 'MOA_TOWN',
+      rightsCutoffDate: '2026-11-15',
+      hasConstructionStartException: true,
+      baseDateCompareTarget: 'CONSTRUCTION_START',
+    });
+    expect(withException.mode).toBe('CONSTRUCTION_START_EXEMPTION');
+
+    const forcedPreservation = resolveCutoffComparisonRule({
+      projectLaw: 'MOA_TOWN',
+      rightsCutoffDate: '2023-05-01',
+      hasConstructionStartException: false,
+      baseDateCompareTarget: 'PRESERVATION_REG',
+    });
+    expect(forcedPreservation.mode).toBe('PRESERVATION_REG');
+  });
+
+  it('H-T05: Layer 1 폴리곤만 매칭된 MASTER_SYNCED 구역(기준일 미검수)은 R17 ORANGE로 구청 확인 경고', () => {
+    const out = evaluateAllRules(
+      makeCleanBaseInput({
+        projectLaw: 'URBAN_REDEV',
+        rightsCutoffDate: null,
+        zoneVerifiedStatus: 'MASTER_SYNCED',
+      })
+    );
+    const r17 = findRule(out.results, 'R17');
+    expect(r17.severity).toBe('ORANGE');
+    expect(r17.subFlags?.some((f) => f.code === 'LAYER2_NOTICE_UNVERIFIED')).toBe(true);
   });
 });

@@ -50,7 +50,7 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
   - `/rss.xml` (61개 항목 RSS 2.0), `/sitemap.xml` (66개 URL), `/robots.txt`
   - IndexNow 공개 키 + `POST /api/cron/indexnow` + GitHub Actions 정기 동기화 자동 호출
   - `layout.tsx` `WebSite`/`SoftwareApplication` JSON-LD + 네이버/구글 소유권 메타 환경변수 자동 지원
-- [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001`~`0005_funnel_events.sql` 전체 원격 적용, `seoul_zones` **50개 서울 핵심 정비구역(`VERIFIED` · 24개 자치구)** 시드 적재 완료
+- [x] **Supabase 원격 DB (`swcurvexznsnvtcstdgd`)**: `0001`~`0006_hybrid_zone_db.sql` 전체 원격 적용 완료 — **2-Layer 하이브리드 DB 라이브**(서울플랜+ `OA-22712` PostGIS 폴리곤 **2,776건** 적재, 활성 2,246곳 · `VERIFIED` 50곳 중 43곳 폴리곤 결합, `match_zones_by_point` 10m 경계 버퍼 매칭, `zone_patch_drafts` Layer 2 패치 큐 + `OA-23063` 서울시보 일간 API/PDF 파서 + `/admin/sync` 1클릭 패치·해제 승인 완료)
 - [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 서울 리전 `icn1`, 공개 접속 허용, GitHub `main` 자동 배포 연결)
 - [x] **래피드(Latpeed) 결제 및 정산 설정 완료**: 상품 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 카피·Webhook·수동 승인(`/admin/sync`) 완료, 판매자 정보·입금 계좌 등록 접수 완료(24시간 승인 대기), Pro 체험 12/27 자동 종료(카드 미등록·0원 무료 플랜 자동 전환)
 - [x] **국가법령정보센터(`open.law.go.kr`) & 텔레그램 경보 봇(`@jegaebaltester_alert_bot`)**: 실연동 및 테스트 검증 완료
@@ -58,6 +58,7 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 ### 남은 작업 (로컬 브라우저 로그인 필요)
 - [ ] **[LOCAL 브라우저]** 네이버 서치어드바이저 + 구글 서치콘솔에 `https://jegaebaltester.vercel.app` 소유권 등록(`NEXT_PUBLIC_NAVER_SITE_VERIFICATION`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` Vercel 등록·재배포) 및 `sitemap.xml`·`rss.xml` 최초 제출
 - [ ] **[운영자 확인]** 래피드 판매자 정보·입금 계좌 승인 완료(24시간 이내) 후 월 판매 한도 상향 확인 및 본인 카드 실결제 1건 E2E 최종 테스트
+- [ ] **[선택·서울 열린데이터광장 키]** `OA-23112`~`23115` 전체 메타 보강 및 `OA-23063` 15회차 확장 조회용 `SEOUL_OPEN_DATA_API_KEY`를 GitHub Actions Secrets에 추가 (미등록 상태에서도 SHP 전체 + 최신 5회차 서울시보는 정상 자동 작동)
 - [ ] **[선택·콘텐츠 배포]** 네이버 블로그·티스토리·카페에 10편 가이드의 요약·변형본 발행(정본 `/guides/[slug]` 또는 `/`로 링크 연결)
 
 ---

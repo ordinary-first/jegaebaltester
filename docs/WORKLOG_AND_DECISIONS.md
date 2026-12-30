@@ -11,9 +11,9 @@
 | :--- | :--- | :---: | :--- |
 | **GitHub** | `ordinary-first/jegaebaltester` (`main`) | **완료** | Vercel 자동 배포 연결됨 |
 | **Vercel 프로덕션** | 프로젝트 `jegaebaltester` (`prj_bbCAmx8gza7cBw6jFntlVEqiIovi`)<br>팀 `ordinaryindividuality-6666s-projects` (`team_oOdGXtnDKQ2tUyWaVTf3sKzJ`) | **라이브 (`READY`)** | URL: `https://jegaebaltester.vercel.app`<br>`ssoProtection: null` (공개 접속 허용 완료) |
-| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료 (0001~0005 적용)** | `0001`~`0005_funnel_events.sql` 전체 원격 적용 및 `seoul_zones` **50개 구역(`VERIFIED` · 24개 자치구 96% 커버)** 동기화 완료<br>원격 VM에 `SUPABASE_ACCESS_TOKEN` 연동됨(Management API로 DDL 직접 실행 가능) |
+| **Supabase DB** | 프로젝트 `swcurvexznsnvtcstdgd` (`eu-west-1`)<br>URL: `https://swcurvexznsnvtcstdgd.supabase.co` | **완료 (0001~0006 적용 · 하이브리드 DB 라이브)** | `0001`~`0006_hybrid_zone_db.sql` 전체 원격 적용 완료<br>`seoul_zones` **활성 2,246곳(검증 `VERIFIED` 50곳 + 서울플랜+ `MASTER_SYNCED` 2,196곳 · 총 폴리곤 2,776건 PostGIS 적재)** + `zone_patch_drafts` 패치 큐 + `match_zones_by_point` RPC 라이브<br>원격 VM에 `SUPABASE_ACCESS_TOKEN` 연동됨(Management API로 DDL 직접 실행 가능) |
 | **Vercel 환경변수 (19종 등록됨)** | 기존 18종 + `LATPEED_WEBHOOK_SECRET` | **완료** | 로컬에서는 `npx vercel env pull .env.local`로 즉시 내려받기 가능 |
-| **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | **완료** | `.github/workflows/seoul-gazette-sync.yml` 연동됨 |
+| **GitHub Actions Secrets (7종 등록됨)** | `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `APP_BASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (선택: `SEOUL_OPEN_DATA_API_KEY`) | **완료** | `.github/workflows/seoul-gazette-sync.yml`(Layer 2) + `.github/workflows/seoulplan-master-sync.yml`(Layer 1) 연동됨 |
 | **래피드(Latpeed) 결제** | `LATPEED_PRODUCT_SINGLE_URL` (`ppAbJ`), `LATPEED_PRODUCT_PACK3_URL` (`QRaKk`), `LATPEED_PRODUCT_UPGRADE_URL` (`YnnAR`), `LATPEED_WEBHOOK_SECRET` | **완료 (자동+수동 하이브리드 · 카피 동기화 완료)** | 상품 3종 마케팅 OS 카피 패치 반영·공개 노출 검증 완료, Webhook 연동 완료(12/27 Pro 체험까지 자동 해제, 이후 `/admin/sync` 1클릭 수동 승인 전환 가능, `DEMO-UNLOCK` 프로덕션 완전 차단) |
 | **국가법령정보센터** | `NATIONAL_LAW_OC` | **완료** | `open.law.go.kr` 가입·OPEN API 자동승인 완료, `/api/cron/law-diff` 10/10 스냅샷 적재 검증 완료 |
 | **텔레그램 경보 (선택)** | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (`@jegaebaltester_alert_bot`) | **완료** | Vercel + GitHub Actions Secrets 양쪽 등록 및 테스트 알림 발송 검증 완료 |
@@ -21,6 +21,47 @@
 ---
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
+
+### [2026-12-30 | REMOTE] 2-Layer 하이브리드 구역 DB(PostGIS 2,776 폴리곤) + 5대 법률·NON_REDEV 엔진 + OA-23063 Layer 2 패치 큐(Phase A+B) 완수
+
+#### 1) 변경사항
+- **하이브리드 DB 스키마 마이그레이션 및 실운영 DB 원격 적용 (`supabase/migrations/0006_hybrid_zone_db.sql`)**:
+  - `seoul_zones`: `project_law`에 `NON_REDEV`(비정비사업 1차 필터) 추가, `verified_status`에 `MASTER_SYNCED`(Layer 1 공간 마스터 전용 · pSEO 미노출) 추가, Layer 1 컬럼(`external_source_key`, `external_source_dataset`, `source_sclas_code`, `source_propel_code`, `cleanup_url`, `boundary_source`, `boundary_updated_at`, `master_synced_at`) 및 Layer 2 컬럼(`base_date_compare_target`, `has_construction_start_exception`, `exception_clause_text`, `toheoje_area_threshold_m2`, `patch_updated_at`, `zone_lifecycle_status`) 추가 및 기존 50개 `VERIFIED` 구역 정합성 백필 완료.
+  - `zone_patch_drafts` 테이블 신설(`CREATE_ZONE` · `UPDATE_META` · `CANCEL_ZONE` 이벤트 패치 승인 큐, `dedup_key` 멱등성 보장, RLS 활성화) 및 `admin_sync_logs` 제약 확장(`MOLIT_NOTICE`, `TOHEOJE_SYNC`, `LAYER1_MASTER_SYNC`, `ZONE_PATCH_DRAFT`, `ZONE_CANCEL_DRAFT`, `SYNC_ERROR`).
+  - PostGIS RPC 2종 배포: `match_zones_by_point(p_lon, p_lat, p_buffer_meters)` (`ST_Covers` `INSIDE` > `ST_DWithin(10m)` `BORDER_TOUCH` + 개별 구역 > 촉진지구 전체 경계 `BZ401` > 비정비 > 도시재생활성화 `BZ604` + `VERIFIED` 우선 + 최소 면적 우선) 및 `upsert_seoul_zone_layer1(...)` (기존 `VERIFIED`의 Layer 2 판정 메타 절대 보호).
+- **법률 판정 엔진·타입·좌표 보존·PostGIS 공간 매칭 개편 (`src/lib/rules/constants.ts`, `src/lib/rules/types.ts`, `src/lib/rules/engine.ts`, `src/lib/external/vworld.ts`, `src/lib/external/lookupService.ts`, `src/app/api/inspect/route.ts`, `src/lib/reports/freeLookupSignals.ts`, `src/lib/reports/reportModel.ts`, `src/components/FreeLookupResultCard.tsx`, `src/lib/seo/zones.ts`)**:
+  - `vworld.ts`: `getCoord` 응답의 WGS84 `(lon, lat)` 보존 및 `vworld:v2:` 캐시 키 갱신.
+  - `lookupService.ts`: `parcel_zone_map` → `match_zones_by_point` PostGIS 1순위 공간 매칭 전환. 폴리곤 외부 일반 빌라를 같은 법정동의 타 구역 `INSIDE`로 강제 오매칭하던 구조 영구 폐기(`boundary_geom IS NULL` 미반영 구역은 지번 정확 일치 시에만 매칭, 그 외 `unmappedDongCandidates` 안내).
+  - `engine.ts`: `resolveCutoffComparisonRule`을 Layer 2 컬럼(`hasConstructionStartException`, `baseDateCompareTarget`)에 직결, `evaluateR01`에 `PRIVATE_COMPLEX`(도심복합개발법 제28조) 편입 및 `NON_REDEV` 분리, `evaluateR14` 법령 표기를 폐지된 `국계법 제118조` → **「부동산 거래신고 등에 관한 법률」 제10조·제11조**로 교정 및 대지지분 기준면적(`toheojeAreaThresholdM2` 6㎡/15㎡) 이하 시 `ORANGE` 확인 분기 추가, `evaluateR17`에 `NON_REDEV` `RED` 1차 차단 및 `MASTER_SYNCED` Layer 2 미검수 경고(`ORANGE`) 추가.
+- **Layer 1 서울플랜+ 마스터 & 폴리곤 Bulk Sync 구축·실행 (`scripts/sync-seoulplan-master.mjs`, `scripts/sync-seoulplan-master.d.mts`, `.github/workflows/seoulplan-master-sync.yml`, `package.json`)**:
+  - `OA-22712` SHP(`.zip`, `EPSG:5174` → `WGS84` `proj4` 변환, PostGIS PROJ 대비 오차 4cm 검증) + 선택적 `OA-23112`~`23115`(`vnBsnsNmtn`, `vnBsnsSmalNmtn`, `vnBsnsRrgnPrmt`, `vnBsnsSttAr`) 결합 스크립트 작성 및 실운영 Supabase 적재 완료(**2,776/2,776건 성공 · 실패 0건 · 기존 `VERIFIED` 50곳 중 43곳 공간 폴리곤 자동 결합 · 준공 완료 537건 `COMPLETED` 격리**).
+- **Layer 2 이벤트 고시 패치 파이프라인 & `/admin/sync` 1클릭 승인 UI/API (`scripts/sync-seoul-gazette.mjs`, `scripts/sync-seoul-gazette.d.mts`, `.github/workflows/seoul-gazette-sync.yml`, `src/app/api/admin/sync/route.ts`, `src/app/admin/sync/page.tsx`)**:
+  - 죽은 `event.seoul.go.kr`(`HTTP 404`) 크롤링 폐기 → **`OA-23063`(`seoulCnMst`) 서울시보 일간 Open API + 공식 PDF `pdfjs-dist` 목차 사전필터 파싱 + 국토부 도심공공복합 공고 + 서울시 토허제 현황(`land.seoul.go.kr`)** 3원화 수집기 + `gemini-3.5-flash-lite` 구조화 패치 추출(`CREATE_ZONE` · `UPDATE_META` · `CANCEL_ZONE`)로 전면 교체. 침묵 실패 제거(오류 시 `admin_sync_logs(SYNC_ERROR)` + 텔레그램 경보 + 전체 실패 시 non-zero 종료).
+  - `/admin/sync`에 **고시 패치·해제 승인 탭**과 상단 하이브리드 DB 현황(검증 발행 · 공간 폴리곤 · 대기 패치 수) 추가, `APPLY_PATCH_DRAFT` / `DISMISS_PATCH_DRAFT` 1클릭 승인·해제 반영 구현.
+- **회귀 테스트 확장 (`src/lib/rules/engine.test.ts`, `src/lib/external/lookup.test.ts`, `src/lib/reports/freeLookupSignals.test.ts`, `src/lib/external/hybridSync.test.ts`)**: `H-T01~H-T05`, PostGIS 선택기, `NON_REDEV`/`BORDER_TOUCH`/`MASTER_SYNCED` 신호, 서울플랜+ 코드·서울시보 PDF 파싱 테스트 등 11건 추가.
+
+#### 2) 진행사항
+- **완료**:
+  - 실운영 Supabase DB(`swcurvexznsnvtcstdgd`)에 `0006_hybrid_zone_db.sql` 적용 및 Layer 1 2,776 폴리곤 적재 완료
+  - 실운영 PostGIS 매칭 검증 통과: 동일 영등포구 신길동 내 `신길15구역(PUBLIC_COMPLEX)`·`신길16-2구역(URBAN_REDEV)` 정확 분리, `사당17구역`·`사당동 모아타운` 정확 분리, `서빙고역/삼각지역/왕십리역B(NON_REDEV)` 정확 매칭, `강남 테헤란로` 구역 외 `0건` 확인
+  - 실운영 Layer 2 `sync-seoul-gazette.mjs` 실행 검증 통과(`OA-23063` 3개 최신 서울시보 PDF 스캔 + 국토부 + 토허제 정상 완료)
+  - `npm run typecheck && npm run test && npm run build`: **TypeScript strict 0건 / Vitest 14파일 95/95 PASS (`engine.test.ts` 45/45 포함) / Next.js 88/88 SSG 빌드 통과(pSEO 50구역 슬림 유지)**
+- **다음 남은 항목**:
+  - (선택) 서울 열린데이터광장 인증키 발급 시 GitHub Actions Secrets에 `SEOUL_OPEN_DATA_API_KEY` 등록(미등록 시에도 `OA-22712` SHP 전체 다운로드 및 `OA-23063` `sample` 키 최신 5회차 일간 스캔은 무중단 정상 작동)
+  - 기존 로컬 브라우저 작업(네이버 서치어드바이저·구글 서치콘솔 소유권 등록 및 래피드 실결제 1건 E2E) 유지
+
+#### 3) 결정 사유 (Why)
+- 2026년 12월 기준 공공데이터 팩트체크 결과 `OA-2253`은 `2025.11.12` 영구 종료되었고, 서울플랜+ 현황은 `OA-23112`~`23115` 4종으로 분리되어 있으며, `OA-22712` SHP(`.prj` = `EPSG:5174`)에 `BZ502`(도심공공복합 34곳)와 비정비사업(`BZ302`/`BZ303`/`BZ306`/`BZ604`) 및 준공 완료 구역까지 모두 들어 있음을 확인했다.
+- `MASTER_SYNCED` 상태를 `VERIFIED`와 분리해 2,776개 폴리곤을 PostGIS 매칭에는 즉시 투입하되, pSEO(`/zones`, `/sitemap.xml`)는 Layer 2 검증이 끝난 50개+ 구역만 노출함으로써 얇은 페이지 양산에 따른 SEO 페널티를 방지했다.
+- `OA-23063`(`seoulCnMst`) 공식 일간 API가 `2026.08.31` 신규 개방된 것을 확인해 깨진 HTML 크롤링을 공식 PDF 파싱으로 전면 대체했다.
+
+#### 4) 주의사항 (Gotchas)
+- `OA-22712` SHP 좌표계는 `EPSG:5179`가 아니라 **`EPSG:5174`(Bessel 1841, 중부원점 보정 `127.0028902777778`)**이다. `proj4` 문자열의 `+towgs84=-115.80,474.99,674.11,1.16,-2.31,-1.63,6.43`을 임의 변경하면 약 300m 위치 오차가 발생하므로 절대 수정하지 말 것.
+- `seoul_zones`의 `BZ401`(재정비촉진지구 전체 경계)과 `BZ604`(도시재생활성화지역)는 개별 구역 폴리곤을 감싸는 광역 래퍼이므로 `match_zones_by_point`의 Tier 0~3 우선순위 정렬을 유지해야 한다.
+- `scripts/sync-seoul-gazette.mjs`는 프로젝트 표준 Gemini 모델(`process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'`)을 사용한다(`gemini-2.5-flash`는 신규 사용자 대상 종료로 404 반환됨).
+- `VERIFIED` 50곳 중 7곳(최근 신규 후보지 등)은 `2026.09` 반기 `OA-22712` SHP에 아직 미반영(`boundary_geom IS NULL`)이므로, `lookupService.ts`의 `unmappedDongCandidates` + exact jibun(`score >= 60`) 보완 로직을 유지해야 한다.
+
+---
 
 ### [2026-12-27 | LOCAL] 17대 법령·조례·판례 3차 전수 교차 감사 및 8대 핵심 결함 통합 수정
 

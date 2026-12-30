@@ -246,6 +246,12 @@ export async function POST(req: Request) {
       isDelayedOver3YrAfterStart: zone?.isDelayedOver3YrAfterStart ?? false,
       hasCutoffLitigation: zone?.hasCutoffLitigation ?? false,
       cutoffTriggerType: zone?.cutoffTriggerType ?? null,
+      baseDateCompareTarget: zone?.baseDateCompareTarget ?? null,
+      hasConstructionStartException: zone?.hasConstructionStartException ?? false,
+      exceptionClauseText: zone?.exceptionClauseText ?? null,
+      toheojeAreaThresholdM2: zone?.toheojeAreaThresholdM2 ?? null,
+      zoneVerifiedStatus: zone?.verifiedStatus ?? null,
+      zoneSubType: zone?.subType ?? null,
       isOfficiallyListedZone: zone !== null,
 
       permitDate: building?.permitDate ?? null,

@@ -13,6 +13,8 @@ export interface VworldParcelInfo {
   jibun: string;
   landCategory: string; // '대', '도', '잡' 등
   totalLandAreaM2: number | null;
+  lon: number | null; // WGS84 경도 (PostGIS Point-in-Polygon 매칭용)
+  lat: number | null; // WGS84 위도 (PostGIS Point-in-Polygon 매칭용)
   source: 'VWORLD_LIVE' | 'CACHE' | 'SEOUL_FALLBACK';
 }
 
@@ -197,9 +199,9 @@ export async function lookupParcelByAddress(
     };
   }
 
-  const normalizedKey = `vworld:addr:${address}`;
+  const normalizedKey = `vworld:v2:addr:${address}`;
   const cached = await readCache(normalizedKey);
-  if (cached) {
+  if (cached && (cached.lon !== undefined || !process.env.VWORLD_API_KEY)) {
     if (!isSeoulPnu(cached.pnu)) {
       return {
         ok: false,
@@ -209,7 +211,14 @@ export async function lookupParcelByAddress(
         },
       };
     }
-    return { ok: true, data: cached };
+    return {
+      ok: true,
+      data: {
+        ...cached,
+        lon: typeof cached.lon === 'number' && Number.isFinite(cached.lon) ? cached.lon : null,
+        lat: typeof cached.lat === 'number' && Number.isFinite(cached.lat) ? cached.lat : null,
+      },
+    };
   }
 
   const apiKey = process.env.VWORLD_API_KEY;
@@ -377,6 +386,11 @@ export async function lookupParcelByAddress(
             // 지목 조회 실패 시 기본값 유지
           }
 
+          const parsedLon = pt?.x ? Number(pt.x) : NaN;
+          const parsedLat = pt?.y ? Number(pt.y) : NaN;
+          const lon = Number.isFinite(parsedLon) ? parsedLon : null;
+          const lat = Number.isFinite(parsedLat) ? parsedLat : null;
+
           const result: VworldParcelInfo = {
             pnu,
             fullAddress: fullText,
@@ -386,10 +400,12 @@ export async function lookupParcelByAddress(
             jibun: jibunRaw,
             landCategory,
             totalLandAreaM2,
+            lon,
+            lat,
             source: 'VWORLD_LIVE',
           };
           await writeCache(normalizedKey, result);
-          await writeCache(`vworld:${pnu}`, result);
+          await writeCache(`vworld:v2:${pnu}`, result);
           return { ok: true, data: result };
         }
       }
@@ -474,6 +490,8 @@ function resolveSeoulFallbackAddress(address: string): Result<VworldParcelInfo> 
       jibun,
       landCategory: isRoad ? '도' : '대',
       totalLandAreaM2: 248.2,
+      lon: null,
+      lat: null,
       source: 'SEOUL_FALLBACK',
     },
   };

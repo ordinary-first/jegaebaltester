@@ -34,6 +34,7 @@ const AdminActionSchema = z.discriminatedUnion('action', [
       'PUBLIC_COMPLEX',
       'PRIVATE_COMPLEX',
       'PROMOTION_DISTRICT',
+      'NON_REDEV',
     ]),
     currentStage: z.enum([
       'PRE_CANDIDATE',
@@ -45,14 +46,28 @@ const AdminActionSchema = z.discriminatedUnion('action', [
       'MGMT_DISPOSAL',
     ]),
     rightsCutoffDate: z.string().nullable(),
+    baseDateCompareTarget: z
+      .enum(['PRESERVATION_REG', 'CONSTRUCTION_START', 'SALE_ACQUISITION', 'UNKNOWN'])
+      .optional(),
+    hasConstructionStartException: z.boolean().optional(),
+    exceptionClauseText: z.string().nullable().optional(),
     isToheoje: z.boolean(),
     toheojeScope: z.enum(['ALL', 'ROAD_ONLY', 'NONE']),
     toheojeUntil: z.string().nullable(),
+    toheojeAreaThresholdM2: z.number().nullable().optional(),
     sourceNoticeNo: z.string().nullable().optional(),
   }),
   z.object({
     action: z.literal('DISMISS_ZONE'),
     zoneId: z.string().uuid(),
+  }),
+  z.object({
+    action: z.literal('APPLY_PATCH_DRAFT'),
+    patchId: z.string().uuid(),
+  }),
+  z.object({
+    action: z.literal('DISMISS_PATCH_DRAFT'),
+    patchId: z.string().uuid(),
   }),
   z.object({
     action: z.literal('RESOLVE_LOG'),
@@ -85,48 +100,71 @@ export async function GET() {
     return NextResponse.json({
       adminEmail,
       draftZones: [],
+      patchDrafts: [],
       syncLogs: [],
       verifiedZoneCount: 0,
+      polygonZoneCount: 0,
       recentOrders: [],
       recentReports: [],
       funnelSummary: await getAdminFunnelSummary(),
     });
   }
 
-  const [draftsRes, logsRes, verifiedCountRes, ordersRes, reportsRes, funnelSummary] =
-    await Promise.all([
-      supabase
-        .from('seoul_zones')
-        .select('*')
-        .eq('verified_status', 'AI_DRAFT')
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('admin_sync_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(50),
-      supabase
-        .from('seoul_zones')
-        .select('zone_id', { count: 'exact', head: true })
-        .eq('verified_status', 'VERIFIED'),
-      supabase
-        .from('orders')
-        .select('order_id, report_id, plan_type, amount_krw, status, redeem_code, total_credits, remaining_credits, buyer_email, paid_at, created_at')
-        .order('created_at', { ascending: false })
-        .limit(30),
-      supabase
-        .from('audit_reports')
-        .select('report_id, full_address, unit_name, overall_grade, is_unlocked, created_at')
-        .order('created_at', { ascending: false })
-        .limit(30),
-      getAdminFunnelSummary(),
-    ]);
+  const [
+    draftsRes,
+    patchDraftsRes,
+    logsRes,
+    verifiedCountRes,
+    polygonCountRes,
+    ordersRes,
+    reportsRes,
+    funnelSummary,
+  ] = await Promise.all([
+    supabase
+      .from('seoul_zones')
+      .select('*')
+      .eq('verified_status', 'AI_DRAFT')
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('zone_patch_drafts')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(60),
+    supabase
+      .from('admin_sync_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50),
+    supabase
+      .from('seoul_zones')
+      .select('zone_id', { count: 'exact', head: true })
+      .eq('verified_status', 'VERIFIED')
+      .eq('zone_lifecycle_status', 'ACTIVE'),
+    supabase
+      .from('seoul_zones')
+      .select('zone_id', { count: 'exact', head: true })
+      .not('boundary_geom', 'is', null)
+      .eq('zone_lifecycle_status', 'ACTIVE'),
+    supabase
+      .from('orders')
+      .select('order_id, report_id, plan_type, amount_krw, status, redeem_code, total_credits, remaining_credits, buyer_email, paid_at, created_at')
+      .order('created_at', { ascending: false })
+      .limit(30),
+    supabase
+      .from('audit_reports')
+      .select('report_id, full_address, unit_name, overall_grade, is_unlocked, created_at')
+      .order('created_at', { ascending: false })
+      .limit(30),
+    getAdminFunnelSummary(),
+  ]);
 
   return NextResponse.json({
     adminEmail,
     draftZones: draftsRes.data ?? [],
+    patchDrafts: patchDraftsRes.data ?? [],
     syncLogs: logsRes.data ?? [],
     verifiedZoneCount: verifiedCountRes.count ?? 0,
+    polygonZoneCount: polygonCountRes.count ?? 0,
     recentOrders: ordersRes.data ?? [],
     recentReports: reportsRes.data ?? [],
     funnelSummary,
@@ -206,11 +244,24 @@ export async function POST(req: Request) {
           project_law: act.projectLaw,
           current_stage: act.currentStage,
           rights_cutoff_date: act.rightsCutoffDate || null,
+          ...(act.baseDateCompareTarget
+            ? { base_date_compare_target: act.baseDateCompareTarget }
+            : {}),
+          ...(typeof act.hasConstructionStartException === 'boolean'
+            ? { has_construction_start_exception: act.hasConstructionStartException }
+            : {}),
+          ...(act.exceptionClauseText !== undefined
+            ? { exception_clause_text: act.exceptionClauseText || null }
+            : {}),
           is_toheoje: act.isToheoje,
           toheoje_scope: act.toheojeScope,
           toheoje_until: act.toheojeUntil || null,
+          ...(act.toheojeAreaThresholdM2 !== undefined
+            ? { toheoje_area_threshold_m2: act.toheojeAreaThresholdM2 }
+            : {}),
           source_notice_no: act.sourceNoticeNo ?? null,
           verified_status: 'VERIFIED',
+          patch_updated_at: new Date().toISOString(),
         })
         .eq('zone_id', act.zoneId);
 
@@ -236,6 +287,171 @@ export async function POST(req: Request) {
         .update({ status: 'DISMISSED' })
         .eq('linked_zone_id', act.zoneId);
       return NextResponse.json({ ok: true, status: 'ARCHIVED' });
+    }
+
+    if (act.action === 'APPLY_PATCH_DRAFT') {
+      const { data: draft, error: fetchErr } = await supabase
+        .from('zone_patch_drafts')
+        .select('*')
+        .eq('patch_id', act.patchId)
+        .maybeSingle();
+
+      if (fetchErr || !draft) {
+        return NextResponse.json(
+          { error: 'PATCH_NOT_FOUND', message: '해당 고시 패치 초안을 찾을 수 없습니다.' },
+          { status: 404 }
+        );
+      }
+
+      const patch = (draft.proposed_patch_json ?? {}) as Record<string, unknown>;
+      const nowIso = new Date().toISOString();
+      let appliedZoneId: string | null = (draft.target_zone_id as string | null) ?? null;
+
+      if (draft.patch_action === 'CANCEL_ZONE' && appliedZoneId) {
+        const { error: cancelErr } = await supabase
+          .from('seoul_zones')
+          .update({
+            zone_lifecycle_status: 'CANCELLED',
+            verified_status: 'ARCHIVED',
+            source_notice_no: String(draft.source_notice_no),
+            source_notice_url: (draft.source_notice_url as string | null) ?? null,
+            patch_updated_at: nowIso,
+          })
+          .eq('zone_id', appliedZoneId);
+
+        if (cancelErr) {
+          return NextResponse.json({ error: 'DB_ERROR', message: cancelErr.message }, { status: 500 });
+        }
+      } else if (draft.patch_action === 'UPDATE_META' && appliedZoneId) {
+        const updatePayload: Record<string, unknown> = {
+          verified_status: 'VERIFIED',
+          source_notice_no: String(draft.source_notice_no),
+          patch_updated_at: nowIso,
+        };
+        if (draft.source_notice_url) updatePayload.source_notice_url = draft.source_notice_url;
+        const allowedFields = [
+          'project_law',
+          'current_stage',
+          'rights_cutoff_date',
+          'base_date_compare_target',
+          'has_construction_start_exception',
+          'exception_clause_text',
+          'is_toheoje',
+          'toheoje_scope',
+          'toheoje_until',
+          'toheoje_area_threshold_m2',
+        ] as const;
+        for (const key of allowedFields) {
+          if (patch[key] !== undefined && patch[key] !== null) {
+            updatePayload[key] = patch[key];
+          }
+        }
+        if (patch.base_date_compare_target === 'CONSTRUCTION_START' || patch.has_construction_start_exception === true) {
+          updatePayload.cutoff_trigger_type = 'CONSTRUCTION_START_EXEMPTION';
+        } else if (patch.base_date_compare_target === 'PRESERVATION_REG') {
+          updatePayload.cutoff_trigger_type = 'PRESERVATION_REG';
+        }
+
+        const { error: updErr } = await supabase
+          .from('seoul_zones')
+          .update(updatePayload)
+          .eq('zone_id', appliedZoneId);
+
+        if (updErr) {
+          return NextResponse.json({ error: 'DB_ERROR', message: updErr.message }, { status: 500 });
+        }
+      } else {
+        // CREATE_ZONE (신규 구역 생성 & VERIFIED 발행)
+        const guCode = typeof patch.gu_code === 'string' ? patch.gu_code : null;
+        const guName = typeof patch.gu_name === 'string' ? patch.gu_name : (draft.gu_name as string | null);
+        const dongName = typeof patch.dong_name === 'string' ? patch.dong_name : (draft.dong_name as string | null);
+        if (!guCode || !guName || !dongName) {
+          return NextResponse.json(
+            { error: 'INVALID_PATCH_PAYLOAD', message: '신규 구역 생성에 필요한 자치구·법정동 코드가 누락되었습니다.' },
+            { status: 400 }
+          );
+        }
+
+        const { data: created, error: insErr } = await supabase
+          .from('seoul_zones')
+          .insert({
+            gu_code: guCode,
+            gu_name: guName,
+            dong_name: dongName,
+            zone_name: String(patch.zone_name ?? draft.target_zone_name),
+            project_law: String(patch.project_law ?? 'URBAN_REDEV'),
+            current_stage: String(patch.current_stage ?? 'CANDIDATE'),
+            rights_cutoff_date: (patch.rights_cutoff_date as string | null) ?? null,
+            cutoff_basis_type: patch.rights_cutoff_date ? 'INDIVIDUAL_NOTICE' : null,
+            base_date_compare_target: String(patch.base_date_compare_target ?? 'UNKNOWN'),
+            has_construction_start_exception: Boolean(patch.has_construction_start_exception),
+            exception_clause_text: (patch.exception_clause_text as string | null) ?? null,
+            cutoff_trigger_type:
+              patch.base_date_compare_target === 'CONSTRUCTION_START'
+                ? 'CONSTRUCTION_START_EXEMPTION'
+                : 'PRESERVATION_REG',
+            is_toheoje: Boolean(patch.is_toheoje),
+            toheoje_scope: String(patch.toheoje_scope ?? (patch.is_toheoje ? 'ALL' : 'NONE')),
+            toheoje_until: (patch.toheoje_until as string | null) ?? null,
+            toheoje_area_threshold_m2:
+              typeof patch.toheoje_area_threshold_m2 === 'number'
+                ? patch.toheoje_area_threshold_m2
+                : patch.is_toheoje
+                  ? 6.0
+                  : null,
+            is_speculative_zone: true,
+            source_notice_no: String(draft.source_notice_no),
+            source_notice_url: (draft.source_notice_url as string | null) ?? null,
+            verified_status: 'VERIFIED',
+            zone_lifecycle_status: 'ACTIVE',
+            patch_updated_at: nowIso,
+          })
+          .select('zone_id')
+          .single();
+
+        if (insErr || !created) {
+          return NextResponse.json(
+            { error: 'DB_ERROR', message: insErr?.message ?? '신규 구역 생성에 실패했습니다.' },
+            { status: 500 }
+          );
+        }
+        appliedZoneId = created.zone_id as string;
+      }
+
+      await supabase
+        .from('zone_patch_drafts')
+        .update({
+          review_status: 'APPLIED',
+          target_zone_id: appliedZoneId,
+          reviewed_by: adminEmail,
+          reviewed_at: nowIso,
+        })
+        .eq('patch_id', act.patchId);
+
+      await supabase
+        .from('admin_sync_logs')
+        .update({ status: 'APPROVED' })
+        .eq('target_ref', String(draft.source_notice_no));
+
+      return NextResponse.json({
+        ok: true,
+        status: 'APPLIED',
+        patchAction: draft.patch_action,
+        zoneId: appliedZoneId,
+      });
+    }
+
+    if (act.action === 'DISMISS_PATCH_DRAFT') {
+      const nowIso = new Date().toISOString();
+      await supabase
+        .from('zone_patch_drafts')
+        .update({
+          review_status: 'DISMISSED',
+          reviewed_by: adminEmail,
+          reviewed_at: nowIso,
+        })
+        .eq('patch_id', act.patchId);
+      return NextResponse.json({ ok: true, status: 'DISMISSED' });
     }
 
     if (act.action === 'RESOLVE_LOG') {

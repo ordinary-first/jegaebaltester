@@ -108,12 +108,24 @@ export interface CutoffComparisonRuleSpec {
  * - 신규 모아타운 (2026.10 모아통합기획 개편 이후): 소유권보존등기 접수일 기준 통합 강화
  */
 export function resolveCutoffComparisonRule(
-  input: Pick<RuleInput, 'projectLaw' | 'rightsCutoffDate' | 'cutoffTriggerType'>
+  input: Pick<
+    RuleInput,
+    | 'projectLaw'
+    | 'rightsCutoffDate'
+    | 'cutoffTriggerType'
+    | 'baseDateCompareTarget'
+    | 'hasConstructionStartException'
+  >
 ): CutoffComparisonRuleSpec {
   const cutoff = normalizeIsoDate(input.rightsCutoffDate);
   const trigger = (input.cutoffTriggerType ?? '').trim().toUpperCase();
+  const compareTarget = (input.baseDateCompareTarget ?? '').trim().toUpperCase();
 
-  if (trigger === 'CONSTRUCTION_START_EXEMPTION') {
+  if (
+    input.hasConstructionStartException === true ||
+    compareTarget === 'CONSTRUCTION_START' ||
+    trigger === 'CONSTRUCTION_START_EXEMPTION'
+  ) {
     return {
       mode: 'CONSTRUCTION_START_EXEMPTION',
       isNewMoaReform: false,
@@ -125,6 +137,7 @@ export function resolveCutoffComparisonRule(
 
   if (input.projectLaw === 'MOA_TOWN') {
     const isNewMoaReform =
+      compareTarget === 'PRESERVATION_REG' ||
       trigger === 'PRESERVATION_REG' ||
       Boolean(cutoff && compareIsoDate(cutoff, SEOUL_ORDINANCE_DATES.MOA_REFORM_2026_10) >= 0);
 
@@ -150,20 +163,26 @@ export function resolveCutoffComparisonRule(
   return {
     mode: 'PRESERVATION_REG',
     isNewMoaReform: false,
-    basisLabel: '소유권보존등기일 (구분소유 확보 기준)',
+    basisLabel:
+      input.projectLaw === 'PRIVATE_COMPLEX'
+        ? '소유권보존등기일 (도심복합개발법 제28조 기준)'
+        : '소유권보존등기일 (구분소유 확보 기준)',
     shortDateLabel: '소유권보존등기일',
     lawRef:
       input.projectLaw === 'PROMOTION_DISTRICT'
         ? '도시재정비촉진법 제33조 / 도시정비법 제77조 (권리산정기준일)'
-        : '도시정비법 제77조 제1항 제4호 / 서울시보 권리산정기준일 고시',
+        : input.projectLaw === 'PRIVATE_COMPLEX'
+          ? '도심복합개발법 제28조 (권리산정기준일) / 서울시보 고시'
+          : '도시정비법 제77조 제1항 제4호 / 서울시보 권리산정기준일 고시',
   };
 }
 
 /**
- * R01 (v2.2): 사업 유형·고시 시점별 권리산정기준일 4시점(허가·착공·사용승인·소유권보존등기) 정밀 대조.
- * 1) 일반 재개발 / 신속통합기획 / 촉진지구: 소유권보존등기일 기준 (기준일 전 착공·준공이어도 보존등기 초과 시 원칙적 현금청산 위험 RED)
- * 2) 기존 모아타운 (2026.10 이전): 착공신고일 예외 단서 적용 (기준일 전 착공·후 준공/보존등기 시 조합설립인가 전 소유권 확보 조건 확인 ORANGE)
- * 3) 신규 모아타운 (2026.10 모아통합기획 개편 이후): 소유권보존등기 접수일 기준으로 통합 강화 (RED)
+ * R01 (v2.3): 사업 유형·고시 시점별 권리산정기준일 4시점(허가·착공·사용승인·소유권보존등기) 정밀 대조.
+ * 1) 일반 재개발 / 신속통합기획 / 촉진지구 / 민간 도심복합개발(제28조): 소유권보존등기일 기준
+ * 2) 기존 모아타운 (2026.10 이전 · 착공 예외 단서): 착공신고일 기준 (기준일 전 착공·후 보존등기 시 조합설립인가 전 소유권 확보 조건 확인)
+ * 3) 신규 모아타운 (2026.10 모아통합기획 개편 이후): 소유권보존등기 접수일 기준으로 통합 강화
+ * 4) 비정비사업(NON_REDEV): 정비사업 조합원 입주권 비대상이므로 사업유형 점검 항목으로 분리 안내
  */
 function evaluateR01(input: RuleInput): RuleResult {
   const cutoff = normalizeIsoDate(input.rightsCutoffDate);
@@ -172,10 +191,26 @@ function evaluateR01(input: RuleInput): RuleResult {
   const approvalDate = normalizeIsoDate(input.approvalDate);
   const preservationRegDate = normalizeIsoDate(input.preservationRegDate);
 
+  if (input.projectLaw === 'NON_REDEV') {
+    return {
+      ruleId: 'R01',
+      title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
+      severity: 'PASS',
+      outcomeType: 'NONE',
+      summary:
+        '정비사업(조합원 입주권 부여 방식)이 아닌 비정비사업 구역으로 분류되어 정비사업 권리산정기준일 대조 대상에 해당하지 않습니다. 사업 단계·유형 점검 항목의 비정비사업 경고를 반드시 확인하세요.',
+      actionGuide:
+        '비정비사업(지구단위계획·역세권 활성화 등)은 일반 재개발처럼 매수 시 조합원 입주권이 부여되지 않으므로 구청 도시계획과에서 사업 방식을 먼저 확인하세요.',
+      lawRef: '국토의 계획 및 이용에 관한 법률 / 서울시 도시계획사업 현황',
+      lawUrl: LAW_SOURCE_URLS.LAND_PLANNING_ACT,
+    };
+  }
+
   const isTargetLaw =
     input.projectLaw === 'URBAN_REDEV' ||
     input.projectLaw === 'MOA_TOWN' ||
-    input.projectLaw === 'PROMOTION_DISTRICT';
+    input.projectLaw === 'PROMOTION_DISTRICT' ||
+    input.projectLaw === 'PRIVATE_COMPLEX';
 
   const ruleSpec = resolveCutoffComparisonRule(input);
   const baseLawRef = ruleSpec.lawRef;
@@ -184,7 +219,9 @@ function evaluateR01(input: RuleInput): RuleResult {
       ? LAW_SOURCE_URLS.MOA_ACT
       : input.projectLaw === 'PROMOTION_DISTRICT'
         ? LAW_SOURCE_URLS.DOCHOK_ACT
-        : LAW_SOURCE_URLS.DOJUNG_ACT;
+        : input.projectLaw === 'PRIVATE_COMPLEX'
+          ? LAW_SOURCE_URLS.PRIVATE_COMPLEX_ACT
+          : LAW_SOURCE_URLS.DOJUNG_ACT;
 
   const hasAnyDate = Boolean(
     permitDate || constructionStartDate || approvalDate || preservationRegDate
@@ -315,10 +352,13 @@ function evaluateR01(input: RuleInput): RuleResult {
           title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
           severity: 'RED',
           outcomeType: 'CASH_OR_MERGED',
-          summary: `착공(${constructionStartDate})·사용승인(${approvalDate})은 권리산정기준일(${cutoff}) 이전이나, 소유권보존등기일(${preservationRegDate})이 기준일 다음 날 이후로 확인됩니다. 일반 재개발·신속통합기획 실무상 원칙적 현금청산 위험 대상이며(기준일 전 물리적 완공·사용승인에 따른 구분소유 성립 구제 여부는 구청 유권해석 확인 필수), 가계약 보류가 권고됩니다.`,
+          summary: `착공(${constructionStartDate})·사용승인(${approvalDate})은 권리산정기준일(${cutoff}) 이전이나, 소유권보존등기일(${preservationRegDate})이 기준일 다음 날 이후로 확인됩니다. 일반 재개발·신속통합기획·도심복합개발 실무상 원칙적 현금청산 위험 대상이며(기준일 전 물리적 완공·사용승인에 따른 구분소유 성립 구제 여부는 구청 유권해석 확인 필수), 가계약 보류가 권고됩니다.`,
           actionGuide:
             '가계약을 보류하고 관할 구청 주거정비과에 기준일 이전 사용승인·이후 보존등기 물건의 단독 분양자격 인정 여부를 서면으로 확인하세요.',
-          lawRef: '도시정비법 제77조 제1항 제4호 / 서울시보 고시 · 대법원 구분소유 성립 법리',
+          lawRef:
+            input.projectLaw === 'PRIVATE_COMPLEX'
+              ? baseLawRef
+              : '도시정비법 제77조 제1항 제4호 / 서울시보 고시 · 대법원 구분소유 성립 법리',
           lawUrl,
         };
       }
@@ -329,10 +369,13 @@ function evaluateR01(input: RuleInput): RuleResult {
           title: '권리산정기준일 4시점(허가·착공·승인·보존등기) 대조',
           severity: 'RED',
           outcomeType: 'CASH_OR_MERGED',
-          summary: `착공신고일(${constructionStartDate})은 권리산정기준일(${cutoff}) 이전이나, 법정 기준 시점인 소유권보존등기일(${preservationRegDate})${approvalAfter ? ` 및 사용승인일(${approvalDate})` : ''}이 기준일 다음 날 이후입니다. 일반 재개발·신속통합기획에서는 원칙적 현금청산 대상이며(상도15구역 착공 구제 처분 1심 취소 판결 리스크 존재), 가계약 보류가 권고됩니다.`,
+          summary: `착공신고일(${constructionStartDate})은 권리산정기준일(${cutoff}) 이전이나, 법정 기준 시점인 소유권보존등기일(${preservationRegDate})${approvalAfter ? ` 및 사용승인일(${approvalDate})` : ''}이 기준일 다음 날 이후입니다. 일반 재개발·신속통합기획·도심복합개발에서는 원칙적 현금청산 대상이며(상도15구역 착공 구제 처분 1심 취소 판결 리스크 존재), 가계약 보류가 권고됩니다.`,
           actionGuide:
             '관할 구청 고시 단서 및 관련 행정소송(상도15구역 등 기준일 전 착공 구제 취소 판결 동향) 확정 여부를 서면 확인하기 전 가계약을 보류하세요.',
-          lawRef: '도시정비법 제77조 / 서울시보 고시 (상도15구역 1심 판결 참조)',
+          lawRef:
+            input.projectLaw === 'PRIVATE_COMPLEX'
+              ? baseLawRef
+              : '도시정비법 제77조 / 서울시보 고시 (상도15구역 1심 판결 참조)',
           lawUrl,
         };
       }
@@ -1286,19 +1329,35 @@ function evaluateR13(input: RuleInput): RuleResult {
 }
 
 function evaluateR14(input: RuleInput): RuleResult {
-  const lawRef = '국계법 제118조 (토지거래허가구역) / 서울시보 고시';
-  const lawUrl = LAW_SOURCE_URLS.LAND_PLANNING_ACT;
+  const lawRef = '부동산 거래신고 등에 관한 법률 제10조·제11조 (토지거래허가구역) / 서울시보 고시';
+  const lawUrl = LAW_SOURCE_URLS.REAL_ESTATE_TX_ACT;
   const subFlags: RuleSubFlag[] = [];
   let severity: Severity = 'PASS';
 
-  // 1. 토허제 구역 비실거주(갭투자) 매수 차단
+  // 1. 토허제 구역 비실거주(갭투자) 매수 차단 (대지지분 기준면적 6㎡/15㎡ 이하 시 확인 분기)
   if (input.isToheoje && input.toheojeScope === 'ALL' && !input.isResidentialPurchase) {
-    severity = maxSeverity(severity, 'RED');
-    subFlags.push({
-      code: 'TOHEOJE_GAP_BLOCKED',
-      severity: 'RED',
-      message: `토지거래허가구역(전면 지정${input.toheojeUntil ? `, ~${input.toheojeUntil}` : ''})에서 2년 실거주 의무가 부과되므로 전세 갭투자가 원칙적으로 불가능합니다.`,
-    });
+    const threshold =
+      typeof input.toheojeAreaThresholdM2 === 'number' && input.toheojeAreaThresholdM2 > 0
+        ? input.toheojeAreaThresholdM2
+        : null;
+    const isUnderThreshold =
+      threshold !== null && input.landShareM2 > 0 && input.landShareM2 <= threshold;
+
+    if (isUnderThreshold) {
+      severity = maxSeverity(severity, 'ORANGE');
+      subFlags.push({
+        code: 'TOHEOJE_UNDER_THRESHOLD_VERIFY',
+        severity: 'ORANGE',
+        message: `토지거래허가구역 전면 지정 구역(${input.toheojeUntil ? `~${input.toheojeUntil}` : '만료일 최신 고시 확인 필요'})이나 공부상 대지지분(${input.landShareM2}㎡)이 기준면적(${threshold}㎡ 이하) 이내로 보입니다. 용도지역별 기준면적(주거 6㎡·상업/공업 15㎡) 및 공유지분 합산 적용 여부에 따라 허가 대상이 될 수 있으므로 계약 전 구청 부동산정보과 확인이 필수입니다.`,
+      });
+    } else {
+      severity = maxSeverity(severity, 'RED');
+      subFlags.push({
+        code: 'TOHEOJE_GAP_BLOCKED',
+        severity: 'RED',
+        message: `토지거래허가구역(전면 지정${input.toheojeUntil ? `, ~${input.toheojeUntil}` : ''}${threshold ? `, 기준면적 ${threshold}㎡ 초과` : ''})에서 2년 실거주 의무가 부과되므로 전세 갭투자가 원칙적으로 불가능합니다.`,
+      });
+    }
   }
 
   // 2. 구역 경계 제척 위험
@@ -1484,18 +1543,35 @@ function evaluateR16(input: RuleInput): RuleResult {
  * R17 (v2.0 신규): 사업 단계별 특수 물딱지(분양신청 미신청·민간도심복합 기준 미확정·점선구역/노후도 훼손 좌초 리스크).
  */
 function evaluateR17(input: RuleInput): RuleResult {
-  const lawRef = '도시정비법 제72조 (분양신청) / 도심복합개발법 / 서울시보 구역 고시';
+  const lawRef =
+    input.projectLaw === 'NON_REDEV'
+      ? '국토의 계획 및 이용에 관한 법률 / 서울시 도시계획사업(서울플랜+) 현황'
+      : '도시정비법 제72조 (분양신청) / 도심복합개발법 / 서울시보 구역 고시';
   const lawUrl =
-    input.projectLaw === 'PRIVATE_COMPLEX'
-      ? LAW_SOURCE_URLS.PRIVATE_COMPLEX_ACT
-      : LAW_SOURCE_URLS.DOJUNG_ACT;
+    input.projectLaw === 'NON_REDEV'
+      ? LAW_SOURCE_URLS.LAND_PLANNING_ACT
+      : input.projectLaw === 'PRIVATE_COMPLEX'
+        ? LAW_SOURCE_URLS.PRIVATE_COMPLEX_ACT
+        : LAW_SOURCE_URLS.DOJUNG_ACT;
 
   const subFlags: RuleSubFlag[] = [];
   let severity: Severity = 'PASS';
   let hasUnappliedRisk = false;
 
+  // 0) 비정비사업(지구단위계획·비조합 역세권활성화·청년안심주택·지역주택조합 등) 1차 필터링
+  if (input.projectLaw === 'NON_REDEV') {
+    severity = maxSeverity(severity, 'RED');
+    subFlags.push({
+      code: 'NON_REDEV_NO_UNION_RIGHT',
+      severity: 'RED',
+      message:
+        '이 구역은 정비사업(조합원 입주권 부여 방식)이 아닌 비정비사업(역세권 활성화·지구단위계획·청년안심주택·지역주택조합 등)으로 분류됩니다. 일반 재개발처럼 매수 시 새 아파트 조합원 입주권이 자동으로 부여되지 않습니다.',
+    });
+  }
+
   // 1) 사업시행인가·관리처분인가 단계 전 소유자 조합원 분양신청 미확인/미신청
   if (
+    input.projectLaw !== 'NON_REDEV' &&
     (input.currentStage === 'PROJECT_APPROVED' || input.currentStage === 'MGMT_DISPOSAL') &&
     input.priorOwnerAppliedForUnit !== 'CONFIRMED'
   ) {
@@ -1518,11 +1594,26 @@ function evaluateR17(input: RuleInput): RuleResult {
       code: 'PRIVATE_COMPLEX_CRITERIA_PENDING',
       severity: 'ORANGE',
       message:
-        '민간 도심복합개발사업(도심복합개발법) 검토·추진 구역입니다. 서울시 주거중심형 세부 운영기준 및 권리산정기준일 소급 적용 기준이 확정 전이므로 사업 추진 불확실성을 확인해야 합니다.',
+        '민간 도심복합개발사업(도심복합개발법) 검토·추진 구역입니다. 서울시 주거중심형 세부 운영기준 및 권리산정기준일 소급 적용 기준을 관할 구청에서 최종 확인해야 합니다.',
     });
   }
 
-  // 3) 공식 서울시보 미등재 점선 구역 또는 기준일 밖 신축 급증 노후도 훼손 우려
+  // 3) 서울플랜+ 공간정보(Layer 1)로 매칭되었으나 고시 기준일(Layer 2)이 미검수인 구역
+  if (
+    input.projectLaw !== 'NON_REDEV' &&
+    input.zoneVerifiedStatus === 'MASTER_SYNCED' &&
+    !input.rightsCutoffDate
+  ) {
+    severity = maxSeverity(severity, 'ORANGE');
+    subFlags.push({
+      code: 'LAYER2_NOTICE_UNVERIFIED',
+      severity: 'ORANGE',
+      message:
+        '서울플랜+ 공식 구역계(공간정보) 내부 필지로 확인되었으나 개별 서울시보 권리산정기준일·토지거래허가 고시 세부값이 아직 수동 검수 전입니다. 계약 전 관할 구청 주거정비과에서 최신 기준일 고시 여부를 직접 확인하세요.',
+    });
+  }
+
+  // 4) 공식 서울시보 미등재 점선 구역 또는 기준일 밖 신축 급증 노후도 훼손 우려
   if (input.isOfficiallyListedZone === false || input.hasExcessiveNewBuildsRisk === true) {
     severity = maxSeverity(severity, 'YELLOW');
     subFlags.push({
@@ -1540,7 +1631,7 @@ function evaluateR17(input: RuleInput): RuleResult {
       severity: 'PASS',
       outcomeType: 'NONE',
       summary:
-        '전 소유자 분양신청 누락, 민간 도심복합 운영기준 미확정, 미등재 점선 구역·노후도 훼손 관련 특이 위험 신호가 감지되지 않았습니다.',
+        '전 소유자 분양신청 누락, 비정비사업 혼동, 민간 도심복합 운영기준 미확정, 미등재 점선 구역·노후도 훼손 관련 특이 위험 신호가 감지되지 않았습니다.',
       actionGuide:
         '사업시행인가 이후 단계 진입 시 조합 사무실에서 분양신청 접수증 사본을 반드시 확인하세요.',
       lawRef,
@@ -1554,9 +1645,12 @@ function evaluateR17(input: RuleInput): RuleResult {
     severity,
     outcomeType: hasUnappliedRisk ? 'CASH_LIQUIDATION' : 'PROJECT_RISK',
     summary: subFlags.map((f) => f.message).join(' '),
-    actionGuide: hasUnappliedRisk
-      ? '잔금·계약 전 반드시 조합 사무실에서 전 소유자의 조합원 분양신청 접수 확인서를 발급받아 확인하고, 미신청 시 계약 해제 특약을 기재하세요.'
-      : '관할 구청 주거정비과·서울시 전략주택공급과를 통해 공식 구역 고시 여부 및 사업 추진 요건(노후도·동의율)을 직접 확인하세요.',
+    actionGuide:
+      input.projectLaw === 'NON_REDEV'
+        ? '정비사업 입주권을 기대한 매수는 중단하고, 관할 구청 도시계획과에서 해당 사업의 실제 매입·보상·분양 방식을 직접 확인하세요.'
+        : hasUnappliedRisk
+          ? '잔금·계약 전 반드시 조합 사무실에서 전 소유자의 조합원 분양신청 접수 확인서를 발급받아 확인하고, 미신청 시 계약 해제 특약을 기재하세요.'
+          : '관할 구청 주거정비과·서울시 전략주택공급과를 통해 공식 구역 고시 여부 및 사업 추진 요건(노후도·동의율)을 직접 확인하세요.',
     lawRef,
     lawUrl,
     subFlags,

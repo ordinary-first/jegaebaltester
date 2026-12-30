@@ -17,6 +17,10 @@ export const MIN_LAND_ONLY_ABSOLUTE_M2 = 30; // 30㎡ 미만은 2003.12.30 부�
 export const PROMOTION_RENTAL_MIN_AREA_M2 = 40; // 재정비촉진지구 존치구역 2008.07.30 이후 신축 임대 최소면적 기준
 export const CONVERSION_SMALL_AREA_M2 = 60; // 2003.12.30 이전 전환 다세대 소형 공급 분기점
 export const MOA_EXCLUSION_NEW_YEARS = 10; // 모아타운 신축 제척 주의 연한
+export const TOHEOJE_MIN_AREA_M2 = {
+  RESIDENTIAL: 6, // 주거지역 토지거래허가 기준 대지지분 (6㎡ 초과)
+  COMMERCIAL_INDUSTRIAL: 15, // 상업·공업지역 토지거래허가 기준 대지지분 (15㎡ 초과)
+} as const;
 
 export const LAW_SOURCE_URLS = {
   DOJUNG_ACT: 'https://www.law.go.kr/법령/도시및주거환경정비법',
@@ -26,6 +30,7 @@ export const LAW_SOURCE_URLS = {
   DOCHOK_ACT: 'https://www.law.go.kr/법령/도시재정비촉진을위한특별법',
   SEOUL_DOJUNG_ORD: 'https://www.law.go.kr/자치법규/서울특별시도시및주거환경정비조례',
   SEOUL_MOA_ORD: 'https://www.law.go.kr/자치법규/서울특별시빈집및소규모주택정비에관한조례',
+  REAL_ESTATE_TX_ACT: 'https://www.law.go.kr/법령/부동산거래신고등에관한법률',
   LAND_PLANNING_ACT: 'https://www.law.go.kr/법령/국토의계획및이용에관한법률',
   BUILDING_ACT: 'https://www.law.go.kr/법령/건축법',
   CIVIL_EXECUTION_ACT: 'https://www.law.go.kr/법령/민사집행법',

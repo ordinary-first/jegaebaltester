@@ -188,4 +188,87 @@ describe('Task 3: 서울 25개구 게이트키퍼, 무료 조회(/api/lookup) & 
       expect(res.body.building.availableUnits.length).toBeGreaterThan(0);
     }
   });
+
+  it('하이브리드 DB PostGIS 매칭: 폴리곤 외부 일반 빌라를 타 구역 INSIDE로 오매칭하지 않고, BORDER_TOUCH와 미반영 후보를 정확히 분기한다', async () => {
+    const { selectPostgisMatchResult } = await import('./lookupService');
+
+    const baseRow = {
+      zone_id: '00000000-0000-0000-0000-000000000001',
+      gu_code: '11560',
+      gu_name: '영등포구',
+      dong_name: '신길동',
+      zone_name: '신길15구역 (도심공공주택복합사업)',
+      project_law: 'PUBLIC_COMPLEX',
+      sub_type: 'PUBLIC_COMPLEX',
+      current_stage: 'ZONE_DESIGNATED',
+      rights_cutoff_date: '2021-06-29',
+      cutoff_basis_type: 'PUBLIC_20210629',
+      is_toheoje: true,
+      toheoje_scope: 'ALL',
+      toheoje_until: null,
+      toheoje_area_threshold_m2: 6,
+      is_speculative_zone: true,
+      verified_status: 'VERIFIED',
+      zone_lifecycle_status: 'ACTIVE',
+      base_date_compare_target: 'SALE_ACQUISITION',
+    };
+
+    // 1) PostGIS INSIDE 히트
+    const hitInside = selectPostgisMatchResult({
+      rpcMatches: [{ ...baseRow, inclusion_status: 'INSIDE', distance_meters: 0 }],
+      unmappedZonesInDong: [],
+      jibun: '3180-1',
+      address: '서울특별시 영등포구 신길동 3180-1',
+    });
+    expect(hitInside.zone?.projectLaw).toBe('PUBLIC_COMPLEX');
+    expect(hitInside.zone?.inclusionStatus).toBe('INSIDE');
+    expect(hitInside.zone?.matchMethod).toBe('POSTGIS_POLYGON');
+
+    // 2) PostGIS 10m 경계 인접 BORDER_TOUCH 히트
+    const hitBorder = selectPostgisMatchResult({
+      rpcMatches: [{ ...baseRow, inclusion_status: 'BORDER_TOUCH', distance_meters: 4.2 }],
+      unmappedZonesInDong: [],
+      jibun: '3180-9',
+      address: '서울특별시 영등포구 신길동 3180-9',
+    });
+    expect(hitBorder.zone?.inclusionStatus).toBe('BORDER_TOUCH');
+    expect(hitBorder.zone?.distanceMeters).toBe(4.2);
+
+    // 3) PostGIS 0건(구역 외 일반 빌라) → 강제 INSIDE 오매칭 금지, zone: null 반환
+    const outsideResult = selectPostgisMatchResult({
+      rpcMatches: [],
+      unmappedZonesInDong: [],
+      jibun: '9999-1',
+      address: '서울특별시 영등포구 신길동 9999-1',
+    });
+    expect(outsideResult.zone).toBeNull();
+    expect(outsideResult.unmappedDongCandidates).toEqual([]);
+
+    // 4) PostGIS 0건 + 미반영 구역(boundary_geom IS NULL) 존재 시:
+    //    - 일반 지번은 강제 매칭하지 않고 후보 목록만 안내
+    //    - 대표 지번 일치(113-5)만 정확히 매칭
+    const unmappedZone = {
+      ...baseRow,
+      zone_id: '00000000-0000-0000-0000-000000000002',
+      zone_name: '신길동 113-5 일대 (북신길 신통기획)',
+      project_law: 'URBAN_REDEV',
+    };
+    const otherLot = selectPostgisMatchResult({
+      rpcMatches: [],
+      unmappedZonesInDong: [unmappedZone],
+      jibun: '500-1',
+      address: '서울특별시 영등포구 신길동 500-1',
+    });
+    expect(otherLot.zone).toBeNull();
+    expect(otherLot.unmappedDongCandidates).toContain('신길동 113-5 일대 (북신길 신통기획)');
+
+    const exactLot = selectPostgisMatchResult({
+      rpcMatches: [],
+      unmappedZonesInDong: [unmappedZone],
+      jibun: '113-5',
+      address: '서울특별시 영등포구 신길동 113-5',
+    });
+    expect(exactLot.zone?.zoneName).toContain('113-5');
+    expect(exactLot.zone?.matchMethod).toBe('UNMAPPED_JIBUN_EXACT');
+  });
 });

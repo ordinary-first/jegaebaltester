@@ -179,6 +179,8 @@ export function formatProjectLawLabel(law: string): string {
       return '도심복합개발법 (민간 도심복합개발)';
     case 'PROMOTION_DISTRICT':
       return '도시재정비촉진법 (재정비촉진지구·뉴타운)';
+    case 'NON_REDEV':
+      return '비정비사업 (지구단위계획·역세권활성화 등)';
     default:
       return law;
   }
@@ -280,6 +282,7 @@ export async function getVerifiedZones(): Promise<VerifiedZone[]> {
         'zone_id, gu_code, gu_name, dong_name, zone_name, project_law, sub_type, current_stage, rights_cutoff_date, cutoff_basis_type, is_toheoje, toheoje_scope, toheoje_until, is_speculative_zone, est_total_units, est_owners_count, source_notice_no, verified_status, updated_at'
       )
       .eq('verified_status', 'VERIFIED')
+      .neq('project_law', 'NON_REDEV')
       .order('gu_name', { ascending: true })
       .order('zone_name', { ascending: true });
 

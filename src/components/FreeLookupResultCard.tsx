@@ -25,6 +25,7 @@ export interface LookupSuccessData {
   zone: ZoneLookupInfo | null;
   isUnassignedZone: boolean;
   unassignedZoneNotice: string | null;
+  unmappedDongCandidates?: string[];
   hasRecentUnverifiedDraftInDong: boolean;
   isRoadParcelToheoje: boolean;
   building: BuildingHubSpec | null;
@@ -39,6 +40,7 @@ const LAW_LABELS: Record<string, string> = {
   PUBLIC_COMPLEX: '공공주택특별법 (도심공공복합)',
   PRIVATE_COMPLEX: '도심복합개발법 (민간복합)',
   PROMOTION_DISTRICT: '도시재정비촉진법 (재정비촉진지구)',
+  NON_REDEV: '비정비사업 (입주권 비대상 주의)',
 };
 
 const STAGE_LABELS: Record<string, string> = {

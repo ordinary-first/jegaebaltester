@@ -470,6 +470,7 @@ const PROJECT_LAW_LABEL: Record<string, string> = {
   PUBLIC_COMPLEX: '도심공공주택복합',
   PRIVATE_COMPLEX: '도심복합개발',
   PROMOTION_DISTRICT: '재정비촉진지구',
+  NON_REDEV: '비정비사업 (조합 입주권 비대상)',
 };
 
 function calcDaysDiff(cutoffIso: string, eventIso: string): number | null {

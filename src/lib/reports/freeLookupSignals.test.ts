@@ -118,4 +118,36 @@ describe('freeLookupSignals (28번 패치 무료 1차 조회 날짜 비교 및 �
     expect(newMoa.topRedBanners[0]?.text).toContain('2026년 10월 모아통합기획');
     expect(newMoa.topRedBanners[0]?.text).toContain('소유권보존등기 접수일');
   });
+
+  it('하이브리드 DB 신호: NON_REDEV는 빨간 경고를, BORDER_TOUCH·MASTER_SYNCED는 주의 안내를 반환한다', () => {
+    const nonRedev = evaluateFreeLookupSignals({
+      zone: {
+        rightsCutoffDate: null,
+        isToheoje: false,
+        projectLaw: 'NON_REDEV',
+        inclusionStatus: 'INSIDE',
+      },
+      building: {
+        approvalDate: '2015-05-01',
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA',
+        hasViolationFlag: false,
+      },
+    });
+    expect(nonRedev.hasRedSignal).toBe(true);
+    expect(nonRedev.topRedBanners.some((b) => b.id === 'non-redev-zone')).toBe(true);
+
+    const masterBorder = evaluateFreeLookupSignals({
+      zone: {
+        rightsCutoffDate: null,
+        isToheoje: false,
+        projectLaw: 'URBAN_REDEV',
+        inclusionStatus: 'BORDER_TOUCH',
+        verifiedStatus: 'MASTER_SYNCED',
+      },
+      building: null,
+    });
+    expect(masterBorder.amberNotices.some((n) => n.id === 'border-touch-caution')).toBe(true);
+    expect(masterBorder.amberNotices.some((n) => n.id === 'master-synced-layer2-pending')).toBe(true);
+  });
 });
