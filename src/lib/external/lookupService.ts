@@ -349,7 +349,8 @@ async function resolveZoneFromDbOrSeed(
         }
       }
 
-      // 3순위: 좌표 미확보(브이월드 장애/폴백) 시에만 활성 VERIFIED 구역 법정동 매칭
+      // 3순위: 좌표 미확보(브이월드 장애/미설정) 시 지번이 구역명과 명시 일치(점수 >= 60)하는 경우에만 매칭
+      // (임의 지번을 같은 법정동의 타 구역 INSIDE로 강제 오매칭하지 않음)
       const { data: candidates } = await admin
         .from('seoul_zones')
         .select('*')
@@ -359,12 +360,13 @@ async function resolveZoneFromDbOrSeed(
         .eq('zone_lifecycle_status', 'ACTIVE');
 
       if (candidates && candidates.length > 0) {
-        const best = [...(candidates as RawZoneRow[])].sort(
-          (a, b) => scoreZoneMatch(b, jibun, address) - scoreZoneMatch(a, jibun, address)
-        )[0];
-        if (best) {
+        const ranked = (candidates as RawZoneRow[])
+          .map((z) => ({ z, score: scoreZoneMatch(z, jibun, address) }))
+          .sort((a, b) => b.score - a.score);
+        const best = ranked[0];
+        if (best && best.score >= 60) {
           return {
-            zone: toZoneLookupInfo(best, 'INSIDE', 'SEED_FALLBACK', null),
+            zone: toZoneLookupInfo(best.z, 'INSIDE', 'SEED_FALLBACK', null),
             hasRecentUnverifiedDraftInDong,
             unmappedDongCandidates: [],
             usedPostgis: false,
@@ -380,12 +382,13 @@ async function resolveZoneFromDbOrSeed(
     (z) => z.gu_code === guCode && dongCandidates.includes(z.dong_name)
   );
   if (seedCandidates.length > 0) {
-    const best = [...seedCandidates].sort(
-      (a, b) => scoreZoneMatch(b, jibun, address) - scoreZoneMatch(a, jibun, address)
-    )[0];
-    if (best) {
+    const ranked = seedCandidates
+      .map((z) => ({ z, score: scoreZoneMatch(z, jibun, address) }))
+      .sort((a, b) => b.score - a.score);
+    const best = ranked[0];
+    if (best && best.score >= 60) {
       return {
-        zone: toZoneLookupInfo(best, 'INSIDE', 'SEED_FALLBACK', null),
+        zone: toZoneLookupInfo(best.z, 'INSIDE', 'SEED_FALLBACK', null),
         hasRecentUnverifiedDraftInDong,
         unmappedDongCandidates: [],
         usedPostgis: false,

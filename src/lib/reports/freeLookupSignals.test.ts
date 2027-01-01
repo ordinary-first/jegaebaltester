@@ -150,4 +150,25 @@ describe('freeLookupSignals (28번 패치 무료 1차 조회 날짜 비교 및 �
     expect(masterBorder.amberNotices.some((n) => n.id === 'border-touch-caution')).toBe(true);
     expect(masterBorder.amberNotices.some((n) => n.id === 'master-synced-layer2-pending')).toBe(true);
   });
+
+  it('PUBLIC_COMPLEX(도심 공공주택 복합사업)은 구축 빌라라도 우선공급기준일 현금청산 빨간 경고를 표시한다', () => {
+    const res = evaluateFreeLookupSignals({
+      zone: {
+        rightsCutoffDate: '2021-06-29',
+        isToheoje: true,
+        projectLaw: 'PUBLIC_COMPLEX',
+        baseDateCompareTarget: 'SALE_ACQUISITION',
+      },
+      building: {
+        approvalDate: '1991-08-23',
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA',
+        hasViolationFlag: false,
+      },
+    });
+    expect(res.isApprovalAfterCutoff).toBe(false);
+    expect(res.hasRedSignal).toBe(true);
+    expect(res.topRedBanners.some((b) => b.id === 'public-complex-zone')).toBe(true);
+    expect(res.topRedBanners[0]?.text).toContain('2021-06-29');
+  });
 });

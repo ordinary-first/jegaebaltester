@@ -1,19 +1,27 @@
 'use client';
 
-import { useState } from 'react';
-import { Search, AlertCircle, Lock, Loader2 } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { Search, AlertCircle, Lock, Loader2, MapPin } from 'lucide-react';
 import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResultCard';
+import KakaoAddressSearchModal, {
+  type SelectedSeoulAddress,
+} from './KakaoAddressSearchModal';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 
 const SAMPLE_PRESETS = [
   {
-    label: '사당17구역 소급 사례',
-    address: '서울특별시 동작구 사당동 1044-1',
+    label: '상도15구역 구축 빌라',
+    address: '서울특별시 동작구 상도동 279-100',
     unitName: '101호',
   },
   {
-    label: '신길동 근생빌라 사례',
-    address: '서울특별시 영등포구 신길동 116-1',
+    label: '신길15구역 도심공공복합',
+    address: '서울특별시 영등포구 신길동 255-1',
+    unitName: '',
+  },
+  {
+    label: '사당동 모아타운',
+    address: '서울특별시 동작구 사당동 202-29',
     unitName: '101호',
   },
 ];
@@ -38,45 +46,65 @@ export default function AddressSearchForm({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isNonSeoulError, setIsNonSeoulError] = useState(false);
+  const [isAddressNotFound, setIsAddressNotFound] = useState(false);
   const [result, setResult] = useState<LookupSuccessData | null>(null);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
 
-  async function runLookup(targetAddress: string, targetUnit: string) {
-    setErrorMsg(null);
-    setIsNonSeoulError(false);
-    setLoading(true);
-    try {
-      const res = await fetch('/api/lookup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          address: targetAddress,
-          unitName: targetUnit,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+  const runLookup = useCallback(
+    async (targetAddress: string, targetUnit: string) => {
+      setErrorMsg(null);
+      setIsNonSeoulError(false);
+      setIsAddressNotFound(false);
+      setLoading(true);
+      try {
+        const res = await fetch('/api/lookup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            address: targetAddress,
+            unitName: targetUnit,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setResult(null);
+          onResultChange?.(null, targetUnit);
+          setIsNonSeoulError(data.error === 'SEOUL_ONLY_SUPPORTED');
+          setIsAddressNotFound(data.error === 'ADDRESS_NOT_FOUND');
+          setErrorMsg(data.message ?? '주소 조회에 실패했습니다.');
+          return;
+        }
+        const typed = data as LookupSuccessData;
+        setResult(typed);
+        onResultChange?.(typed, targetUnit);
+      } catch {
         setResult(null);
         onResultChange?.(null, targetUnit);
-        setIsNonSeoulError(data.error === 'SEOUL_ONLY_SUPPORTED');
-        setErrorMsg(data.message ?? '주소 조회에 실패했습니다.');
-        return;
+        setErrorMsg('네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        setLoading(false);
       }
-      const typed = data as LookupSuccessData;
-      setResult(typed);
-      onResultChange?.(typed, targetUnit);
-    } catch {
-      setResult(null);
-      onResultChange?.(null, targetUnit);
-      setErrorMsg('네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
-    } finally {
-      setLoading(false);
-    }
-  }
+    },
+    [onResultChange]
+  );
+
+  const handleModalSelect = useCallback(
+    (selected: SelectedSeoulAddress) => {
+      setAddress(selected.address);
+      setUnitName('');
+      trackFunnelEvent('free_lookup_submit', {
+        mode: 'postcode_picker',
+        hasUnit: false,
+      });
+      void runLookup(selected.address, '');
+    },
+    [runLookup]
+  );
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!address.trim()) {
-      setErrorMsg('서울특별시 지번 또는 도로명 주소를 입력해 주세요.');
+      setSearchModalOpen(true);
       return;
     }
     trackFunnelEvent('free_lookup_submit', {
@@ -98,13 +126,13 @@ export default function AddressSearchForm({
 
   return (
     <div className="space-y-3">
-      {/* P1 소프트 링 일체형 주소 검색바 (1.5px #CBD5E1 · 곡률 14px · 높이 54px · 내장 CTA) */}
+      {/* P1 소프트 링 일체형 주소 검색바 + 공식 주소 검색 모달 버튼 */}
       <form
         onSubmit={handleSubmit}
         className="rounded-[14px] border-[1.5px] border-[#CBD5E1] bg-white p-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all focus-within:border-[#0F172A] focus-within:shadow-[0_0_0_3px_rgba(15,23,42,0.08)]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-0">
-          <div className="relative flex-1 flex items-center border-b sm:border-b-0 sm:border-r border-[#F1F5F9]">
+          <div className="relative flex-1 flex items-center gap-1.5 border-b sm:border-b-0 sm:border-r border-[#F1F5F9] pr-1.5">
             <label htmlFor="seoul-address" className="sr-only">
               서울 지번 또는 도로명 주소
             </label>
@@ -114,9 +142,17 @@ export default function AddressSearchForm({
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="서울 지번 또는 도로명 주소 입력 (예: 영등포구 신길동 116-1)"
-              className="w-full bg-transparent py-2.5 pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none"
+              placeholder="서울 지번·도로명 입력 또는 [주소 검색] 선택"
+              className="w-full bg-transparent py-2.5 pl-9 pr-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setSearchModalOpen(true)}
+              className="shrink-0 inline-flex items-center gap-1 rounded-[8px] border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#0F172A]" />
+              <span>주소 검색</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -172,21 +208,37 @@ export default function AddressSearchForm({
       {/* Zero-PII 1줄 초간단 캡션 */}
       <p className="flex items-center gap-1.5 text-[12.5px] text-[#64748B] leading-snug">
         <Lock className="h-3.5 w-3.5 text-[#475569] shrink-0" />
-        <span>로그인 없이 10초 조회 · 개인정보 서버 미저장</span>
+        <span>로그인 없이 10초 조회 · [주소 검색]으로 오타 없는 서울 실존 지번 선택</span>
       </p>
 
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-[14px] border border-red-200 bg-red-50 p-4 flex items-start gap-3 text-[#DC2626]"
+          className="rounded-[14px] border border-red-200 bg-red-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[#DC2626]"
         >
-          <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-[#DC2626]" />
-          <div className="space-y-1 text-sm">
-            <p className="font-bold">
-              {isNonSeoulError ? '서울특별시 25개 자치구 전용 안내' : '주소 조회 오류'}
-            </p>
-            <p className="text-red-700">{errorMsg}</p>
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-[#DC2626]" />
+            <div className="space-y-1 text-sm">
+              <p className="font-bold">
+                {isNonSeoulError
+                  ? '서울특별시 25개 자치구 전용 안내'
+                  : isAddressNotFound
+                    ? '정확한 서울 주소를 목록에서 선택해 주세요'
+                    : '주소 조회 오류'}
+              </p>
+              <p className="text-red-700">{errorMsg}</p>
+            </div>
           </div>
+          {!isNonSeoulError && (
+            <button
+              type="button"
+              onClick={() => setSearchModalOpen(true)}
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              <span>주소 검색으로 선택하기</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -197,6 +249,14 @@ export default function AddressSearchForm({
           unitName={unitName}
         />
       )}
+
+      <KakaoAddressSearchModal
+        open={searchModalOpen}
+        initialQuery={address}
+        onClose={() => setSearchModalOpen(false)}
+        onSelect={handleModalSelect}
+      />
     </div>
   );
 }
+

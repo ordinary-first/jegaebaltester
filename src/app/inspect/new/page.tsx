@@ -20,6 +20,7 @@ import LocalPdfMaskUploader, {
 import BlindSpotQuestions, {
   type BlindSpotAnswers,
 } from '@/components/BlindSpotQuestions';
+import KakaoAddressSearchModal from '@/components/KakaoAddressSearchModal';
 import type { LocalPdfMaskResult } from '@/lib/parsers/maskPiiClient';
 import type { LookupSuccessData } from '@/components/FreeLookupResultCard';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
@@ -62,7 +63,9 @@ function InspectNewContent() {
   const [address, setAddress] = useState(initialAddressParam);
   const [unitName, setUnitName] = useState(initialUnitParam);
   const [editingAddress, setEditingAddress] = useState(!initialAddressParam);
+  const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [lookupMeta, setLookupMeta] = useState<LookupSuccessData | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
 
   const [maskedPdf, setMaskedPdf] = useState<LocalPdfMaskResult | null>(null);
   const [generalBundle, setGeneralBundle] = useState<GeneralBuildingMaskedBundle>({
@@ -117,6 +120,7 @@ function InspectNewContent() {
   useEffect(() => {
     if (!address.trim()) {
       setLookupMeta(null);
+      setLookupError(null);
       return;
     }
     let active = true;
@@ -126,14 +130,22 @@ function InspectNewContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ address, unitName }),
       })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (active && data && 'parcel' in data) {
-            setLookupMeta(data as LookupSuccessData);
+        .then(async (r) => {
+          const json = await r.json().catch(() => null);
+          return { ok: r.ok, json };
+        })
+        .then(({ ok, json }) => {
+          if (!active) return;
+          if (ok && json && 'parcel' in json) {
+            setLookupMeta(json as LookupSuccessData);
+            setLookupError(null);
+          } else if (!ok && json && typeof json.message === 'string') {
+            setLookupMeta(null);
+            setLookupError(json.message);
           }
         })
         .catch(() => {});
-    }, 250);
+    }, 300);
 
     return () => {
       active = false;
@@ -348,14 +360,24 @@ function InspectNewContent() {
         {editingAddress ? (
           <div className="space-y-2.5">
             <div className="flex flex-col md:flex-row md:items-center gap-2">
-              <input
-                ref={addressInputRef}
-                type="text"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="서울 지번 또는 도로명 입력 (예: 동작구 사당동 1044-1)"
-                className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full md:flex-1 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
-              />
+              <div className="flex items-center gap-1.5 w-full md:flex-1">
+                <input
+                  ref={addressInputRef}
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="서울 지번·도로명 입력 또는 [주소 검색] 선택"
+                  className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setAddressModalOpen(true)}
+                  className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#0F172A] bg-[#F8FAFC] px-3 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>주소 검색</span>
+                </button>
+              </div>
               {/* 일반건축물(단독·다가구)은 동·호수 입력창 자동 숨김 */}
               {!isGeneralBuilding && (
                 <input
@@ -413,20 +435,60 @@ function InspectNewContent() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => setEditingAddress(true)}
-                className="rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => setAddressModalOpen(true)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#0F172A] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
               >
-                주소 변경
+                <MapPin className="h-3.5 w-3.5" />
+                <span>주소 검색</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingAddress(true)}
+                className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                직접 수정
               </button>
               <Link
                 href="/"
-                className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-3.5 py-2 text-xs font-semibold text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors whitespace-nowrap"
+                className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-3 py-2 text-xs font-semibold text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors whitespace-nowrap"
               >
                 1차 조회로
               </Link>
             </div>
           </div>
         )}
+
+        {lookupError && (
+          <div
+            role="alert"
+            className="rounded-[12px] border border-red-200 bg-[#FEF2F2] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#DC2626]"
+          >
+            <div className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span className="font-semibold leading-relaxed">{lookupError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAddressModalOpen(true)}
+              className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#0F172A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+            >
+              <MapPin className="h-3 w-3" />
+              <span>목록에서 주소 선택</span>
+            </button>
+          </div>
+        )}
+
+        <KakaoAddressSearchModal
+          open={addressModalOpen}
+          initialQuery={address}
+          onClose={() => setAddressModalOpen(false)}
+          onSelect={(selected) => {
+            setAddress(selected.address);
+            setUnitName('');
+            setLookupError(null);
+            setEditingAddress(false);
+          }}
+        />
 
         {/* P0-2 #2: 집합건물 호수 미입력/불일치 시 실제 건축물대장 호수 드롭다운 피커 */}
         {showCollectiveUnitPicker && (

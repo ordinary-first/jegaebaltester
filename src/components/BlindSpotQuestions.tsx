@@ -5,6 +5,7 @@ import type {
   ProjectLaw,
   SellerMultiPropertyStatus,
 } from '@/lib/rules/types';
+import MultiOwnerStoryCard from '@/components/MultiOwnerStoryCard';
 
 export interface BlindSpotAnswers {
   sellerMultiPropertyConfirmed: SellerMultiPropertyStatus;
@@ -46,15 +47,21 @@ export default function BlindSpotQuestions({
       </div>
 
       {/* Q1: 매도인 다물권자 여부 */}
-      <div className="space-y-2">
-        <p className="text-sm font-semibold text-slate-900">
-          Q1. 집주인(세대 분리된 배우자·미혼 19세 미만 자녀 포함)이 같은 구역에 다른 집·토지를 여러 채 갖고 있는지(다물권자) 확인하셨나요?
-        </p>
+      <div className="space-y-2.5">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-slate-900">
+            Q1. 집주인(주소가 다른 배우자·미혼 19세 미만 자녀 포함)이 같은 구역에 다른 집·토지를 여러 채 갖고 있는지(다물권자) 확인하셨나요?
+          </p>
+          <p className="text-xs text-[#475569] leading-relaxed">
+            ※ <strong className="text-[#111827]">왜 꼭 물어보나요?</strong> 재개발 구역에서 집주인이 집을 2채 이상 갖고 있으면{' '}
+            <strong className="text-[#DC2626]">새 아파트 입주권은 딱 1장만 나오기 때문</strong>입니다. 조합설립 뒤 그중 1채를 사면 내 집이 물딱지가 되며, 등기부 PDF에는 집주인의 다른 집이 나오지 않아 따로 확인해야 합니다.
+          </p>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {(
             [
               { key: 'CONFIRMED_SINGLE', label: '이 구역에 집 1채뿐 확인', desc: '단독 보유 (1물권자 확인)' },
-              { key: 'MULTI', label: '같은 구역에 집 여러 채임', desc: '다물권자 · 합산 분양 위험' },
+              { key: 'MULTI', label: '같은 구역에 집 여러 채임', desc: '입주권 1장 합산 · 물딱지 위험' },
               { key: 'UNKNOWN', label: '아직 모름 / 미확인', desc: '계약 전 재산세 서류로 확인 필요' },
             ] as const
           ).map((opt) => {
@@ -80,6 +87,7 @@ export default function BlindSpotQuestions({
             );
           })}
         </div>
+        <MultiOwnerStoryCard compact showTaxCheckGuide />
       </div>
 
       {/* Q2: 5년 내 재당첨 이력 */}

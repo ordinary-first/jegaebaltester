@@ -23,12 +23,13 @@ import {
   type LocalPdfMaskResult,
 } from '@/lib/parsers/maskPiiClient';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
+import IrosVisualGuide from '@/components/IrosVisualGuide';
 
 const PDF_REQUEST_KAKAO_TEXT =
-  '소장님, 오늘 본 매물 긍정적으로 검토 중입니다. 가족들과 같이 확인해보려고 하는데, 최신 등기부등본 PDF 파일 하나만 카톡으로 보내주실 수 있을까요?';
+  '소장님, 오늘 본 매물 긍정적으로 검토 중입니다. 가족들과 같이 확인해보려고 하는데, 최신 등기부등본 PDF 파일(말소사항 포함) 하나만 카톡으로 보내주실 수 있을까요?';
 
 const SCAN_PDF_BLOCKED_MESSAGE =
-  "스캔·사진으로 저장된 PDF는 개인정보 자동 마스킹이 불가능해 보안상 업로드가 차단됩니다. 인터넷등기소(iros.go.kr)에서 'PDF 저장'으로 발급받은 전자 원본 파일을 올려주세요.";
+  "스캔·사진으로 저장된 PDF는 개인정보 자동 마스킹이 불가능해 보안상 업로드가 차단됩니다. 인터넷등기소(iros.go.kr)에서 '열람(1,100원) → PDF 저장'으로 내려받은 전자 원본 파일을 올려주세요.";
 
 export interface GeneralBuildingMaskedBundle {
   land: LocalPdfMaskResult | null;
@@ -54,24 +55,6 @@ interface LocalPdfMaskUploaderProps {
   onConfirmStartInspection?: () => void;
   submitting?: boolean;
 }
-
-const IROS_STEPS = [
-  {
-    no: '01',
-    title: '인터넷등기소 접속',
-    desc: 'iros.go.kr 접속 후 [열람하기]에서 서울 지번·동·호수 검색',
-  },
-  {
-    no: '02',
-    title: '말소사항 포함 필수 체크',
-    desc: '과거 임차권·가압류 취소선 확인을 위해 반드시 [말소사항 포함] 선택',
-  },
-  {
-    no: '03',
-    title: '700원 열람 후 PDF 저장',
-    desc: '결제 후 [인쇄] → [PDF로 저장]해 위 영역에 업로드',
-  },
-];
 
 function formatMaskError(err: unknown): { message: string; isScanBlocked: boolean } {
   if (err instanceof Error && err.message === SCAN_PDF_BLOCKED_CODE) {
@@ -863,32 +846,30 @@ export default function LocalPdfMaskUploader({
         </div>
       </div>
 
-      {/* 핵심 블록 3: 인터넷등기소 가이드 기본 접힘 아코디언 */}
+      {/* 핵심 블록 3: 초보자용 인터넷등기소 화면 가이드 아코디언 */}
       <div className="border-t border-[#E2E8F0] pt-3">
         <button
           type="button"
           aria-expanded={irosOpen}
           onClick={() => setIrosOpen((v) => !v)}
-          className="w-full py-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
+          className="w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] hover:bg-white transition-colors cursor-pointer"
         >
-          <span>인터넷등기소에서 1분 만에 직접 뽑는 법 (열람용 700원)</span>
+          <span className="text-left">
+            인터넷등기소에서 1분 만에 직접 뽑는 법 · 화면 보고 따라하기 (
+            {isGeneralBuilding
+              ? '토지+건물 열람 2통 · 총 2,200원'
+              : '열람용 1,100원 · 말소사항 포함 위치 안내'}
+            )
+          </span>
           <ChevronDown
-            className={`h-4 w-4 text-[#64748B] transition-transform ${
+            className={`h-4 w-4 text-[#0F172A] shrink-0 transition-transform ${
               irosOpen ? 'rotate-180' : ''
             }`}
           />
         </button>
         {irosOpen && (
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#F1F5F9] pt-3">
-            {IROS_STEPS.map((s) => (
-              <div key={s.no} className="space-y-1">
-                <span className="text-[11px] font-bold text-[#64748B] font-mono-num">
-                  {s.no}단계
-                </span>
-                <p className="text-xs font-bold text-[#0F172A]">{s.title}</p>
-                <p className="text-xs text-[#475569] leading-relaxed">{s.desc}</p>
-              </div>
-            ))}
+          <div className="mt-3">
+            <IrosVisualGuide isGeneralBuilding={isGeneralBuilding} />
           </div>
         )}
       </div>

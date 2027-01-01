@@ -271,4 +271,20 @@ describe('Task 3: 서울 25개구 게이트키퍼, 무료 조회(/api/lookup) & 
     expect(exactLot.zone?.zoneName).toContain('113-5');
     expect(exactLot.zone?.matchMethod).toBe('UNMAPPED_JIBUN_EXACT');
   });
+
+  it('폴백 오매칭 차단: 구역명 지번과 무관한 임의 지번(신길동 355-370)은 같은 동 타 구역 INSIDE로 강제 매칭하지 않는다', async () => {
+    const res = await executeFreeLookup({
+      address: '서울특별시 영등포구 신길동 355-370',
+    });
+    // 브이월드 API 키 설정 환경에서는 ADDRESS_NOT_FOUND(422), 미설정 폴백 환경에서는 zone: null(200)
+    if (res.status === 422) {
+      expect('error' in res.body && res.body.error).toBe('ADDRESS_NOT_FOUND');
+    } else {
+      expect(res.status).toBe(200);
+      if ('parcel' in res.body) {
+        expect(res.body.zone).toBeNull();
+        expect(res.body.isUnassignedZone).toBe(true);
+      }
+    }
+  });
 });

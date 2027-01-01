@@ -253,6 +253,7 @@ export async function lookupParcelByAddress(
 
       let matchedType: 'parcel' | 'road' | null = null;
       let matchedGeo: VworldGeoResponse | null = null;
+      let vworldRespondedNotFound = false;
 
       for (const addrType of tryTypes) {
         const geoUrl = new URL('https://api.vworld.kr/req/address');
@@ -276,6 +277,20 @@ export async function lookupParcelByAddress(
           matchedGeo = geoJson;
           break;
         }
+        if (geoJson.response?.status === 'NOT_FOUND') {
+          vworldRespondedNotFound = true;
+        }
+      }
+
+      if (!matchedGeo && vworldRespondedNotFound) {
+        return {
+          ok: false,
+          error: {
+            code: 'ADDRESS_NOT_FOUND',
+            message:
+              '입력하신 서울 주소를 찾지 못했습니다. [주소 검색] 버튼을 눌러 목록에서 정확한 도로명 또는 지번 주소를 선택해 주세요.',
+          },
+        };
       }
 
       if (matchedGeo?.response?.refined?.structure) {

@@ -22,6 +22,7 @@ import {
   type TimelineComparison,
 } from '@/lib/reports/reportModel';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
+import MultiOwnerStoryCard from '@/components/MultiOwnerStoryCard';
 
 type FilterKey = 'ALL' | PrecisionReportStatus;
 type DefenseTabKey = 'kakao' | 'lie' | 'clause' | 'call';
@@ -388,14 +389,15 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
           </div>
 
           {data.criticalItems.length === 0 ? (
-            <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
+            <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
               <StatusDotPill status="CLEAR" label="공부 결격 없음 (17개 항목)" />
               <p className="text-sm font-bold text-[#111827]">
                 17대 법령·공부 대조에서 입주권 탈락 사유가 확인되지 않았습니다.
               </p>
               <p className="text-xs text-[#334155] leading-relaxed">
-                등기부에 나타나지 않는 집주인 다물권 여부는 2단계 현장 확인서로 최종 확인해야 합니다.
+                다만 집 건물은 멀쩡해도 집주인이 같은 구역에 집을 여러 채 갖고 있으면 새 아파트 입주권이 1장만 나옵니다. 등기부에는 안 나오므로 아래 5초 설명과 2단계 확인서로 최종 확인하세요.
               </p>
+              <MultiOwnerStoryCard compact showTaxCheckGuide />
             </div>
           ) : (
             <div className="space-y-4">
@@ -462,6 +464,9 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
                       {item.expertNote}
                     </div>
                   )}
+
+                  {/* 6) R06 다물권 카드 전용 초보자 5초 이해 + 과세증명서 보는 법 */}
+                  {item.id === 'R06' && <MultiOwnerStoryCard compact showTaxCheckGuide />}
                 </article>
               ))}
             </div>
@@ -722,6 +727,28 @@ export default function PrecisionXrayReport({ data }: { data: PrecisionReportDat
                   <Copy className="h-3.5 w-3.5" />
                   문구 원클릭 복사
                 </button>
+              </div>
+
+              {/* 초보자용 과세증명서 실전 확인 3단계 */}
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2 text-xs text-[#334155]">
+                <p className="font-extrabold text-[#111827]">
+                  서류(지방세 세목별 과세증명서)를 받으면 딱 여기만 확인하세요 (10초 컷)
+                </p>
+                <ol className="space-y-1.5 leading-relaxed">
+                  <li>
+                    <strong className="text-[#111827]">① 발급 대상:</strong> 매도인 본인 것 +{' '}
+                    <strong>주소가 다른 배우자</strong> 것까지 2장 모두 확인 (정부24에서 1분 무료 발급)
+                  </li>
+                  <li>
+                    <strong className="text-[#111827]">② 과세물건지(주소) 칸:</strong> 이 재개발 구역 안 주소가{' '}
+                    <strong>내가 살 집 딱 1줄만 적혀 있으면 안전</strong>, 같은 구역 주소가{' '}
+                    <strong className="text-[#DC2626]">2줄 이상이면 다물권자(입주권 1장 합산) 위험!</strong>
+                  </li>
+                  <li>
+                    <strong className="text-[#111827]">③ 마지막 구멍 봉쇄:</strong> 매년 6월 1일 이후 몰래 추가 매수한 집은 과세증명서에 아직 안 뜰 수 있으므로,{' '}
+                    <strong>계약서 방어 특약 + A4 매도인 확인서 서명</strong>까지 세트로 받으세요.
+                  </li>
+                </ol>
               </div>
             </div>
           )}

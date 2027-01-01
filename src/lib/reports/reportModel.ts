@@ -443,7 +443,7 @@ const RULE_META_MAP: Record<
     area: '토지·건축물 소유자 분리 취득 여부',
     sourceDoc: '토지등기부·건물등기부',
     defaultClearValue: '토지·건물 소유자 일치 확인',
-    defaultLawRef: '도시정비법 제77조 제1항 제2호',
+    defaultLawRef: '도시정비법 제77조 제1항 제3호',
   },
   R16: {
     area: '재정비촉진지구 존치구역 합산 여부',
@@ -875,15 +875,47 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
   });
 
   const headlineConclusion = verdictMeta.headline;
+  const topDisqualifiedRule = flaggedRules.find(
+    (r) => mapSeverityToStatus(r.severity, r.ruleId, input) === 'DISQUALIFIED'
+  );
+  const topDisqualifiedId = topDisqualifiedRule?.ruleId;
 
   const immediateAction =
     overallVerdict === 'HOLD_CONTRACT'
-      ? {
-          title: '가계약금 송금을 보류하고 관할 구청 주거정비과에 예외 해당 여부부터 확인하세요',
-          detail: `${dto.meta.guName}청 주거정비과에 지번을 불러주고 권리산정기준일 예외 또는 분양자격 유권해석을 30초 통화로 확인해야 합니다.`,
-          targetTab: 'call' as const,
-          ctaLabel: '구청 30초 대본 바로 보기 ↓',
-        }
+      ? input.projectLaw === 'NON_REDEV'
+        ? {
+            title: '가계약금 송금을 중단하고 관할 구청 도시계획과에서 입주권 부여 사업인지 확인하세요',
+            detail: `${dto.meta.guName}청 담당 부서에 지번을 불러주고 일반 재개발·모아타운이 아닌 비정비사업 구역인지 먼저 확인해야 합니다.`,
+            targetTab: 'call' as const,
+            ctaLabel: '구청 30초 대본 바로 보기 ↓',
+          }
+        : topDisqualifiedId === 'R03'
+          ? {
+              title: '가계약금 송금을 보류하고 우선공급기준일 이전 취득·예외 승계 가능 여부부터 확인하세요',
+              detail: `도심 공공주택 복합사업은 구축 매매도 현금청산 대상일 수 있으므로, LH·${dto.meta.guName}청에 무주택 1세대 1주택 등 예외 승계 요건을 확인해야 합니다.`,
+              targetTab: 'call' as const,
+              ctaLabel: '구청 30초 대본 바로 보기 ↓',
+            }
+          : topDisqualifiedId === 'R06'
+            ? {
+                title: '가계약금 송금을 보류하고 집주인·배우자의 재산세 과세증명서부터 확인하세요',
+                detail: '집주인이 같은 구역에 집을 여러 채 갖고 있으면 새 아파트 입주권이 1장만 나오므로, 과세물건지 1줄 여부와 해제 특약을 먼저 확인해야 합니다.',
+                targetTab: 'kakao' as const,
+                ctaLabel: '중개사 카톡 바로 보기 ↓',
+              }
+            : topDisqualifiedId === 'R08'
+              ? {
+                  title: '가계약금 송금을 보류하고 관할 구청 주거정비과에 근린생활시설 분양자격부터 확인하세요',
+                  detail: `건축물대장상 비주거(근생) 표기는 원칙적 현금청산 대상이므로 ${dto.meta.guName}청에 예외 인정 여부를 30초 통화로 확인해야 합니다.`,
+                  targetTab: 'call' as const,
+                  ctaLabel: '구청 30초 대본 바로 보기 ↓',
+                }
+              : {
+                  title: '가계약금 송금을 보류하고 관할 구청 주거정비과에 예외 해당 여부부터 확인하세요',
+                  detail: `${dto.meta.guName}청 주거정비과에 지번을 불러주고 권리산정기준일 예외 또는 분양자격 유권해석을 30초 통화로 확인해야 합니다.`,
+                  targetTab: 'call' as const,
+                  ctaLabel: '구청 30초 대본 바로 보기 ↓',
+                }
       : overallVerdict === 'PROCEED_WITH_CONDITION'
         ? {
             title: '2년 실거주 등 매수 조건 충족 여부를 확인한 뒤 계약서 방어 특약을 반영하세요',
@@ -893,7 +925,7 @@ export function adaptUnlockedReportToPrecisionData(dto: UnlockedReportDTO): Prec
           }
         : {
             title: '중개사에게 매도인 지방세 과세증명서 확인 요청 카톡을 보내세요',
-            detail: '등기부에 나타나지 않는 집주인·배우자의 구역 내 추가 주택 보유 여부를 계약 전 서류로 확인해야 합니다.',
+            detail: '집주인이 같은 구역에 집을 여러 채 갖고 있으면 입주권이 1장만 나오며 등기부에는 안 나오므로, 계약 전 재산세 과세증명서(과세물건지 1줄)를 확인해야 합니다.',
             targetTab: 'kakao' as const,
             ctaLabel: '중개사 카톡 바로 보기 ↓',
           };

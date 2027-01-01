@@ -54,6 +54,7 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 - [x] **Vercel 프로덕션 배포 완료**: `https://jegaebaltester.vercel.app` (`READY`, 서울 리전 `icn1`, 공개 접속 허용, GitHub `main` 자동 배포 연결)
 - [x] **래피드(Latpeed) 결제 및 정산 설정 완료**: 상품 3종(`ppAbJ`, `QRaKk`, `YnnAR`) 카피·Webhook·수동 승인(`/admin/sync`) 완료, 판매자 정보·입금 계좌 등록 접수 완료(24시간 승인 대기), Pro 체험 12/27 자동 종료(카드 미등록·0원 무료 플랜 자동 전환)
 - [x] **국가법령정보센터(`open.law.go.kr`) & 텔레그램 경보 봇(`@jegaebaltester_alert_bot`)**: 실연동 및 테스트 검증 완료
+- [x] **카카오 공식 주소 검색·선택 모달 & 초보자 UX 일괄 패치 (2027-01-01)**: 카카오 최신 우편번호(`t1.kakaocdn.net`, `kakao.Postcode`) 인라인 모달 연동, 브이월드 `NOT_FOUND` 및 폴백 강제 오매칭 차단, 차세대 인터넷등기소 4단계 비주얼 가이드(`열람 1,100원` 2026.11.23 개정 반영·추가사항 3종·말소사항 포함·토지+건물 분리), 다물권 5초 스토리+과세증명서 3단계 보는 법, `PUBLIC_COMPLEX` 1차 경고, `R15` 제3호·`immediateAction` 분기 완료
 
 ### 남은 작업 (로컬 브라우저 로그인 필요)
 - [ ] **[LOCAL 브라우저]** 네이버 서치어드바이저 + 구글 서치콘솔에 `https://jegaebaltester.vercel.app` 소유권 등록(`NEXT_PUBLIC_NAVER_SITE_VERIFICATION`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` Vercel 등록·재배포) 및 `sitemap.xml`·`rss.xml` 최초 제출

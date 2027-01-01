@@ -91,6 +91,7 @@ export function evaluateFreeLookupSignals(
   input: FreeLookupSignalInput
 ): FreeLookupSignalSummary {
   const isNonRedev = input.zone?.projectLaw === 'NON_REDEV';
+  const isPublicComplex = input.zone?.projectLaw === 'PUBLIC_COMPLEX';
   const cutoffIso = normalizeIsoDate(input.zone?.rightsCutoffDate);
   const approvalIso = normalizeIsoDate(input.building?.approvalDate);
   const exceededDays =
@@ -113,6 +114,14 @@ export function evaluateFreeLookupSignals(
       id: 'non-redev-zone',
       level: 'red',
       text: '비정비사업 구역 감지: 이 구역은 일반 재개발·모아타운(조합원 입주권 부여 방식)이 아닌 비정비사업(지구단위계획·역세권 활성화·청년안심주택 등)으로 분류됩니다. 매수해도 새 아파트 조합원 입주권이 자동으로 나오지 않으므로 구청 도시계획과에서 사업 방식을 반드시 확인하세요.',
+    });
+  }
+
+  if (isPublicComplex) {
+    topRedBanners.push({
+      id: 'public-complex-zone',
+      level: 'red',
+      text: `도심 공공주택 복합사업(공공주택 특별법) 구역 감지: 일반 재개발과 달리 오래된 구축 빌라라도 우선공급기준일(${cutoffIso ?? '고시 기준일'}) 이후 매매로 취득하면 원칙적 현금청산(1세대 1주택 무주택 매수자 등 법정 예외 요건 충족 시에만 입주권 승계) 대상입니다. 2단계 정밀 X-ray에서 등기부 갑구 취득일과 예외 승계 가능성을 반드시 대조하세요.`,
     });
   }
 
@@ -191,7 +200,11 @@ export function evaluateFreeLookupSignals(
   }
 
   const hasRedSignal =
-    isNonRedev || isApprovalAfterCutoff || isGeunsaeng || Boolean(input.isRoadParcelToheoje);
+    isNonRedev ||
+    isPublicComplex ||
+    isApprovalAfterCutoff ||
+    isGeunsaeng ||
+    Boolean(input.isRoadParcelToheoje);
 
   return {
     cutoffIso,

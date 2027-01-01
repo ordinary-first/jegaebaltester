@@ -22,6 +22,40 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-01 | REMOTE] 카카오 공식 주소 검색·선택 UI, 브이월드 오매칭 차단, 인터넷등기소 비주얼 가이드(1,100원 개정 반영), 초보자 다물권·공공복합 UX 일괄 패치
+
+#### 1) 변경사항
+- **주소 검색·선택 모달 및 없는 지번 오매칭 완전 차단 (`src/components/KakaoAddressSearchModal.tsx`, `src/components/AddressSearchForm.tsx`, `src/app/inspect/new/page.tsx`, `src/lib/external/vworld.ts`, `src/lib/external/lookupService.ts`)**:
+  - 카카오 공식 최신 우편번호 서비스(`https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js`, `window.kakao.Postcode`) 인라인 레이어 모달(`embed`) 신설 — 메인 1차 조회와 `/inspect/new` 모두 `[주소 검색]`으로 실존 서울 도로명/지번을 목록 선택하도록 개선(서울 외 지역 선택 시 즉시 차단, 선택 즉시 정규 지번으로 1차 조회 자동 실행).
+  - `vworld.ts`: 브이월드 API 정상 응답(`status === 'NOT_FOUND'`) 시 `SEOUL_FALLBACK`으로 폴백하지 않고 `ADDRESS_NOT_FOUND`(422) 반환하도록 수정.
+  - `lookupService.ts`: 좌표 미확보(`lon === null`) 폴백 시 `scoreZoneMatch >= 60` 명시 지번 일치가 아니면 엉뚱한 같은 동 타 구역 `INSIDE` 강제 매칭 원천 차단(`zone: null`).
+  - `AddressSearchForm.tsx`: PostGIS 도입 후 구역 외가 된 샘플 칩(`사당동 1044-1`)을 라이브 실측 완료된 실존 구역 3종(`상도15구역 구축`, `신길15구역 도심공공복합`, `사당동 모아타운`)으로 갱신.
+- **인터넷등기소 초보자 비주얼 가이드 & 2026.11.23 대법원 수수료 개정 반영 (`src/components/IrosVisualGuide.tsx`, `src/components/LocalPdfMaskUploader.tsx`, `src/components/home/LandingInteractiveSections.tsx`)**:
+  - 2026년 11월 23일 개정·시행된 「등기사항증명서 등 수수료규칙」(인터넷 열람 `1,100원` / 인터넷 발급 `1,400원`)을 코드 전역에 반영해 구버전 `700원` 문구 전수 교정.
+  - 실제 인터넷등기소 `용도 및 추가사항 선택` / `등기기록 유형(말소사항 포함)` / `주민등록번호 미공개` / `집합건물 vs 일반건축물(토지+건물 2통)` 화면을 그대로 모사한 4단계 시각 가이드 컴포넌트(`IrosVisualGuide`, PC/모바일 탭 전환 포함)를 `LocalPdfMaskUploader`에 탑재. `발급(출력) 1,400원` 대신 `열람 1,100원` 선택 이유와 `공동담보/전세목록·매매목록·영구보존문서목록` 체크 여부를 초보자 눈높이로 명확화.
+- **초보자 다물권 1입주권 원리 설명 & 4대 제품 결함 패치 (`src/components/MultiOwnerStoryCard.tsx`, `src/components/BlindSpotQuestions.tsx`, `src/lib/rules/engine.ts`, `src/lib/reports/freeLookupSignals.ts`, `src/lib/reports/reportModel.ts`, `src/components/report/PrecisionXrayReport.tsx`)**:
+  - 고아 상태이던 `MultiOwnerStoryCard`에 **'등기부 PDF로 못 찾는 이유'**와 **'지방세 세목별 과세증명서(재산세) 10초 확인 3단계'**를 추가해 `/inspect/new` Q1, 리포트 `R06` 카드, 공부 결격 0건 카드에 연결 및 리포트 카톡 탭 하단에도 과세증명서 확인 3단계 가이드 추가.
+  - `engine.ts` `evaluateR06`: `MULTI`/`UNKNOWN`/`CONFIRMED_SINGLE` 문구를 법률 직역체에서 초보자용 "1인 1입주권 원리 우선" 구조로 개편(판정 `severity`·`outcomeType` 불변).
+  - `freeLookupSignals.ts`: `PUBLIC_COMPLEX`(도심 공공주택 복합사업) 구역 내 구축 빌라도 1차 무료 조회 상단에 우선공급기준일 현금청산 빨간 경고 배너(`public-complex-zone`) 표시.
+  - `reportModel.ts`: `R15` 법조문 오기(`제2호` → `제3호`) 교정 및 `HOLD_CONTRACT` 시 `immediateAction`이 최우선 탈락 원인(`NON_REDEV` / `R03` / `R06` / `R08` / `R01`)별로 맞춤 분기되도록 수정.
+- **회귀 테스트 추가 (`src/lib/external/lookup.test.ts`, `src/lib/reports/freeLookupSignals.test.ts`)**: 폴백 임의 지번 오매칭 차단 테스트 및 `PUBLIC_COMPLEX` 구축 1차 경고 테스트 추가.
+
+#### 2) 진행사항
+- **완료**: `npm run typecheck` 0건 / Vitest 14파일 **97/97 PASS** (`engine.test.ts` 45/45 포함) / `npm run build` 통과 / GitHub Push 및 Vercel 라이브 배포 검증 완료.
+- **다음 남은 항목**:
+  - 사용자 실제 등기부등본 PDF(열람용 1,100원 · 말소사항 포함) 5~6곳 업로드 E2E 실전 테스트
+  - 로컬 브라우저 작업(구글 서치콘솔·네이버 서치어드바이저 등록, 래피드 실결제 1건 E2E)
+
+#### 3) 결정 사유 (Why)
+- 2026년 5월 12일 카카오 우편번호 레거시 도메인(`daumcdn.net`) 종료 및 `t1.kakaocdn.net` / `kakao.Postcode` 전환 공지를 실시간 검증해 공식 최신 엔드포인트로 적용했으며, 모바일 인앱 웹뷰 팝업 차단을 피하기 위해 `embed` 레이어 모달 방식을 채택함.
+- 2026년 11월 23일 시행 대법원 수수료 개정(열람 1,100원 / 발급 1,400원)으로 구버전 `700원` 안내가 사용자 불신을 유발하고 있었고, `발급(출력) 1,400원`은 가상 PDF 프린터가 막히는 사례가 많아 `열람 1,100원` + `말소사항 포함` + `추가사항 3종 미체크 기본` 화면 모형 가이드를 직접 제공함.
+
+#### 4) 주의사항 (Gotchas)
+- `vworld.ts`에서 `ADDRESS_NOT_FOUND`는 브이월드 HTTP 200 응답의 `status === 'NOT_FOUND'`일 때만 반환한다. `VWORLD_API_KEY` 미설정 로컬 테스트나 브이월드 서버 장애 시에는 기존 `resolveSeoulFallbackAddress`가 유지된다.
+- 인터넷등기소 수수료는 대법원규칙 개정에 따라 변동될 수 있으므로 향후 변경 시 `IrosVisualGuide.tsx`, `LocalPdfMaskUploader.tsx`, `LandingInteractiveSections.tsx` 3곳을 함께 갱신할 것.
+
+---
+
 ### [2026-12-30 | REMOTE] 2-Layer 하이브리드 구역 DB(PostGIS 2,776 폴리곤) + 5대 법률·NON_REDEV 엔진 + OA-23063 Layer 2 패치 큐(Phase A+B) 완수
 
 #### 1) 변경사항
