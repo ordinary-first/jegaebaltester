@@ -1,0 +1,3 @@
+# Windows 체크아웃 시 shebang 포함 실행 스크립트(.mjs/.sh)의 CRLF로 인한 Vitest/Node 파싱 오류 방지
+*.mjs text eol=lf
+*.sh text eol=lf

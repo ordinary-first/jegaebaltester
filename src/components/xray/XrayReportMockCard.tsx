@@ -11,15 +11,20 @@ export default function XrayReportMockCard() {
 
   return (
     <div className="rounded-[14px] border border-[#E2E8F0] bg-white text-[#111827] shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
-      {/* 상단 문서 헤더 (2px 검은 선 제거 · 경량 실선) */}
-      <div className="px-5 py-3 border-b border-[#F1F5F9] flex items-center justify-between gap-2">
-        <span className="text-xs font-bold text-[#64748B]">
-          물딱지 X-ray 진단서 · 샘플
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-bold text-[#DC2626]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-          계약 보류 권고
-        </span>
+      {/* 상단 문서 헤더: 유료 정밀 X-ray 리포트 실제 예시임을 명확히 표기 */}
+      <div className="px-5 py-3 border-b border-[#F1F5F9] space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-extrabold text-[#111827] font-mono-num">
+            유료 정밀 X-ray 리포트 (29,000원) · 실제 예시
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-bold text-[#DC2626] shrink-0">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
+            계약 보류 권고
+          </span>
+        </div>
+        <p className="text-[11px] font-medium text-[#64748B] leading-snug">
+          무료 1단계에서는 안 보이는 등기부 취소선 판독 · 17대 법령 대조 · 계약서 방어 특약 · 구청 전화 대본 포함
+        </p>
       </div>
 
       {/* 본문 */}
@@ -180,12 +185,12 @@ export default function XrayReportMockCard() {
         )}
       </div>
 
-      {/* 하단 액션 바: 100% 공개 샘플 리포트 직통 연결 */}
+      {/* 하단 액션 바: 100% 공개 유료 리포트 샘플 직통 연결 */}
       <Link
         href="/sample-report"
-        className="block w-full border-t border-[#F1F5F9] bg-[#F8FAFC] hover:bg-[#F1F5F9] px-5 py-3 text-center text-xs font-extrabold text-[#111827] transition-colors"
+        className="block w-full border-t border-[#F1F5F9] bg-[#F8FAFC] hover:bg-[#F1F5F9] px-5 py-3 text-center text-xs font-extrabold text-[#111827] transition-colors font-mono-num"
       >
-        실제 유료 리포트 샘플(100% 공개) 전체 보기 →
+        유료 정밀 리포트(29,000원) 완성본 예시 전체 보기 →
       </Link>
     </div>
   );

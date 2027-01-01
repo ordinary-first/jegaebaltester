@@ -1,6 +1,7 @@
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { lookupParcelByAddress, isSeoulPnu, type VworldParcelInfo } from '@/lib/external/vworld';
 import { lookupBuildingHub, type BuildingHubSpec } from '@/lib/external/buildingHub';
+import { buildZoneSlug } from '@/lib/seo/zones';
 import seedZones from '@/../supabase/seed/seoul_zones_seed.json';
 import type {
   BaseDateCompareTarget,
@@ -50,6 +51,7 @@ export interface ZoneLookupInfo {
   verifiedStatus: 'VERIFIED' | 'MASTER_SYNCED' | 'AI_DRAFT';
   boundarySource: string | null;
   cleanupUrl: string | null;
+  zoneSlug: string | null;
   matchMethod: ZoneMatchMethod;
   distanceMeters: number | null;
 }
@@ -186,6 +188,14 @@ export function toZoneLookupInfo(
     verifiedStatus,
     boundarySource: row.boundary_source ?? null,
     cleanupUrl: row.cleanup_url ?? null,
+    zoneSlug:
+      verifiedStatus === 'VERIFIED'
+        ? buildZoneSlug({
+            gu_name: row.gu_name,
+            dong_name: row.dong_name,
+            zone_name: row.zone_name,
+          })
+        : null,
     matchMethod,
     distanceMeters,
   };

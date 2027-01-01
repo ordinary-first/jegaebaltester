@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Search, AlertCircle, Lock, Loader2, MapPin } from 'lucide-react';
 import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResultCard';
 import KakaoAddressSearchModal, {
@@ -22,7 +23,7 @@ const SAMPLE_PRESETS = [
   {
     label: '사당동 모아타운',
     address: '서울특별시 동작구 사당동 202-29',
-    unitName: '101호',
+    unitName: '201호',
   },
 ];
 
@@ -32,6 +33,8 @@ interface AddressSearchFormProps {
   hideSamples?: boolean;
   onResultChange?: (result: LookupSuccessData | null, unitName: string) => void;
   hideInlineResult?: boolean;
+  /** true(기본값): 조회 시 전용 결과 페이지(/lookup)로 깔끔하게 이동 */
+  navigateToLookupPage?: boolean;
 }
 
 export default function AddressSearchForm({
@@ -40,7 +43,9 @@ export default function AddressSearchForm({
   hideSamples = false,
   onResultChange,
   hideInlineResult = false,
+  navigateToLookupPage = true,
 }: AddressSearchFormProps) {
+  const router = useRouter();
   const [address, setAddress] = useState(initialAddress);
   const [unitName, setUnitName] = useState(initialUnitName);
   const [loading, setLoading] = useState(false);
@@ -52,6 +57,17 @@ export default function AddressSearchForm({
 
   const runLookup = useCallback(
     async (targetAddress: string, targetUnit: string) => {
+      if (navigateToLookupPage) {
+        setLoading(true);
+        const params = new URLSearchParams();
+        params.set('address', targetAddress.trim());
+        if (targetUnit.trim()) {
+          params.set('unitName', targetUnit.trim());
+        }
+        router.push(`/lookup?${params.toString()}`);
+        return;
+      }
+
       setErrorMsg(null);
       setIsNonSeoulError(false);
       setIsAddressNotFound(false);
@@ -85,7 +101,7 @@ export default function AddressSearchForm({
         setLoading(false);
       }
     },
-    [onResultChange]
+    [navigateToLookupPage, onResultChange, router]
   );
 
   const handleModalSelect = useCallback(
@@ -149,7 +165,7 @@ export default function AddressSearchForm({
                   setSearchModalOpen(true);
                 }
               }}
-              placeholder="여기를 눌러 서울 도로명·지번 주소를 검색해 선택하세요"
+              placeholder="서울 도로명·지번 주소 검색하기"
               className="w-full bg-transparent py-2.5 pl-9 pr-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none cursor-pointer"
             />
             <button

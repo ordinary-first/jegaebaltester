@@ -22,6 +22,48 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-01 | LOCAL] 1단계 무료 주소 조회 UX·전용 결과 페이지(`/lookup`)·신호 버그·샘플 포지셔닝 전면 개편
+
+#### 1) 변경사항
+- **전용 조회 결과 페이지 신설 및 메인 전환 분리 (`src/app/lookup/page.tsx`, `src/components/LookupPageClient.tsx`, `src/components/AddressSearchForm.tsx`, `src/components/home/HeroSplitSection.tsx`, `src/lib/external/lookupService.ts`)**:
+  - 주소 검색·모달 선택·샘플 칩 클릭 시 메인 히어로 아래에 끼워 넣던 방식을 폐기하고 전용 결과 페이지(`/lookup?address=...&unitName=...`, `robots: noindex, follow`)로 이동하도록 전환.
+  - `/lookup` 상단에 `[메인으로]` · `[다른 주소 다시 검색하기]`(카카오 주소 검색 모달 즉시 오픈) 바를 배치하고, 메인 랜딩 섹션·딴 동네 샘플 카드·모바일 하단 플로팅 바 간섭을 완전히 차단.
+  - `lookupService.ts`: 검증 완료(`VERIFIED`) 구역에 `zoneSlug`를 함께 반환해 권리산정기준일 카드에서 내부 구역 상세 페이지(`/zones/[slug]`)로 직결.
+- **1단계 결과 카드 초보자 눈높이 3단 재편 (`src/components/FreeLookupResultCard.tsx`)**:
+  - **최상단 1초 상태 판정 헤더**: 구역 포함·후보지·모아타운·도심공공복합·비정비사업·구역 미지정을 일반인 언어 배지+1줄 요약으로 즉시 판별 가능하게 개편하고, 법률명(`도시정비법` 등)·19자리 `PNU`·정상 지목(`지목: 대`)을 1단계 화면에서 완전 제거(도로/임야 등 특수 위험 지목일 때만 쉬운 경고 배지 노출).
+  - **권리산정기준일 카드 보강**: 사업 유형별 기준일 의미 1줄 번역 + `sourceNoticeNo` 고시 근거 + `서울시 정비사업 정보몽땅 확인 ↗` 외부 공식 링크(`cleanupUrl` 폴백 포함) + `/zones/[slug]` 내부 구역 상세 링크 추가.
+  - **단계 불일치 배너 제거**: 2000~2006 구축 건축물대장 PDF 추가 업로드 권장 배너를 1단계 상단에서 제거(`/inspect/new` 실제 업로드 단계에서만 노출).
+  - **3단 논리 흐름 구축**: `[1단] 주소로 확정된 사실(중복 노란 토허제·전환 박스 제거)` → `[2단] 주소만으로는 절대 알 수 없는 위험(이 집 맞춤 체크리스트 2~3개)` → `[3단] 무료(1분 위험 건수 요약) vs 유료 정밀 리포트(29,000원 / 3건 패스 59,000원) 투명 비교 + 단일 메인 CTA + 유료 예시·3건 패스 보조 링크`.
+  - `카톡·가족 공유` 버튼이 해당 물건의 전용 `/lookup?address=...` URL을 공유하도록 연결.
+- **신호 엔진 버그 수정 및 회귀 테스트 보강 (`src/lib/reports/freeLookupSignals.ts`, `src/lib/reports/freeLookupSignals.test.ts`)**:
+  - **토허제 범위 모순 수정**: `toheojeScope === 'ROAD_ONLY'`(예: 사당동 모아타운)일 때 `실거주 2년 필수`로 오표기되던 버그를 수정(`isFullToheoje` vs `isRoadOnlyToheoje` 엄격 분리).
+  - **준공연도 조건 정교화**: 1972년·1991년 구축 등에 무분별하게 뜨던 2003.12.30 전환 부칙 경고를 제거하고, 실제 `2000~2006`년 전환 집중 구간일 때만 `hiddenRisks` 체크리스트에 정확히 반영.
+- **샘플 진단서 포지셔닝 명확화 & 라이브 실측 UI 버그 3건 수정 (`src/components/xray/XrayReportMockCard.tsx`, `src/components/AddressSearchForm.tsx`, `src/components/FreeLookupResultCard.tsx`, `.gitattributes`)**:
+  - `XrayReportMockCard.tsx` 및 모바일 미리보기 헤더에 무료 1단계 예시가 아닌 **`유료 정밀 X-ray 리포트 (29,000원) · 실제 예시`**(등기부 취소선·17대 대조·방어 특약·구청 전화 대본 포함)임을 명시.
+  - 주소 입력칸 placeholder를 `서울 도로명·지번 주소 검색하기`로 축약해 데스크톱·모바일 잘림 해소.
+  - `사당동 모아타운` 샘플 칩의 기본 호수를 실제 건물에 존재하는 `201호`로 교정(기존 `101호` 불일치 해소).
+  - 호수 선택 `<select>` 2곳에 명시적 `appearance: none` + `backgroundImage: 'none'` 적용해 이중 드롭다운 화살표 해소.
+  - `.gitattributes` 추가(`*.mjs text eol=lf`)로 Windows 체크아웃 시 `scripts/*.mjs` shebang CRLF로 인한 `hybridSync.test.ts` 파싱 오류 예방.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run typecheck` (TypeScript strict 0건)
+  - `npm run test` (**Vitest 14/14 파일 · 99/99 PASS**, `engine.test.ts` 45/45 및 `freeLookupSignals.test.ts` 10/10 포함)
+  - `npm run build` (**Next.js 89/89 SSG 빌드 통과**, `/lookup` 포함)
+- **다음 남은 항목**:
+  - Vercel 자동 배포 후 프로덕션 `/lookup` 화면 및 모바일 흐름 최종 확인
+  - 기존 로컬 브라우저 작업(네이버 서치어드바이저·구글 서치콘솔 등록, 실제 PDF 5~6건 업로드 QA, 래피드 실결제 1건 E2E)
+
+#### 3) 결정 사유 (Why)
+- 라이브 사이트 브라우저 검수 결과, 메인 랜딩 하단에 1단계 결과가 끼어들고 바로 아래 딴 동네 샘플(`계약 보류 권고`)과 모바일 플로팅 바가 이어져 사용자 몰입과 신뢰가 깨지고 있었으며, `도시정비법`·`지목: 대`·`PNU` 같은 전문 용어와 `사당동 모아타운` 토허제 모순이 초보자 이탈을 유발했다.
+- 결과 화면을 전용 `/lookup`으로 분리하고 **[확정 사실 → 주소로 못 보는 위험 → 무료/유료 경계 투명화]** 3단 흐름으로 재설계함으로써, 정보 신뢰도와 2단계 정밀 X-ray 전환 동기를 동시에 끌어올렸다.
+
+#### 4) 주의사항 (Gotchas)
+- Windows 환경에서 `git pull` 시 `scripts/*.mjs`가 CRLF로 변환되면 Vitest가 `#!/usr/bin/env node\r\n`을 파싱하지 못해 `hybridSync.test.ts`가 실패한다. `.gitattributes`의 `*.mjs text eol=lf` 규칙을 유지할 것.
+- `FreeLookupResultCard.tsx`의 `isUnitLocked` 잠금 로직(집합건물 호수 미선택 시 대표 호수 fallback 금지)은 그대로 유지되었으므로 향후 수정 시 절대 해제하지 말 것.
+
+---
+
 ### [2027-01-01 | REMOTE] 카카오 공식 주소 검색·선택 UI, 브이월드 오매칭 차단, 인터넷등기소 비주얼 가이드(1,100원 개정 반영), 초보자 다물권·공공복합 UX 일괄 패치
 
 #### 1) 변경사항
