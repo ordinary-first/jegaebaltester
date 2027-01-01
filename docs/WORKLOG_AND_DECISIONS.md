@@ -30,9 +30,11 @@
   - `vworld.ts`: 브이월드 API 정상 응답(`status === 'NOT_FOUND'`) 시 `SEOUL_FALLBACK`으로 폴백하지 않고 `ADDRESS_NOT_FOUND`(422) 반환하도록 수정.
   - `lookupService.ts`: 좌표 미확보(`lon === null`) 폴백 시 `scoreZoneMatch >= 60` 명시 지번 일치가 아니면 엉뚱한 같은 동 타 구역 `INSIDE` 강제 매칭 원천 차단(`zone: null`).
   - `AddressSearchForm.tsx`: PostGIS 도입 후 구역 외가 된 샘플 칩(`사당동 1044-1`)을 라이브 실측 완료된 실존 구역 3종(`상도15구역 구축`, `신길15구역 도심공공복합`, `사당동 모아타운`)으로 갱신.
-- **인터넷등기소 초보자 비주얼 가이드 & 2026.11.23 대법원 수수료 개정 반영 (`src/components/IrosVisualGuide.tsx`, `src/components/LocalPdfMaskUploader.tsx`, `src/components/home/LandingInteractiveSections.tsx`)**:
+- **인터넷등기소 초보자 비주얼 가이드(실제 화면 이미지 11장) & 업로드 UI 전면 개편 & 2026.11.23 대법원 수수료 개정 반영 (`public/images/iros-guide/pc-step-1..6.png`, `public/images/iros-guide/mobile-step-1..5.png`, `src/components/IrosVisualGuide.tsx`, `src/components/LocalPdfMaskUploader.tsx`, `src/components/home/LandingInteractiveSections.tsx`)**:
+  - 실제 최신 `www.iros.go.kr`(미래등기시스템) 접속 검증 및 사용자 제공 실제 화면 기준으로 **PC 6단계 + 모바일 앱 5단계 = 총 11장의 고해상도(2x Retina) 빨간 테두리·번호·취소선 안내 이미지**를 제작·탑재함.
+  - `LocalPdfMaskUploader.tsx`: 숨겨져 있던 접힘 아코디언 구조를 전면 개편 — ① 업로드 드롭존 바로 위에 **3대 필수 규칙 카드**(`인터넷등기소 새창 열기 ↗`, `발급 1,400원 ❌ → 열람 1,100원 ✅ PDF 저장 가능`, `말소사항 포함 ✅ · 추가사항 3종 미체크`) 상시 노출, ② 정부24 건축물대장 슬롯에도 무료 발급 새창 링크 추가, ③ `IrosVisualGuide`를 **기본 펼침(`true`)**으로 전환하고 PDF 업로드 완료 시 자동 접힘 처리.
+  - `IrosVisualGuide.tsx`: 접속 기기별 PC/모바일 자동 선택, 1단계씩 크게 넘겨보기 스텝퍼 + 전체 단계 한 번에 쭉 보기 토글 + 이미지 클릭 확대 라이트박스 + 안드로이드/iOS 공식 앱 바로가기 제공.
   - 2026년 11월 23일 개정·시행된 「등기사항증명서 등 수수료규칙」(인터넷 열람 `1,100원` / 인터넷 발급 `1,400원`)을 코드 전역에 반영해 구버전 `700원` 문구 전수 교정.
-  - 실제 인터넷등기소 `용도 및 추가사항 선택` / `등기기록 유형(말소사항 포함)` / `주민등록번호 미공개` / `집합건물 vs 일반건축물(토지+건물 2통)` 화면을 그대로 모사한 4단계 시각 가이드 컴포넌트(`IrosVisualGuide`, PC/모바일 탭 전환 포함)를 `LocalPdfMaskUploader`에 탑재. `발급(출력) 1,400원` 대신 `열람 1,100원` 선택 이유와 `공동담보/전세목록·매매목록·영구보존문서목록` 체크 여부를 초보자 눈높이로 명확화.
 - **초보자 다물권 1입주권 원리 설명 & 4대 제품 결함 패치 (`src/components/MultiOwnerStoryCard.tsx`, `src/components/BlindSpotQuestions.tsx`, `src/lib/rules/engine.ts`, `src/lib/reports/freeLookupSignals.ts`, `src/lib/reports/reportModel.ts`, `src/components/report/PrecisionXrayReport.tsx`)**:
   - 고아 상태이던 `MultiOwnerStoryCard`에 **'등기부 PDF로 못 찾는 이유'**와 **'지방세 세목별 과세증명서(재산세) 10초 확인 3단계'**를 추가해 `/inspect/new` Q1, 리포트 `R06` 카드, 공부 결격 0건 카드에 연결 및 리포트 카톡 탭 하단에도 과세증명서 확인 3단계 가이드 추가.
   - `engine.ts` `evaluateR06`: `MULTI`/`UNKNOWN`/`CONFIRMED_SINGLE` 문구를 법률 직역체에서 초보자용 "1인 1입주권 원리 우선" 구조로 개편(판정 `severity`·`outcomeType` 불변).

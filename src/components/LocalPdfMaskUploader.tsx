@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Copy,
+  ExternalLink,
   FileUp,
   Loader2,
   Lock,
@@ -115,7 +116,15 @@ export default function LocalPdfMaskUploader({
     null
   );
   const [pdfRequestCopied, setPdfRequestCopied] = useState(false);
-  const [irosOpen, setIrosOpen] = useState(false);
+  const [irosOpen, setIrosOpen] = useState(true);
+
+  // PDF 업로드가 완료되면 화면이 깔끔해지도록 발급 가이드를 자동으로 접음
+  useEffect(() => {
+    const done = isGeneralBuilding ? Boolean(landResult && bldgResult) : Boolean(maskResult);
+    if (done) {
+      setIrosOpen(false);
+    }
+  }, [isGeneralBuilding, landResult, bldgResult, maskResult]);
 
   // 말소사항 미포함 여부 집계 (단일 슬롯 또는 일반건축물 2슬롯 중 하나라도 미포함 시 경고)
   const hasCancellationWarning = isGeneralBuilding
@@ -346,33 +355,84 @@ export default function LocalPdfMaskUploader({
         </h2>
       </div>
 
-      {/* P2 라이트 가로 스텝퍼 */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-[#334155]">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
-              1
-            </span>
-            <span className="font-semibold text-[#111827]">전자 PDF 검증·로컬 마스킹</span>
+      {/* 초보자 필수 준비 안내 3열 카드 (항상 노출 · 새창 바로가기 포함) */}
+      <div className="rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="space-y-0.5">
+            <p className="text-xs sm:text-[13px] font-extrabold text-[#111827]">
+              등기부등본 PDF, 처음 떼시나요? 딱 3가지만 지켜서 받으세요
+            </p>
+            <p className="text-[11.5px] text-[#475569]">
+              회원가입 없이 1분 만에 끝납니다. 아래 PC·모바일 화면 이미지 가이드를 보면서 그대로 따라 하세요.
+            </p>
           </div>
-          <ArrowRight className="hidden md:block h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
-              2
-            </span>
-            <span className="font-semibold text-[#111827]">개인정보 자동 삭제</span>
+          <a
+            href="https://www.iros.go.kr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[9px] bg-[#1D4ED8] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#1E40AF] transition-colors whitespace-nowrap"
+          >
+            <span>인터넷등기소(iros.go.kr) 새창 열기</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+          {/* 규칙 1: 어디서 · 몇 통 */}
+          <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-3 space-y-1">
+            <p className="text-[11px] font-extrabold text-[#1D4ED8]">① 어디서 · 몇 통 받나요?</p>
+            <p className="font-extrabold text-[#111827]">
+              {isGeneralBuilding
+                ? '단독·다가구: 토지+건물 2통 (2,200원)'
+                : '빌라·아파트: 집합건물 1통 (1,100원)'}
+            </p>
+            <p className="text-[11.5px] text-[#475569] leading-relaxed">
+              {isGeneralBuilding
+                ? '인터넷등기소 [부동산 열람·발급] → 비회원 로그인 → 같은 주소의 [토지]와 [건물] 2개를 모두 선택하세요.'
+                : '인터넷등기소 [부동산 열람·발급] → 비회원 로그인(휴대폰번호+4자리 비번) → 내 동·호수 1통만 선택하세요.'}
+            </p>
           </div>
-          <ArrowRight className="hidden md:block h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white border border-[#CBD5E1] text-[10px] font-bold text-[#111827] shrink-0">
-              3
-            </span>
-            <span className="font-semibold text-[#111827]">법원×구청 17대 법령 대조</span>
+
+          {/* 규칙 2: 열람 O / 발급 X */}
+          <div className="rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2]/60 p-3 space-y-1">
+            <p className="text-[11px] font-extrabold text-[#DC2626]">② 용도 선택 (가장 많이 실수!)</p>
+            <p className="font-extrabold text-[#111827]">
+              발급(1,400원) ❌ → <span className="text-[#DC2626]">열람(1,100원) ✅</span>
+            </p>
+            <p className="text-[11.5px] text-[#7F1D1D] leading-relaxed">
+              <strong>발급(출력)</strong>은 은행 종이 제출용이라 PDF 저장이 막히고 300원 더 비쌉니다. 반드시 <strong>[열람]</strong>으로 받아 PDF로 저장하세요.
+            </p>
           </div>
+
+          {/* 규칙 3: 말소사항 포함 O / 추가사항 X */}
+          <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-3 space-y-1">
+            <p className="text-[11px] font-extrabold text-[#0F172A]">③ 옵션 체크 정답</p>
+            <p className="font-extrabold text-[#111827]">
+              <span className="text-[#DC2626]">말소사항 포함 ✅</span> · 추가사항 미체크
+            </p>
+            <p className="text-[11.5px] text-[#475569] leading-relaxed">
+              과거 압류·임차권·전환 취소선 확인을 위해 <strong>[말소사항 포함]</strong> 필수! 공동담보·매매목록·영구보존문서는 빈칸 그대로 넘어가세요.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px]">
+          <span className="text-[#475569] font-medium">
+            <Lock className="inline h-3.5 w-3.5 text-[#0F172A] mr-1 -mt-0.5" />
+            올리신 PDF는 내 브라우저에서 주민번호·성명을 즉시 가린 뒤 분석하며 원본은 서버에 저장되지 않습니다.
+          </span>
+          <a
+            href="#iros-step-guide"
+            onClick={() => setIrosOpen(true)}
+            className="font-extrabold text-[#DC2626] underline underline-offset-4 hover:text-[#991B1B] whitespace-nowrap"
+          >
+            PC·모바일 화면 이미지 따라하기 ↓
+          </a>
         </div>
       </div>
 
       {/* 핵심 블록 1: 업로드 영역 (일반건축물 2슬롯 vs 집합건물 1슬롯) */}
+      <div id="pdf-upload-zone" className="scroll-mt-20">
       {useSampleDemo ? (
         <div className="rounded-[14px] border border-[#CBD5E1] bg-[#F8FAFC] p-5 flex flex-col justify-center space-y-2 text-sm text-[#334155]">
           <div className="flex items-center justify-between gap-2">
@@ -689,6 +749,7 @@ export default function LocalPdfMaskUploader({
           )}
         </div>
       )}
+      </div>
 
       {/* P0-1 #1: 스캔·사진 PDF 차단 빨간 경고 박스 */}
       {errorState && (
@@ -712,7 +773,7 @@ export default function LocalPdfMaskUploader({
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
             <p className="font-semibold leading-relaxed">
-              &lsquo;말소사항 포함&rsquo;이 아닌 현재 유효사항 등기부로 감지되었습니다. 과거 임차권·가압류·지분 변동 취소선이 누락될 수 있으니 인터넷등기소에서 [말소사항 포함]으로 재발급해 올리시길 권장합니다.
+              &lsquo;말소사항 포함&rsquo;이 아닌 현재 유효사항 등기부로 감지되었습니다. 과거 임차권·가압류·지분 변동 취소선이 누락될 수 있으니 인터넷등기소에서 [열람 1,100원 · 말소사항 포함]으로 다시 저장해 올리시길 권장합니다.
             </p>
           </div>
           <label className="flex items-start gap-2 cursor-pointer rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-xs font-bold text-[#111827]">
@@ -733,15 +794,26 @@ export default function LocalPdfMaskUploader({
           data-testid="manual-ledger-upload-slot"
           className="rounded-[12px] border border-amber-300 bg-amber-50/70 p-4 text-xs text-amber-950 space-y-3"
         >
-          <div className="space-y-1">
-            <p className="font-extrabold text-[#111827] flex items-center gap-1.5">
-              <Building2 className="h-4 w-4 text-[#D97706]" />
-              정부24 건축물대장 PDF 업로드 (선택 권장)
-            </p>
-            <p className="leading-relaxed text-amber-950">
-              {manualLedgerReason ??
-                '공공 건축HUB 표제부가 미확인 상태입니다. 정부24 건축물대장 PDF를 함께 올리시면 용도·위반건축물·전유면적·변동사항란을 자동으로 교차 대조합니다.'}
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="space-y-1">
+              <p className="font-extrabold text-[#111827] flex items-center gap-1.5">
+                <Building2 className="h-4 w-4 text-[#D97706]" />
+                정부24 건축물대장 PDF 업로드 (선택 권장 · 인터넷 무료 발급)
+              </p>
+              <p className="leading-relaxed text-amber-950">
+                {manualLedgerReason ??
+                  '공공 건축HUB 표제부가 미확인 상태입니다. 정부24 건축물대장 PDF를 함께 올리시면 용도·위반건축물·전유면적·변동사항란을 자동으로 교차 대조합니다.'}
+              </p>
+            </div>
+            <a
+              href="https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15000000098"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 inline-flex items-center justify-center gap-1 rounded-lg border border-[#D97706] bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#92400E] hover:bg-amber-100 transition-colors whitespace-nowrap"
+            >
+              <span>정부24 건축물대장 새창 열기</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
 
           <input
@@ -816,7 +888,7 @@ export default function LocalPdfMaskUploader({
 
       {/* 핵심 블록 2: PDF 없는 유저 이탈 구제 2열 바 */}
       <div className="border-t border-[#E5E7EB] pt-4 space-y-2.5">
-        <p className="text-xs font-bold text-[#475569]">PDF가 아직 없나요?</p>
+        <p className="text-xs font-bold text-[#475569]">직접 떼기 번거롭거나 PDF가 아직 없나요?</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button
             type="button"
@@ -846,26 +918,29 @@ export default function LocalPdfMaskUploader({
         </div>
       </div>
 
-      {/* 핵심 블록 3: 초보자용 인터넷등기소 화면 가이드 아코디언 */}
+      {/* 핵심 블록 3: 초보자용 인터넷등기소 PC·모바일 화면 이미지 가이드 (기본 펼침) */}
       <div className="border-t border-[#E2E8F0] pt-3">
         <button
           type="button"
           aria-expanded={irosOpen}
           onClick={() => setIrosOpen((v) => !v)}
-          className="w-full rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] hover:bg-white transition-colors cursor-pointer"
+          className="w-full rounded-[10px] border border-[#0F172A]/20 bg-[#F8FAFC] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-extrabold text-[#0F172A] hover:border-[#0F172A] hover:bg-white transition-colors cursor-pointer"
         >
           <span className="text-left">
-            인터넷등기소에서 1분 만에 직접 뽑는 법 · 화면 보고 따라하기 (
+            PC·모바일 화면 이미지 보고 1단계씩 따라하기 (
             {isGeneralBuilding
               ? '토지+건물 열람 2통 · 총 2,200원'
-              : '열람용 1,100원 · 말소사항 포함 위치 안내'}
+              : '열람 1,100원 · 발급 1,400원 X · 말소사항 포함'}
             )
           </span>
-          <ChevronDown
-            className={`h-4 w-4 text-[#0F172A] shrink-0 transition-transform ${
-              irosOpen ? 'rotate-180' : ''
-            }`}
-          />
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#475569] shrink-0">
+            <span>{irosOpen ? '접기' : '펼치기'}</span>
+            <ChevronDown
+              className={`h-4 w-4 text-[#0F172A] transition-transform ${
+                irosOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </span>
         </button>
         {irosOpen && (
           <div className="mt-3">
