@@ -26,7 +26,7 @@
 
 #### 1) 변경사항
 - **주소 검색·선택 모달 및 없는 지번 오매칭 완전 차단 (`src/components/KakaoAddressSearchModal.tsx`, `src/components/AddressSearchForm.tsx`, `src/app/inspect/new/page.tsx`, `src/lib/external/vworld.ts`, `src/lib/external/lookupService.ts`)**:
-  - 카카오 공식 최신 우편번호 서비스(`https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js`, `window.kakao.Postcode`) 인라인 레이어 모달(`embed`) 신설 — 메인 1차 조회와 `/inspect/new` 모두 `[주소 검색]`으로 실존 서울 도로명/지번을 목록 선택하도록 개선(서울 외 지역 선택 시 즉시 차단, 선택 즉시 정규 지번으로 1차 조회 자동 실행).
+  - 카카오 공식 최신 우편번호 서비스(`https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js`, `window.kakao.Postcode`) 인라인 레이어 모달(`embed`) 신설 — 메인 1차 조회와 `/inspect/new` 모두 주소 입력칸을 `readOnly` 선택 전용으로 전환해 **입력칸 클릭 시 무조건 주소 검색 모달이 열리고 실존 서울 도로명/지번을 목록에서 클릭 선택**하도록 강제(직접 오타 입력 경로 차단, 서울 외 지역 선택 시 즉시 차단, 선택 즉시 정규 지번으로 1차 조회 자동 실행).
   - `vworld.ts`: 브이월드 API 정상 응답(`status === 'NOT_FOUND'`) 시 `SEOUL_FALLBACK`으로 폴백하지 않고 `ADDRESS_NOT_FOUND`(422) 반환하도록 수정.
   - `lookupService.ts`: 좌표 미확보(`lon === null`) 폴백 시 `scoreZoneMatch >= 60` 명시 지번 일치가 아니면 엉뚱한 같은 동 타 구역 `INSIDE` 강제 매칭 원천 차단(`zone: null`).
   - `AddressSearchForm.tsx`: PostGIS 도입 후 구역 외가 된 샘플 칩(`사당동 1044-1`)을 라이브 실측 완료된 실존 구역 3종(`상도15구역 구축`, `신길15구역 도심공공복합`, `사당동 모아타운`)으로 갱신.

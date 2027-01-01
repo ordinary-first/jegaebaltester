@@ -126,7 +126,7 @@ export default function AddressSearchForm({
 
   return (
     <div className="space-y-3">
-      {/* P1 소프트 링 일체형 주소 검색바 + 공식 주소 검색 모달 버튼 */}
+      {/* P1 소프트 링 일체형 주소 검색바 (클릭 시 무조건 공식 주소 검색 모달에서 실존 주소 선택) */}
       <form
         onSubmit={handleSubmit}
         className="rounded-[14px] border-[1.5px] border-[#CBD5E1] bg-white p-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all focus-within:border-[#0F172A] focus-within:shadow-[0_0_0_3px_rgba(15,23,42,0.08)]"
@@ -134,16 +134,23 @@ export default function AddressSearchForm({
         <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-0">
           <div className="relative flex-1 flex items-center gap-1.5 border-b sm:border-b-0 sm:border-r border-[#F1F5F9] pr-1.5">
             <label htmlFor="seoul-address" className="sr-only">
-              서울 지번 또는 도로명 주소
+              서울 지번 또는 도로명 주소 선택
             </label>
             <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[#64748B]" />
             <input
               id="seoul-address"
               type="text"
+              readOnly
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="서울 지번·도로명 입력 또는 [주소 검색] 선택"
-              className="w-full bg-transparent py-2.5 pl-9 pr-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none"
+              onClick={() => setSearchModalOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSearchModalOpen(true);
+                }
+              }}
+              placeholder="여기를 눌러 서울 도로명·지번 주소를 검색해 선택하세요"
+              className="w-full bg-transparent py-2.5 pl-9 pr-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none cursor-pointer"
             />
             <button
               type="button"
@@ -151,7 +158,7 @@ export default function AddressSearchForm({
               className="shrink-0 inline-flex items-center gap-1 rounded-[8px] border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
             >
               <MapPin className="h-3.5 w-3.5 text-[#0F172A]" />
-              <span>주소 검색</span>
+              <span>{address ? '주소 변경' : '주소 검색'}</span>
             </button>
           </div>
 
@@ -208,7 +215,7 @@ export default function AddressSearchForm({
       {/* Zero-PII 1줄 초간단 캡션 */}
       <p className="flex items-center gap-1.5 text-[12.5px] text-[#64748B] leading-snug">
         <Lock className="h-3.5 w-3.5 text-[#475569] shrink-0" />
-        <span>로그인 없이 10초 조회 · [주소 검색]으로 오타 없는 서울 실존 지번 선택</span>
+        <span>로그인 없이 10초 조회 · 주소 검색 목록 선택으로 오타·없는 지번 오판 0%</span>
       </p>
 
       {errorMsg && (
@@ -252,7 +259,6 @@ export default function AddressSearchForm({
 
       <KakaoAddressSearchModal
         open={searchModalOpen}
-        initialQuery={address}
         onClose={() => setSearchModalOpen(false)}
         onSelect={handleModalSelect}
       />

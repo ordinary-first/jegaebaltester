@@ -364,15 +364,22 @@ function InspectNewContent() {
                 <input
                   ref={addressInputRef}
                   type="text"
+                  readOnly
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="서울 지번·도로명 입력 또는 [주소 검색] 선택"
-                  className="rounded-lg border border-[#CBD5E1] px-3.5 py-2.5 text-sm w-full focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                  onClick={() => setAddressModalOpen(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setAddressModalOpen(true);
+                    }
+                  }}
+                  placeholder="여기를 눌러 서울 도로명·지번 주소를 검색해 선택하세요"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm w-full focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10 cursor-pointer"
                 />
                 <button
                   type="button"
                   onClick={() => setAddressModalOpen(true)}
-                  className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#0F172A] bg-[#F8FAFC] px-3 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#0F172A] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <MapPin className="h-3.5 w-3.5" />
                   <span>주소 검색</span>
@@ -389,15 +396,6 @@ function InspectNewContent() {
                 />
               )}
               <div className="flex items-center gap-2 shrink-0">
-                {address.trim() && (
-                  <button
-                    type="button"
-                    onClick={() => setEditingAddress(false)}
-                    className="rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    주소 확정
-                  </button>
-                )}
                 <Link
                   href="/"
                   className="rounded-lg border border-[#E5E7EB] bg-[#F6F7F9] px-3.5 py-2.5 text-xs font-semibold text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors whitespace-nowrap"
@@ -436,17 +434,10 @@ function InspectNewContent() {
               <button
                 type="button"
                 onClick={() => setAddressModalOpen(true)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#0F172A] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#0F172A] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
               >
                 <MapPin className="h-3.5 w-3.5" />
-                <span>주소 검색</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditingAddress(true)}
-                className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:border-[#0F172A] hover:text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                직접 수정
+                <span>주소 변경 (검색)</span>
               </button>
               <Link
                 href="/"
@@ -480,7 +471,6 @@ function InspectNewContent() {
 
         <KakaoAddressSearchModal
           open={addressModalOpen}
-          initialQuery={address}
           onClose={() => setAddressModalOpen(false)}
           onSelect={(selected) => {
             setAddress(selected.address);
