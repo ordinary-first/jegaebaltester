@@ -11,9 +11,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  ClipboardCheck,
   ExternalLink,
-  FileSearch,
   GitBranch,
   Loader2,
   Lock,
@@ -33,7 +31,7 @@ import {
 } from '@/lib/reports/freeLookupSignals';
 import { TOHEOJE_MIN_AREA_M2 } from '@/lib/rules/constants';
 import { isRoadLandCategory } from '@/lib/rules/policies';
-import InlineLookupInspectionPanel from '@/components/InlineLookupInspectionPanel';
+import Progressive17ChecklistPanel from '@/components/Progressive17ChecklistPanel';
 
 export interface LookupSuccessData {
   parcel: VworldParcelInfo;
@@ -252,10 +250,6 @@ export default function FreeLookupResultCard({
     liveData.parcel.landCategory,
     liveData.isRoadParcelToheoje
   );
-
-  // [2단] 등기부 PDF로 자동 검사 가능한 항목 vs 등기부에도 안 나와 직접 확인해야 하는 항목 분리
-  const registryRisks = signals.hiddenRisks.filter((r) => r.checkSource === 'REGISTRY_PDF');
-  const manualRisks = signals.hiddenRisks.filter((r) => r.checkSource === 'MANUAL_CHECK');
 
   // 토허제 × 이 집 면적 맥락 문구 생성 (TOHEOJE_MIN_AREA_M2 SSOT 참조)
   const toheojeThresholdM2 =
@@ -717,30 +711,35 @@ export default function FreeLookupResultCard({
           </div>
         </div>
 
-        {/* 맥락 비교 1줄 결론 박스 */}
+        {/* 맥락 비교 1줄 결론 박스 (통과 문구와 등기부 주의 문구를 시각적으로 명확히 분리) */}
         <div
           data-testid="cutoff-comparison-summary"
-          className={`rounded-[12px] border px-4 py-3 space-y-1 ${comparisonBoxClass}`}
+          className={`rounded-[12px] border px-4 py-3 space-y-2 ${comparisonBoxClass}`}
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${comparisonBadgeClass}`}
-            >
-              {cutoffComparison.tone === 'green' ? (
-                <CheckCircle2 className="h-3 w-3" />
-              ) : (
-                <AlertTriangle className="h-3 w-3" />
-              )}
-              {cutoffComparison.badge}
-            </span>
-          </div>
-          <p className="text-xs sm:text-[13.5px] font-bold leading-relaxed">
-            {cutoffComparison.summary}
-          </p>
-          {cutoffComparison.detail && (
-            <p className="text-[11.5px] sm:text-xs opacity-90 leading-relaxed">
-              {cutoffComparison.detail}
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${comparisonBadgeClass}`}
+              >
+                {cutoffComparison.tone === 'green' ? (
+                  <CheckCircle2 className="h-3 w-3" />
+                ) : (
+                  <AlertTriangle className="h-3 w-3" />
+                )}
+                {cutoffComparison.badge}
+              </span>
+            </div>
+            <p className="text-xs sm:text-[13.5px] font-bold leading-relaxed">
+              {cutoffComparison.summary}
             </p>
+          </div>
+          {cutoffComparison.detail && (
+            <div className="rounded-lg border border-[#E2E8F0] bg-white/95 px-3 py-2 flex items-start gap-2 text-[#111827]">
+              <AlertTriangle className="h-3.5 w-3.5 text-[#D97706] shrink-0 mt-0.5" />
+              <p className="text-[11.5px] sm:text-xs font-semibold text-[#111827] leading-relaxed">
+                ※ {cutoffComparison.detail}
+              </p>
+            </div>
           )}
         </div>
 
@@ -873,92 +872,12 @@ export default function FreeLookupResultCard({
         </div>
       )}
 
-      {/* [2단] 주소만으로는 알 수 없는 위험 — 등기부 자동 검사 가능 vs 직접 확인 필요 투명 분리 */}
-      <div className="border-t border-[#E2E8F0] bg-white px-5 py-5 space-y-4">
-        <div className="space-y-1">
-          <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#DC2626]">
-            <FileSearch className="h-4 w-4" />
-            <span>하지만 주소만으로는 알 수 없는 위험 ({signals.hiddenRisks.length}가지)</span>
-          </p>
-          <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
-            위 1단계 결과만 보고 계약했다가 현금청산되는 사례가 가장 많습니다.{' '}
-            <strong className="text-[#111827]">등기부 PDF로 바로 검사되는 항목</strong>과{' '}
-            <strong className="text-[#111827]">등기부에도 안 나와 계약 전 직접 확인해야 하는 항목</strong>을 나눠 알려드립니다.
-          </p>
-        </div>
-
-        {/* 그룹 A: 등기부등본 PDF 업로드 시 2단계에서 자동 검사되는 항목 */}
-        {registryRisks.length > 0 && (
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#0F172A] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                <FileSearch className="h-3 w-3" />
-                등기부 PDF 올리면 2단계에서 자동 검사
-              </span>
-            </div>
-            <ul className="space-y-2">
-              {registryRisks.map((risk, index) => (
-                <li
-                  key={risk.id}
-                  className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 flex items-start gap-3"
-                >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-[11px] font-extrabold text-white font-mono-num">
-                    {index + 1}
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="text-xs sm:text-[13.5px] font-extrabold text-[#111827] leading-snug">
-                      {risk.title}
-                    </p>
-                    <p className="text-xs text-[#475569] leading-relaxed">
-                      {risk.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* 그룹 B: 등기부 PDF로도 알 수 없어 계약 전 직접 확인 + 방어 특약이 필요한 항목 */}
-        {manualRisks.length > 0 && (
-          <div className="space-y-2.5 pt-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-extrabold text-[#C2410C]">
-                <ClipboardCheck className="h-3 w-3" />
-                등기부에도 안 나옴 · 계약 전 직접 확인 + 특약 필수
-              </span>
-            </div>
-            <ul className="space-y-2">
-              {manualRisks.map((risk) => (
-                <li
-                  key={risk.id}
-                  className="rounded-[12px] border border-[#FED7AA] bg-[#FFFBEB]/60 px-4 py-3 flex items-start gap-3"
-                >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C] text-[11px] font-extrabold text-white">
-                    !
-                  </span>
-                  <div className="space-y-1">
-                    <p className="text-xs sm:text-[13.5px] font-extrabold text-[#111827] leading-snug">
-                      {risk.title}
-                    </p>
-                    <p className="text-xs text-[#475569] leading-relaxed">
-                      {risk.description}
-                    </p>
-                    <p className="text-[11.5px] font-semibold text-[#C2410C]">
-                      → 2단계 정밀 진단에서는 집주인 확인 질문(과세증명서 요청법)과 계약서 복붙용 방어 특약 문구를 자동 생성해 드립니다.
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-
-      {/* [3단] 같은 화면에서 등기부·건축물대장 PDF 추가 → 17대 무료 판정 + 모자이크 티저 즉시 확장 */}
-      <InlineLookupInspectionPanel
+      {/* 1-Screen 진화형 17대 X-ray 진단표 (확인 가능한 항목 즉시 표시 + 서류 필요 항목 옆 첨부 버튼 → 모달 첨부 후 모자이크·방어 키트·결제로 전환) */}
+      <Progressive17ChecklistPanel
         lookupData={liveData}
+        activeBuilding={activeBuilding}
         effectiveUnit={effectiveUnit}
+        isLedgerUnavailable={isLedgerUnavailable}
         isUnitLocked={isUnitLocked}
       />
     </section>

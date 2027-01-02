@@ -55,6 +55,7 @@ interface LocalPdfMaskUploaderProps {
   manualLedgerReason?: string | null;
   onConfirmStartInspection?: () => void;
   submitting?: boolean;
+  defaultIrosOpen?: boolean;
 }
 
 function formatMaskError(err: unknown): { message: string; isScanBlocked: boolean } {
@@ -82,6 +83,7 @@ export default function LocalPdfMaskUploader({
   manualLedgerReason,
   onConfirmStartInspection,
   submitting = false,
+  defaultIrosOpen = true,
 }: LocalPdfMaskUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const landInputRef = useRef<HTMLInputElement | null>(null);
@@ -116,7 +118,7 @@ export default function LocalPdfMaskUploader({
     null
   );
   const [pdfRequestCopied, setPdfRequestCopied] = useState(false);
-  const [irosOpen, setIrosOpen] = useState(true);
+  const [irosOpen, setIrosOpen] = useState(defaultIrosOpen);
 
   // PDF 업로드가 완료되면 화면이 깔끔해지도록 발급 가이드를 자동으로 접음
   useEffect(() => {

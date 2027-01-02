@@ -22,6 +22,39 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-02 | LOCAL] `/lookup` 1-Screen 진화형 17대 실시간 X-ray 진단표 · 통합 서류 첨부 모달 · 기준일 경고 문구 시각 분리
+
+#### 1) 변경사항
+- **1차 공부 15대 실시간 진단표 SSOT 엔진 및 테스트 신설 (`src/lib/reports/preliminary17Checklist.ts`, `src/lib/reports/preliminary17Checklist.test.ts`)**:
+  - 주소·구역·공공 건축물대장 데이터만으로 즉시 판정 가능한 항목(`CLEAR`/`WARN`/`DANGER`)과 등기부/건축물대장 첨부가 필요한 항목(`NEEDS_REGISTRY`/`NEEDS_LEDGER_OR_REGISTRY`)을 SSOT 정책(`constants.ts`·`policies.ts`)에 따라 자동 분류.
+  - 자동화 불가 인적 사항 2건(`R06` 집주인 다물권자, `R07` 5년 재당첨)은 서류 첨부 전 노출하지 않고 `deferredHumanCount: 2`로 유예했다가 등기부 분석 완료 후 `LockedReportMosaicView` 방어 키트와 함께 제시.
+- **1-Screen 진화형 체크리스트 + 통합 서류 첨부/가이드 모달 신설 (`src/components/Progressive17ChecklistPanel.tsx`, `src/components/LocalPdfMaskUploader.tsx`)**:
+  - 상단 진행 요약 바(`자동 확인 N건 · 서류 필요 M건` + `[등기부 PDF 첨부]` + `[발급 방법 (1,100원)]`), 3단 그룹(즉시 감지 위험·주의 → 서류 첨부 필요 항목별 인라인 `[등기부 첨부]`/`[건축물대장·등기부 첨부]` 버튼 → 자동 확인 통과 항목) 구성.
+  - 어느 첨부 버튼이나 발급 가이드 버튼을 눌러도 페이지 이동 없이 **단일 모달** 안에서 `LocalPdfMaskUploader`(가이드 펼침/접힘 제어 `defaultIrosOpen` 추가) + 선택형 사각지대 질문(`BlindSpotQuestions`)을 실행하고, 분석 완료 즉시 체크리스트 영역 자체가 `LockedReportMosaicView`(17대 판정 + 서버 모자이크 + 인적 사항 방어 키트 4종 + 결제)로 제자리 전환.
+- **`/lookup` 결과 카드 정돈 및 구형 중간 패널 제거 (`src/components/FreeLookupResultCard.tsx`, `src/components/InlineLookupInspectionPanel.tsx` 삭제)**:
+  - `cutoff-comparison-summary` 내부의 주의 문구(`※ 다만 준공 이후 중간에 집을 쪼갠 기록...`)를 초록 통과 박스 문체와 분리하여 흰색 중립 서브박스 + `AlertTriangle` 경고 아이콘 + `※` + 진한 검정(`#111827`) 텍스트로 시각 분리.
+  - 서류 첨부 전 단계의 중간 안내 카드("주소만으로 알 수 없는 위험", 다물권자 선노출 경고, 무료/유료 가격 안내 박스, 중간 열기 버튼)를 제거해 3단계 체감을 완전히 해소.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm.cmd run verify:legal`: 5대 법령 무결성 가드 PASS
+  - `npm.cmd run typecheck`: TypeScript strict 0건
+  - `npm.cmd run test`: Vitest **16/16 파일 · 125/125 PASS** (`preliminary17Checklist.test.ts` 4건 신규 추가)
+  - `npm.cmd run build`: Next.js **89/89 SSG 빌드 통과**
+- **다음 남은 항목**:
+  - Vercel 자동 배포 완료 후 라이브 `/lookup?address=서울특별시+금천구+시흥동+869-43` 실화면 확인
+  - 기존 로컬 브라우저 작업(네이버 서치어드바이저·구글 서치콘솔 등록, 실제 PDF 5~6건 QA, 래피드 실결제 1건 E2E)
+
+#### 3) 결정 사유 (Why)
+- 기존 인라인 패널은 서류 첨부 전에도 가격 안내·다물권자 경고·중간 열기 버튼이 먼저 보여 여전히 "3단계로 쪼개진 느낌"이 강했고, 사용자는 17대 항목 중 무엇이 지금 확인됐고 무엇에 서류가 필요한지 한눈에 보기 어려웠다.
+- 주소 조회 즉시 17대 X-ray 진단표를 열고, 서류가 필요한 행 옆에 바로 첨부 버튼을 붙여 단일 모달에서 업로드·발급 가이드를 통합 처리하며, 다물권자 등 인적 사항 안내는 등기부 진단 리포트 완성 직후로 미룸으로써 자연스러운 **1-Screen 진화형 진단 경험**을 완성했다.
+
+#### 4) 주의사항 (Gotchas)
+- `preliminary17Checklist.ts`는 `src/lib/rules/` 바깥 파일이므로 날짜 리터럴을 절대 직접 쓰지 말고 `SEOUL_ORDINANCE_DATES`와 `policies.ts` 함수만 사용할 것(`npm run verify:legal`이 자동 검증).
+- `LocalPdfMaskUploader`의 `defaultIrosOpen` 기본값은 `true`로 유지해 `/inspect/new` 직접 진입 페이지의 기존 동작과 호환을 보장할 것.
+
+---
+
 ### [2027-01-02 | LOCAL] Phase 2: `/lookup` 인라인 서류 업로드 통합 · 17대 항목별 모자이크 페이월 · 인적 사항 방어 키트 미리보기 개편
 
 #### 1) 변경사항
