@@ -15,16 +15,16 @@
 
 | 우선 | 채널명 | 채널 URL | 유입 터진 대표 영상 제목 & URL | 조회수 / 시기 | 확인된 공개 연락처 / 연동 채널 | 선정 1줄 근거 |
 | :---: | :--- | :--- | :--- | :---: | :--- | :--- |
-| **1** | **젠틀홍의 부동산TV** | https://www.youtube.com/@젠틀홍 | [2026년 재개발 빌라 매수 전 꼭 확인해야할 10가지!](https://www.youtube.com/watch?v=tz7jD_I1_RI) | **22만** / 7개월 전 | 채널 정보(About) 확인 | 최신 서울 재개발 빌라 체크리스트 22만 뷰 에버그린 영상 보유 — 고정 댓글 1줄로 즉시 전환 최상 |
+| **1** | **젠틀홍의 부동산TV** | https://www.youtube.com/@젠틀홍 | [2026년 재개발 빌라 매수 전 꼭 확인해야할 10가지!](https://www.youtube.com/watch?v=tz7jD_I1_RI) | **22만** / 7개월 전 | `hthong78@gmail.com` / `blog.naver.com/zentlehong` | 최신 서울 재개발 빌라 체크리스트 22만 뷰 에버그린 영상 보유 — 고정 댓글 1줄로 즉시 전환 최상 |
 | **2** | **재개발·토지보상 어시스트** | https://www.youtube.com/@김기홍AdminLaw | [현금청산 vs 분양신청, 1년 뒤 받은 돈으로 딱 비교해드립니다 \| 재개발·모아타운](https://www.youtube.com/watch?v=342gF4_UtaQ) | **7.6만** / 1개월 전 | `assistkkh@gmail.com` / `assistlaw.co.kr` | 구독자 1.51만 대비 1개월 전 7.6만 뷰 폭발 중, 현금청산·모아타운 실매수자 문의 폭주 채널 |
-| **3** | **부동산해결사 솔로몬** | https://www.youtube.com/@bu_solomon | [충격! 현재 난리난 재개발 현금청산 실제상황!](https://www.youtube.com/watch?v=-0b_EEALrOk) | **4.2만** / 3주 전 | 채널 정보(About) 확인 | 3주 전 영상 4.2만 뷰로 현재 실시간 검색/추천 트래픽이 가장 뜨거운 현금청산 타깃 |
+| **3** | **부동산해결사 솔로몬** | https://www.youtube.com/@bu_solomon | [충격! 현재 난리난 재개발 현금청산 실제상황!](https://www.youtube.com/watch?v=-0b_EEALrOk) | **4.2만** / 3주 전 | `bunbucat@gmail.com` / `blog.naver.com/bu_solomon` | 3주 전 영상 4.2만 뷰로 현재 실시간 검색/추천 트래픽이 가장 뜨거운 현금청산 타깃 |
 | **4** | **재개발·토지보상 변호사 나현호** | https://www.youtube.com/@LAWHHNA | [재개발 현금 청산 vs 분양신청 뭐가 더 나은지 딱 알려드림!](https://www.youtube.com/watch?v=jXaSo2gD_Qg) | **8.1만** / 2년 전 | `lawhhna@gmail.com` / `blog.naver.com/lawhhna_m` | 구독자 5.2천명·감정평가사 겸 변호사 — 무료 사전 공부 대조 도구로 무료 문의 필터링 니즈 높음 |
-| **5** | **재개발사임당** | https://www.youtube.com/@재개발사임당 | [재개발 빌라 대지지분 14평 vs 9평, 분담금 더하니 2억 1천 차이](https://www.youtube.com/watch?v=dcws-6SFBlo) | **1.6만** / 1개월 전 | `blog.naver.com/richdragon17` / About 공개번호 | 구독자 189명인데 1개월 전 1.6만 뷰 터진 급성장 서울 재개발 채널 — 제휴 승낙률 최상 |
-| **6** | **모두의재개발** | https://www.youtube.com/@abcddevelop | ["권리산정기준일" 이보다 잘 정리한 영상은 없습니다](https://www.youtube.com/watch?v=auwCtYJy1Fg) | **5.5천** / 1년 전 | `blog.naver.com/stocknote8224` / About 공개번호 | 구독자 4.8천명, '권리산정기준일' 정밀 검색 유입 영상 보유 — 우리 서비스와 주제 일치도 100% |
-| **7** | **부자대유** | https://www.youtube.com/@부자대유 | [기준일 전에 사면 입주권 나온다? \| 재개발 권리산정기준일 완벽정리](https://www.youtube.com/watch?v=ZuKEA7gG5TU) | **4.3천** / 3개월 전 | 채널 정보(About) 확인 | 3개월 전 최신 권리산정기준일 정리 영상 — 시청자가 바로 자기 물건 조회해보고 싶어 하는 맥락 |
-| **8** | **금동하 : 본격 부동산투자 성장채널** | https://www.youtube.com/@golddongha | [전문가만 알고있는 절대 사면 안되는 빌라 \| 재개발 투자시 유의사항](https://www.youtube.com/watch?v=AILNB1GUy_A) | **5.7천** / 10개월 전 | 채널 정보(About) 확인 | "절대 사면 안 되는 빌라" 영상 시청자 = 가계약 전 물딱지 검사 최우선 구매층 |
-| **9** | **채원장의부동산스토리** | https://www.youtube.com/@prorealtor1588 | [모아타운 권리산정기준일, 현금청산, 입주권에 대해 알려드립니다!](https://www.youtube.com/watch?v=3IyUHN3RlM4) | **8.6천** / 4년 전 | 채널 정보(About) 확인 | 모아타운 권리산정기준일 롱테일 검색 상위 노출 공인중개사 채널 |
-| **10** | **선한변호사 - 분쟁솔루션** | https://www.youtube.com/@선한변호사 | [재개발 재건축 현금청산금은 언제, 얼마나 받을 수 있을까?](https://www.youtube.com/watch?v=MUvz7-lBQfs) | **4.3천** / 4개월 전 | 채널 정보(About) 확인 | 4개월 전 최신 현금청산 법률 채널 — 매수 전 예방 체크리스트 도구로 보완 관계 |
+| **5** | **재개발사임당** | https://www.youtube.com/@재개발사임당 | [재개발 빌라 대지지분 14평 vs 9평, 분담금 더하니 2억 1천 차이](https://www.youtube.com/watch?v=dcws-6SFBlo) | **1.6만** / 1개월 전 | 이메일 미공개 (`blog.naver.com/richdragon17` / `010-8111-2242`) | 구독자 189명인데 1개월 전 1.6만 뷰 터진 급성장 서울 재개발 채널 — 제휴 승낙률 최상 |
+| **6** | **모두의재개발** | https://www.youtube.com/@abcddevelop | ["권리산정기준일" 이보다 잘 정리한 영상은 없습니다](https://www.youtube.com/watch?v=auwCtYJy1Fg) | **5.5천** / 1년 전 | 이메일 미공개 (네이버 톡톡 `stocknote8224` / 오픈채팅) | 구독자 4.8천명, '권리산정기준일' 정밀 검색 유입 영상 보유 — 우리 서비스와 주제 일치도 100% |
+| **7** | **부자대유** | https://www.youtube.com/@부자대유 | [기준일 전에 사면 입주권 나온다? \| 재개발 권리산정기준일 완벽정리](https://www.youtube.com/watch?v=ZuKEA7gG5TU) | **4.3천** / 3개월 전 | `bujadaiyu@gmail.com` / `blog.naver.com/dreamkoom` | 3개월 전 최신 권리산정기준일 정리 영상 — 시청자가 바로 자기 물건 조회해보고 싶어 하는 맥락 |
+| **8** | **금동하 : 본격 부동산투자 성장채널** | https://www.youtube.com/@golddongha | [전문가만 알고있는 절대 사면 안되는 빌라 \| 재개발 투자시 유의사항](https://www.youtube.com/watch?v=AILNB1GUy_A) | **5.7천** / 10개월 전 | `realestate2040@naver.com` / `litt.ly/golddongha` | "절대 사면 안 되는 빌라" 영상 시청자 = 가계약 전 물딱지 검사 최우선 구매층 |
+| **9** | **채원장의부동산스토리** | https://www.youtube.com/@prorealtor1588 | [모아타운 권리산정기준일, 현금청산, 입주권에 대해 알려드립니다!](https://www.youtube.com/watch?v=3IyUHN3RlM4) | **8.6천** / 4년 전 | 이메일 미공개 (유튜브 댓글 문의) | 모아타운 권리산정기준일 롱테일 검색 상위 노출 공인중개사 채널 |
+| **10** | **선한변호사 - 분쟁솔루션** | https://www.youtube.com/@선한변호사 | [재개발 재건축 현금청산금은 언제, 얼마나 받을 수 있을까?](https://www.youtube.com/watch?v=MUvz7-lBQfs) | **4.3천** / 4개월 전 | `hss1@yulsasj.com` / `blog.naver.com/bustthat` | 4개월 전 최신 현금청산 법률 채널 — 매수 전 예방 체크리스트 도구로 보완 관계 |
 
 ### Tier A — 2차 발송 (중대형 정비사업 전문 컨설팅 · 유튜버 · 로펌 8곳)
 *이미 팬덤과 카페/스터디 생태계를 보유한 핵심 오피니언 리더들입니다. Tier S에서 첫 성과(전환 데이터)가 나오기 시작할 때, 혹은 무료 크레딧 5회권 체험 후 협업 제안으로 접근합니다.*
@@ -32,10 +32,10 @@
 | 우선 | 채널명 | 채널 URL | 유입 터진 대표 영상 제목 & URL | 조회수 / 시기 | 확인된 공개 연락처 / 연동 채널 | 선정 1줄 근거 |
 | :---: | :--- | :--- | :--- | :---: | :--- | :--- |
 | **11** | **SG주연(SG주택연구소)_한혜형** | https://www.youtube.com/@SG주연_한혜형 | [서울 빌라 재개발 구역 내에서도 물건마다 권리산정일이 다른 이유](https://www.youtube.com/watch?v=OKR1yMZ2bf8) | **6.5천** / 1년 전 | `sghouselab@gmail.com` / `sgjooyeon.com` | 구독자 16.8만명, 서울 빌라·권리산정일 특화 + 공개 이메일 확보로 즉시 컨택 가능 |
-| **12** | **정창래의 부동산 성공투자** | https://www.youtube.com/@victory_inv | [신속통합기획 모아타운 역세권 개발 입주권 총정리, 모르면 현금청산](https://www.youtube.com/watch?v=JHM7v95ybVA) | **2.5만** / 2년 전 | 채널 정보(About) 확인 | 신통·모아타운·역세권 입주권 총정리 2.5만 뷰 — 실매수자 상담 수요 최상 |
-| **13** | **투미부동산[투미TV]** | https://www.youtube.com/@TUMI7777 | [재개발, 재건축 현금청산 주의! 달라진 1세대 다물권자 입주권 정리](https://www.youtube.com/watch?v=zsCTlzHcCdc) | **3만** / 3년 전 | 투미부동산 카페·채널 About | 김제경 소장 대표 정비사업 채널 — 다물권자·현금청산 검색 유입 최강자 |
+| **12** | **정창래의 부동산 성공투자** | https://www.youtube.com/@victory_inv | [신속통합기획 모아타운 역세권 개발 입주권 총정리, 모르면 현금청산](https://www.youtube.com/watch?v=JHM7v95ybVA) | **2.5만** / 2년 전 | 이메일 미공개 (카카오 플친 `pf.kakao.com/_FfZIj` / 인스타 `@real_dream_inv`) | 신통·모아타운·역세권 입주권 총정리 2.5만 뷰 — 실매수자 상담 수요 최상 |
+| **13** | **투미부동산[투미TV]** | https://www.youtube.com/@TUMI7777 | [재개발, 재건축 현금청산 주의! 달라진 1세대 다물권자 입주권 정리](https://www.youtube.com/watch?v=zsCTlzHcCdc) | **3만** / 3년 전 | `lukykim@naver.com` / 카페 `cafe.naver.com/real9990` | 김제경 소장 대표 정비사업 채널 — 다물권자·현금청산 검색 유입 최강자 |
 | **14** | **재개발은 진와이스** | https://www.youtube.com/@재개발은진와이스 | [재개발 재건축 주의사항 3가지만알면 황금보석 캘 수 있어요](https://www.youtube.com/watch?v=a9b_eqlNf04) | **13만** / 4년 전 | 카페 `cafe.naver.com/jinweis` / 블로그 `blog.naver.com/mijinchang` | 구독자 22.7만명 + 전용 재개발 네이버 카페 운영 — 카페+유튜브 동시 레버리지 가능 |
-| **15** | **후랭이TV** | https://www.youtube.com/@Hootv | [재개발 투자자들이 모르는 재개발 빌라 투자의 함정 (전영진 3부)](https://www.youtube.com/watch?v=UbW_nFBUNfA) | **7.8천** / 9개월 전 | 채널 정보(About) 확인 | 전영진 대표 등 서울 재개발 핵심 패널 고정 출연, 실전 임장 구독자 밀도 매우 높음 |
+| **15** | **후랭이TV** | https://www.youtube.com/@Hootv | [재개발 투자자들이 모르는 재개발 빌라 투자의 함정 (전영진 3부)](https://www.youtube.com/watch?v=UbW_nFBUNfA) | **7.8천** / 9개월 전 | `kjh222376@naver.com` / `blog.naver.com/kjh222376` | 전영진 대표 등 서울 재개발 핵심 패널 고정 출연, 실전 임장 구독자 밀도 매우 높음 |
 | **16** | **부동산 전략가들** | https://www.youtube.com/@부동산전략가들 | [재개발 입주권, 이거 모르고 사면 후회 합니다!](https://www.youtube.com/watch?v=yUAl258ToKA) | **4.8천** / 1년 전 | 채널 정보(About) 확인 | 재개발 입주권 주의사항 실전 컨설팅 채널 |
 | **17** | **부동산멘토스쿨** | https://www.youtube.com/@mentorschool77 | [신규 건축물을 분양받을 권리를 결정하는 권리산정 기준일](https://www.youtube.com/watch?v=k5zgEKx4mBw) | **3.9천** / 1년 전 | 채널 정보(About) 확인 | 투자자·중개사 대상 권리산정기준일 스터디 채널 — 중개사 B2B 확산 시드 가능 |
 | **18** | **법무법인 센트로** | https://www.youtube.com/@lawfirmcentro | [[재개발/재건축] 현금청산 Q&A - 최혜진 수석 변호사](https://www.youtube.com/watch?v=R6kLb8N-rSg) | **6.3만** / 3년 전 | `centrolaw.com` / 채널 About | 정비사업 대표 로펌 — 무료 1차 체크 툴 연계 및 추후 로직 감수 신뢰 파트너 후보 |
@@ -53,7 +53,7 @@
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | **박소장TV 블로그** | https://blog.naver.com/guessphw | 권리산정기준일 실전편 : 신통·모아타운·역세권·민간도심복합개발 투자 체크리스트 | **민간도심복합개발까지 다룸** — 우리 4대 법률 축과 100% 일치 |
 | **2** | **집주름 \| 재개발 빌라 체크** | https://blog.naver.com/vncl1858 | 권리산정기준일이 뭐길래, 신축 빌라는 입주권이 안 나올까? | 채널 콘셉트 자체가 '재개발 빌라 체크' — 제휴 적합도 최상 |
-| **3** | **입지는 구만수** | https://blog.naver.com/ds5ixl | 권리산정기준일 완벽 정리: 지분 쪼개기 5가지 유형부터 구역별 조회 방법까지 | "구역별 조회 방법" 글 하단에 무료 1차 조회 링크 삽입 최적 |
+| **3** | **입지는 구만수** | https://blog.naver.com/ds5ixl (`ds5ixl@naver.com`) | 권리산정기준일 완벽 정리: 지분 쪼개기 5가지 유형부터 구역별 조회 방법까지 | "구역별 조회 방법" 글 하단에 무료 1차 조회 링크 삽입 최적 |
 | **4** | **한스님의 블로그** | https://blog.naver.com/hansconsultings | Day 06: '물딱지' 피하는 법 - 지분쪼개기와 권리산정기준일 완벽 분석 | 시리즈형 재개발 학습 독자층 — 3건 패스 전환율 높음 |
 | **5** | **연세공인중개사사무소** | https://blog.naver.com/valueestate | 권리산정기준일의 법적 메커니즘과 현금청산(물딱지) 피하는 실전 가이드 | 현장 중개사 블로그 — 브리핑용 무료 크레딧 + 레퍼럴 동시 제안 |
 | **6** | **영등포 부동산 투자 영등포드림** | https://blog.naver.com/landproman | 재개발 빌라, 현금청산 피하는 물딱지 체크리스트 | 신길 등 영등포 핵심 구역 타깃 매수자 밀집 |
