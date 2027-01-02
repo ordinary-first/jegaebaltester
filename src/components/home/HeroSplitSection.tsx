@@ -6,15 +6,15 @@ import XrayReportMockCard from '@/components/xray/XrayReportMockCard';
 const SEOUL_EVIDENCE_CASES = [
   {
     label: '상도15구역 신축 빌라',
-    badge: '소급 기준일 돌파 · 87가구 위기',
+    badge: '기준일 이후 신축 · 87가구 위기',
   },
   {
     label: '후암·상도동 근생빌라',
-    badge: '상가 무단 주거 · 입주권 박탈',
+    badge: '상가 불법 주거 · 입주권 박탈',
   },
   {
     label: '집주인 숨은 다물권',
-    badge: '등기부 미표기 · 강제 현금청산',
+    badge: '같은 구역 여러 채 · 강제 청산',
   },
 ] as const;
 
@@ -33,17 +33,17 @@ export default function HeroSplitSection() {
         className="bg-[#FFFFFF] border-b border-[#E2E8F0]"
       >
         {/* 모바일(md 미만): 1페이지 풀스크린(100dvh - 57px) 중앙 증거 카드 배치 / 데스크톱(md 이상): 2컬럼 스플릿 */}
-        <div className="mx-auto max-w-6xl mobile-hero-fullscreen flex flex-col px-5 pt-5 pb-4 md:block md:px-4 md:py-8 lg:py-9">
+        <div className="mx-auto max-w-6xl mobile-hero-fullscreen flex flex-col px-4 min-[390px]:px-5 pt-4 min-[390px]:pt-5 pb-4 md:block md:px-4 md:py-8 lg:py-9">
           <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:gap-10 lg:items-center">
             {/* 좌측 7컬럼: 상단 훅 → 중앙 서울 현금청산 3대 사례 카드 → 하단 엄지 행동 존 */}
-            <div className="flex-1 flex flex-col justify-between gap-4 md:block md:space-y-4 lg:col-span-7">
+            <div className="flex-1 flex flex-col justify-between gap-3.5 min-[390px]:gap-4 md:block md:space-y-4 lg:col-span-7">
               {/* 상단: 상태 배지 + 3줄 비가역성 헤드라인 + 2줄 직격 서브카피 */}
               <div className="space-y-2.5 md:space-y-3">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-1 text-xs font-medium text-[#64748B] font-mono-num">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
-                  <span className="md:hidden">서울시보 반영 · 2026.12.21</span>
+                  <span className="md:hidden">서울 2,246개 구역 DB · 서울시보 자동 감시</span>
                   <span className="hidden md:inline">
-                    서울시보 반영 · 2026.12.21 · 서울 50개 핵심 구역 검수
+                    서울 2,246개 활성 구역 DB · 서울시보 자동 감시 · 핵심 50개 구역 검수
                   </span>
                 </div>
 

@@ -6,6 +6,7 @@ import seedZones from '@/../supabase/seed/seoul_zones_seed.json';
 import { SEOUL_ORDINANCE_DATES } from '@/lib/rules/constants';
 import {
   compareIsoDateSSOT,
+  isLegacy2003ConversionRiskWindow,
   isRoadLandCategory,
   normalizeIsoDateSSOT,
 } from '@/lib/rules/policies';
@@ -476,6 +477,28 @@ export async function executeFreeLookup(input: {
   const building = buildingRes.ok ? buildingRes.data : null;
   const isRoadParcelToheoje = isRoadLandCategory(parcel.landCategory);
 
+  // 과거 캐시(hub:v2:*)에 구 조례 2003.12.30 안내 문구가 남아 있는 경우 현행 SSOT 정책으로 즉시 정제
+  const isLegacyConversionZone = isLegacy2003ConversionRiskWindow({
+    projectLaw: zoneMatch.zone?.projectLaw ?? 'URBAN_REDEV',
+    isPre20100716OrdinanceZone: zoneMatch.zone?.isPre20100716OrdinanceZone,
+    approvalDate: building?.approvalDate,
+  });
+  const hasStaleLegacy2003CacheReason = Boolean(
+    building &&
+      building.source !== 'UNAVAILABLE' &&
+      building.approvalDate &&
+      !isLegacyConversionZone &&
+      building.manualBuildingLedgerReason?.includes('2003')
+  );
+  const sanitizedBuilding =
+    building && hasStaleLegacy2003CacheReason
+      ? {
+          ...building,
+          requiresManualBuildingLedger: false,
+          manualBuildingLedgerReason: null,
+        }
+      : building;
+
   let unassignedZoneNotice: string | null = null;
   if (zoneMatch.zone === null) {
     if (zoneMatch.usedPostgis && zoneMatch.unmappedDongCandidates.length > 0) {
@@ -500,11 +523,12 @@ export async function executeFreeLookup(input: {
       unmappedDongCandidates: zoneMatch.unmappedDongCandidates,
       hasRecentUnverifiedDraftInDong: zoneMatch.hasRecentUnverifiedDraftInDong,
       isRoadParcelToheoje,
-      building,
-      requiresManualBuildingLedger: building?.requiresManualBuildingLedger ?? true,
+      building: sanitizedBuilding,
+      requiresManualBuildingLedger: sanitizedBuilding?.requiresManualBuildingLedger ?? true,
       manualBuildingLedgerReason:
-        building?.manualBuildingLedgerReason ??
-        '건축물대장 자동 조회가 불가해 다음 단계에서 건축물대장 PDF 보조 업로드를 권장합니다.',
+        sanitizedBuilding
+          ? sanitizedBuilding.manualBuildingLedgerReason
+          : '건축물대장 자동 조회가 불가해 다음 단계에서 건축물대장 PDF 보조 업로드를 권장합니다.',
       lawSnapshotDate: new Date().toISOString().slice(0, 10),
     },
   };

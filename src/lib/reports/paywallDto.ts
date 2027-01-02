@@ -3,6 +3,8 @@ import {
   DEFAULT_HUMAN_DEFENSE_CHECKLIST,
   type HumanDefenseChecklist,
   type OverallGrade,
+  type ProjectLaw,
+  type ProjectStage,
   type RuleCounts,
   type RuleId,
   type RuleInput,
@@ -43,26 +45,56 @@ export interface LockedTeaserHighlight {
   lawRef: string;
 }
 
+export type LockedRuleCategory =
+  | 'PUBLIC_FREE'
+  | 'REGISTRY_LOCKED'
+  | 'HUMAN_BLIND_SPOT';
+
 /**
  * 잠금 상태(is_unlocked=false)에서도 보안상 안전하게 노출할 수 있는 항목별 판정 메타.
- * 실제 판정 근거(summary·actionGuide·subFlags·구체 날짜/취소선/특약/대본)는 절대 포함하지 않는다.
+ * - PUBLIC_FREE(공공대장 기본 7건): 1단계 무료 조회로도 알 수 있는 항목으로 severity 공개.
+ * - REGISTRY_LOCKED(등기부 정밀 판독 8건) & HUMAN_BLIND_SPOT(집주인 사각지대 2건):
+ *   시안 A 페이월 원칙에 따라 severity 자체를 'LOCKED'로 서버 마스킹하여 F12 유출을 원천 차단.
+ * - 실제 판정 근거(summary·actionGuide·subFlags·구체 날짜/취소선/특약/대본)는 절대 포함하지 않는다.
  */
 export interface LockedRulePreviewItem {
   ruleId: RuleId;
   title: string;
-  severity: Severity;
+  severity: Severity | 'LOCKED';
   lawRef: string;
+  category: LockedRuleCategory;
   /** 등기부·대장 자동화만으로 확정할 수 없는 인적 사항(다물권자·5년 재당첨 등) 사각지대 여부 */
   isHumanBlindSpot: boolean;
 }
 
 const HUMAN_BLIND_SPOT_RULES: ReadonlySet<RuleId> = new Set(['R06', 'R07']);
+const PUBLIC_FREE_RULES: ReadonlySet<RuleId> = new Set([
+  'R03',
+  'R05',
+  'R08',
+  'R11',
+  'R12',
+  'R14',
+  'R17',
+]);
+
+function resolveLockedRuleCategory(ruleId: RuleId): LockedRuleCategory {
+  if (HUMAN_BLIND_SPOT_RULES.has(ruleId)) return 'HUMAN_BLIND_SPOT';
+  if (PUBLIC_FREE_RULES.has(ruleId)) return 'PUBLIC_FREE';
+  return 'REGISTRY_LOCKED';
+}
 
 export interface LockedReportDTO {
   reportId: string;
   isUnlocked: false;
   overallGrade: OverallGrade;
   counts: RuleCounts;
+  /** 시안 A 3칸 요약 카운트 (공공 무료 / 등기부 정밀 판독 잠금 / 집주인 사각지대 잠금) */
+  tierCounts: {
+    publicFree: number;
+    registryLocked: number;
+    humanBlindSpot: number;
+  };
   lockedRuleHeadlines: string[];
   lockedRuleItems: LockedRulePreviewItem[];
   teaserHighlight: LockedTeaserHighlight | null;
@@ -72,8 +104,12 @@ export interface LockedReportDTO {
     guName: string;
     dongName: string;
     zoneName: string;
+    projectLaw: ProjectLaw | null;
+    currentStage: ProjectStage | null;
     rightsCutoffDate: string | null;
     buildingApprovalDate: string | null;
+    exclusiveAreaM2: number | null;
+    landCategory: string | null;
     isToheoje: boolean;
     toheojeScope: string;
     hasViolationFlag: boolean;
@@ -199,6 +235,16 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
     typeof report.normalized_input?.approvalDate === 'string' && report.normalized_input.approvalDate
       ? report.normalized_input.approvalDate
       : null;
+  const projectLaw = (report.normalized_input?.projectLaw ?? null) as ProjectLaw | null;
+  const currentStage = (report.normalized_input?.currentStage ?? null) as ProjectStage | null;
+  const exclusiveAreaM2 =
+    typeof report.normalized_input?.exclusiveAreaM2 === 'number'
+      ? report.normalized_input.exclusiveAreaM2
+      : null;
+  const landCategory =
+    typeof report.normalized_input?.landCategory === 'string'
+      ? report.normalized_input.landCategory
+      : null;
   const isToheoje =
     typeof report.zone_snapshot_json?.isToheoje === 'boolean'
       ? report.zone_snapshot_json.isToheoje
@@ -222,13 +268,25 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
     const sorted = sortRuleResultsBySeverity(report.rule_results_json);
     const flagged = sorted.filter((r) => r.severity !== 'PASS');
     const lockedRuleHeadlines = flagged.map((r) => `${r.ruleId}: [잠금됨]`);
-    const lockedRuleItems: LockedRulePreviewItem[] = sorted.map((r) => ({
-      ruleId: r.ruleId,
-      title: r.title,
-      severity: r.severity,
-      lawRef: r.lawRef,
-      isHumanBlindSpot: HUMAN_BLIND_SPOT_RULES.has(r.ruleId),
-    }));
+    const lockedRuleItems: LockedRulePreviewItem[] = sorted.map((r) => {
+      const category = resolveLockedRuleCategory(r.ruleId);
+      return {
+        ruleId: r.ruleId,
+        title: r.title,
+        // 시안 A 페이월 보안: 공공 무료 항목만 severity 공개, 등기부 정밀·인적 항목은 'LOCKED'로 서버 마스킹
+        severity: category === 'PUBLIC_FREE' ? r.severity : 'LOCKED',
+        lawRef: r.lawRef,
+        category,
+        isHumanBlindSpot: category === 'HUMAN_BLIND_SPOT',
+      };
+    });
+    const publicFreeCount = lockedRuleItems.filter((i) => i.category === 'PUBLIC_FREE').length;
+    const registryLockedCount = lockedRuleItems.filter(
+      (i) => i.category === 'REGISTRY_LOCKED'
+    ).length;
+    const humanBlindSpotCount = lockedRuleItems.filter(
+      (i) => i.category === 'HUMAN_BLIND_SPOT'
+    ).length;
     const topRule = flagged[0] ?? sorted[0] ?? null;
 
     return {
@@ -236,6 +294,11 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
       isUnlocked: false,
       overallGrade,
       counts,
+      tierCounts: {
+        publicFree: publicFreeCount,
+        registryLocked: registryLockedCount,
+        humanBlindSpot: humanBlindSpotCount,
+      },
       lockedRuleHeadlines:
         lockedRuleHeadlines.length > 0
           ? lockedRuleHeadlines
@@ -255,8 +318,12 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
         guName,
         dongName,
         zoneName,
+        projectLaw,
+        currentStage,
         rightsCutoffDate,
         buildingApprovalDate,
+        exclusiveAreaM2,
+        landCategory,
         isToheoje,
         toheojeScope,
         hasViolationFlag,

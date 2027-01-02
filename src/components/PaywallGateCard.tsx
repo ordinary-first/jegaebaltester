@@ -24,6 +24,8 @@ interface PaywallGateCardProps {
   reportId: string;
   flaggedCount: number;
   redCount?: number;
+  propertyLabel?: string;
+  registryLockedCount?: number;
   highlightRequest?: PaywallHighlightRequest | null;
 }
 
@@ -60,6 +62,8 @@ export default function PaywallGateCard({
   reportId,
   flaggedCount,
   redCount = 0,
+  propertyLabel,
+  registryLockedCount = 8,
   highlightRequest = null,
 }: PaywallGateCardProps) {
   // 기본 선택을 부담 없는 단건(29,000원) 1순위로 고정
@@ -253,29 +257,29 @@ export default function PaywallGateCard({
           </div>
         )}
 
-        {/* 상단 헤더 */}
+        {/* 상단 헤더 (시안 A: 등기부 정밀 판정 결과 + 집주인 방어 키트 중심) */}
         <div className="space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#475569]">
-            <Lock className="h-3.5 w-3.5 text-[#111827]" />
-            이 집 최종 안심 리포트 · 계약 방어 키트 잠금 해제
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-[#1D4ED8]">
+            <Lock className="h-3.5 w-3.5 text-[#1D4ED8]" />
+            등기부 {registryLockedCount}건 최종 판정 + 집주인 방어 키트 즉시 열기
           </div>
           <h2 className="text-base sm:text-lg font-extrabold text-[#111827] leading-snug">
-            등기부 상세 증거부터 집주인 숨은 집 방어 특약까지 한 번에 열어보세요
+            {propertyLabel
+              ? `${propertyLabel} 물딱지 최종 판정 결과 확인하기`
+              : '이 집 물딱지 최종 판정 결과 확인하기'}
           </h2>
-          {flaggedCount > 0 && (
-            <p className="text-xs font-semibold text-[#B45309]">
-              지금 확인이 필요한 {flaggedCount}개 항목의 상세 근거와 계약 현장 대응 도구가 준비되었습니다.
-            </p>
-          )}
+          <p className="text-xs text-[#475569] leading-relaxed">
+            이미 등기부 17대 정밀 분석이 완료되었습니다. 5억 이상 계약 전 29,000원으로 등기부 핵심 지뢰 {registryLockedCount}건의 통과/탈락 판정과 계약금 보호 특약까지 한 번에 열어보세요.
+          </p>
 
           {/* 결제 시 즉시 열리는 핵심 2가지 */}
           <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2 text-[11px] leading-snug">
             <div className="flex items-start gap-2">
               <span className="inline-flex rounded-full bg-[#0F172A] px-2 py-0.5 text-[10px] font-bold text-white shrink-0">
-                증거
+                판정
               </span>
               <p className="text-[#334155]">
-                <strong className="text-[#111827]">17대 상세 판독 증빙:</strong> 등기부 보존등기일·취소선·대지지분 추출값 및 기준일 타임라인 전체 공개
+                <strong className="text-[#111827]">등기부 {registryLockedCount}개 핵심 지뢰 최종 판정:</strong> 취소선·다가구 전환·대지지분·압류/신탁·공유지분 통과/탈락 결과 + 근거 전체
               </p>
             </div>
             <div className="flex items-start gap-2">
@@ -283,7 +287,7 @@ export default function PaywallGateCard({
                 방어
               </span>
               <p className="text-[#334155]">
-                <strong className="text-[#111827]">집주인 사각지대 방어 키트 4종:</strong> 중개사 카톡 3톤 · 구청 30초 대본 · 계약금 환불 특약 · A4 확인서
+                <strong className="text-[#111827]">집주인 다물권 차단 도구 4종:</strong> 중개사 카톡 3톤 · 구청 30초 대본 · 계약금 전액 환불 방어 특약 · A4 사실확인서
               </p>
             </div>
           </div>
@@ -405,7 +409,7 @@ export default function PaywallGateCard({
             </>
           ) : (
             <>
-              <span>{activePlan.priceText}으로 지금 리포트 + 방어 특약 열기</span>
+              <span>{activePlan.priceText}으로 등기부 판정 결과 + 방어 특약 열기</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
             </>
           )}

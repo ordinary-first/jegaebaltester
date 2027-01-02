@@ -48,12 +48,12 @@ const SELF_DECEPTION_REBUTTALS = [
   {
     quote: '"등기부등본 깨끗하던데요?"',
     headline: '깨끗해 보이는 등기부가 가장 위험합니다',
-    reason: '함정은 현재 상태가 아니라 말소 취소선·소급 기준일·사도 지분에서 터집니다.',
+    reason: '함정은 현재 상태가 아니라 말소 취소선·소급 기준일·사도(골목길 땅) 지분에서 터집니다.',
   },
   {
     quote: '"경력 많은 중개사가 괜찮다던데요?"',
     headline: '중개사는 3년 뒤 청산에 책임지지 않습니다',
-    reason: '매주 바뀌는 서울시보 기준일과 조례 5대 부칙을 끝까지 대조하기 어렵습니다.',
+    reason: '수시로 바뀌는 서울시보 기준일과 조례 예외 규정(부칙)을 끝까지 대조하기 어렵습니다.',
   },
   {
     quote: '"급매라 오늘 안 넣으면 놓친대요"',
@@ -115,32 +115,32 @@ export default async function HomePage() {
           </div>
 
           {/* 2) 2열 좌/우 대비 카드 (모바일에서도 나란히 2열 유지) */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto">
-            <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 max-w-4xl mx-auto">
+            <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-3.5 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-bold text-[#334155]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#475569]" />
                 정상 입주권
               </span>
               <div className="space-y-1">
-                <p className="text-[15px] sm:text-[17px] font-extrabold text-[#111827] leading-snug break-keep">
+                <p className="text-[14px] sm:text-[17px] font-extrabold text-[#111827] leading-snug break-keep">
                   신축 아파트 분양 자격
                 </p>
-                <p className="text-[12.5px] sm:text-sm font-medium text-[#475569] leading-snug break-keep">
+                <p className="text-[12px] sm:text-sm font-medium text-[#475569] leading-snug break-keep">
                   조합원 지위 · 정상 매도
                 </p>
               </div>
             </div>
 
-            <div className="rounded-[14px] border border-[#FCA5A5] bg-[#FEF2F2] p-4 sm:p-5 shadow-[0_1px_3px_rgba(220,38,38,0.06)] space-y-2.5">
+            <div className="rounded-[14px] border border-[#FCA5A5] bg-[#FEF2F2] p-3.5 sm:p-5 shadow-[0_1px_3px_rgba(220,38,38,0.06)] space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-[#FECACA] px-2.5 py-0.5 text-[11px] font-bold text-[#DC2626]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
                 현금청산 · 물딱지
               </span>
               <div className="space-y-1">
-                <p className="text-[15px] sm:text-[17px] font-extrabold text-[#DC2626] leading-snug break-keep">
+                <p className="text-[14px] sm:text-[17px] font-extrabold text-[#DC2626] leading-snug break-keep">
                   입주권 박탈 · 강제 정산
                 </p>
-                <p className="text-[12.5px] sm:text-sm font-bold text-[#991B1B] leading-snug break-keep">
+                <p className="text-[12px] sm:text-sm font-bold text-[#991B1B] leading-snug break-keep">
                   매도 불가 · 5년 이자 지옥
                 </p>
               </div>
@@ -256,14 +256,14 @@ export default async function HomePage() {
             <div className="flex-1 rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-bold text-[#334155]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
-                1단계 · 1분 자동 검증
+                1단계 · 무료 자동 진단
               </span>
               <h3 className="text-[17px] font-bold text-[#111827] leading-[1.35]">
-                1단계 · 집 17대 법령·공부 1분 검증
+                1단계 · 주소 15개 + 등기부 17개 위험 요약 (무료)
               </h3>
               <p className="text-[14px] text-[#334155] leading-[1.6]">
-                사업마다 다른 기준일·근생·분할 자동 대조. 모두 통과해도 과신을 막기 위해{' '}
-                <strong className="text-[#111827]">&lsquo;공부 결격 없음&rsquo;</strong>으로 객관 표기합니다.
+                주소만으로 공부 15개를 먼저 자동 대조하고, 등기부 PDF를 올리면 17개 위험 요약까지 같은 화면에서 채워집니다. 모두 통과해도 과신을 막기 위해{' '}
+                <strong className="text-[#111827]">&lsquo;공부 결격 없음(서류상 탈락 사유 없음)&rsquo;</strong>으로 객관 표기합니다.
               </p>
             </div>
 
@@ -275,13 +275,13 @@ export default async function HomePage() {
             <div className="flex-1 rounded-[14px] border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-2.5 py-0.5 text-[11px] font-bold text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-                2단계 핵심 방어
+                2단계 · 상세 근거 &amp; 현장 방어
               </span>
               <h3 className="text-[17px] font-bold text-[#111827] leading-[1.35]">
-                2단계 · 집주인 숨은 다물권 현장 봉쇄
+                2단계 · 상세 법령 근거 + 집주인 다물권 현장 봉쇄
               </h3>
               <p className="text-[14px] text-[#334155] leading-[1.6]">
-                등기부에 안 나오는 다물권을 카톡·확인서·특약으로 차단합니다.
+                결제 시 항목별 상세 근거·추출 날짜와 함께, 등기부에 안 나오는 다물권(같은 구역 여러 채 보유)을 막는 카톡·확인서·특약을 즉시 생성합니다.
               </p>
             </div>
           </div>
@@ -532,7 +532,7 @@ export default async function HomePage() {
                 06 · 서울시보 검수 구역
               </p>
               <h2 className="text-[22px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#111827] leading-[1.3]">
-                서울 25개구 전수 조회 · 50개 핵심 구역 고시문 검수 완료
+                서울 전역 2,246개 활성 정비구역 DB · 핵심 50개 구역 고시문 검수 완료
               </h2>
             </div>
             <Link

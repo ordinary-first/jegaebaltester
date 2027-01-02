@@ -23,7 +23,7 @@ export default function XrayReportMockCard() {
           </span>
         </div>
         <p className="text-[11px] font-medium text-[#64748B] leading-snug">
-          무료 1단계에서는 안 보이는 등기부 취소선 판독 · 17대 법령 대조 · 계약서 방어 특약 · 구청 전화 대본 포함
+          주소로 공부 15개 무료 · 등기부 첨부 시 17개 요약 무료 / 결제 시 상세 법령 근거 · 추출 날짜 · 방어 특약 · 카톡·전화 대본 전체 공개
         </p>
       </div>
 
@@ -32,7 +32,7 @@ export default function XrayReportMockCard() {
         {/* 위치 · 핵심 판정 1줄 · 3칸 행동 판정 필 */}
         <div className="space-y-2">
           <p className="text-xs font-medium text-[#64748B]">
-            서울 동작·광진 ○○동 · 신통기획 후보지 (2022 소급 기준일)
+            서울 동작 ○○동 · 신통기획 예시 (기준일 이후 신축 사례)
           </p>
           <p className="text-[16px] sm:text-[17px] font-extrabold text-[#111827] leading-snug tracking-[-0.02em]">
             입주권 탈락 사유가 확인되었습니다.{' '}
@@ -47,10 +47,10 @@ export default function XrayReportMockCard() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
               조건 유의 1
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-0.5 font-semibold text-[#475569]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" />
-              공부 결격 없음 15
-            </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-0.5 font-semibold text-[#475569]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" />
+                결격 없음 15
+              </span>
           </div>
         </div>
 
@@ -157,7 +157,7 @@ export default function XrayReportMockCard() {
               </div>
               <div className="space-y-0.5 border-l border-[#F1F5F9] pl-3 sm:pl-4">
                 <p className="text-[11px] font-medium text-[#64748B] font-sans">
-                  이 집 법정 기준 시점 (소유권보존등기일)
+                  이 집 최초 등기일 (소유권보존등기)
                 </p>
                 <p className="text-[15px] font-extrabold text-[#DC2626]">
                   2022.08.04

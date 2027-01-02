@@ -346,6 +346,9 @@ export default function Progressive17ChecklistPanel({
           <p className="text-xs text-[#475569] leading-relaxed">
             주소·공공 대장으로 확인된 항목은 바로 보여드리고, 등기부가 필요한 항목은 서류를 첨부하면 이 표에서 즉시 채워집니다.
           </p>
+          <p className="text-[11px] font-semibold text-[#047857] leading-snug">
+            PDF가 없으셔도 됩니다(1분 발급 가이드·열람 1,100원 포함) · 개인정보는 브라우저에서 자동 마스킹되며 원본은 서버에 저장되지 않습니다.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">

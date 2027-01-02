@@ -85,10 +85,24 @@ describe('서버 사이드 페이월 강제 DTO 검증', () => {
     expect(dto.counts.red).toBe(1);
     if (!dto.isUnlocked) {
       expect(dto.lockedRuleItems).toHaveLength(17);
-      expect(dto.lockedRuleItems[0]?.severity).toBe('RED');
-      expect(dto.lockedRuleItems.find((i) => i.ruleId === 'R06')?.isHumanBlindSpot).toBe(true);
-      expect(dto.lockedRuleItems.find((i) => i.ruleId === 'R07')?.isHumanBlindSpot).toBe(true);
-      expect(dto.lockedRuleItems.find((i) => i.ruleId === 'R01')?.isHumanBlindSpot).toBe(false);
+      expect(dto.tierCounts).toEqual({
+        publicFree: 7,
+        registryLocked: 8,
+        humanBlindSpot: 2,
+      });
+      // 시안 A 서버 사이드 페이월 보안: 등기부 정밀(8건)과 인적 사각지대(2건)는 severity 자체를 'LOCKED'로 마스킹
+      const r01 = dto.lockedRuleItems.find((i) => i.ruleId === 'R01');
+      const r06 = dto.lockedRuleItems.find((i) => i.ruleId === 'R06');
+      const r07 = dto.lockedRuleItems.find((i) => i.ruleId === 'R07');
+      const r14 = dto.lockedRuleItems.find((i) => i.ruleId === 'R14');
+      expect(r01?.category).toBe('REGISTRY_LOCKED');
+      expect(r01?.severity).toBe('LOCKED');
+      expect(r06?.category).toBe('HUMAN_BLIND_SPOT');
+      expect(r06?.severity).toBe('LOCKED');
+      expect(r06?.isHumanBlindSpot).toBe(true);
+      expect(r07?.isHumanBlindSpot).toBe(true);
+      expect(r14?.category).toBe('PUBLIC_FREE');
+      expect(r14?.severity).not.toBe('LOCKED');
     }
     expect('ruleResults' in dto).toBe(false);
     expect('defenseKit' in dto).toBe(false);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, AlertCircle, Lock, Loader2, MapPin } from 'lucide-react';
 import FreeLookupResultCard, { type LookupSuccessData } from './FreeLookupResultCard';
@@ -55,6 +55,15 @@ export default function AddressSearchForm({
   const [result, setResult] = useState<LookupSuccessData | null>(null);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
 
+  // 중간·하단 CTA 클릭 시 주소 검색 모달을 즉시 열기 위한 커스텀 이벤트 수신
+  useEffect(() => {
+    function handleOpenModal() {
+      setSearchModalOpen(true);
+    }
+    window.addEventListener('open-seoul-address-modal', handleOpenModal);
+    return () => window.removeEventListener('open-seoul-address-modal', handleOpenModal);
+  }, []);
+
   const runLookup = useCallback(
     async (targetAddress: string, targetUnit: string) => {
       if (navigateToLookupPage) {
@@ -106,15 +115,15 @@ export default function AddressSearchForm({
 
   const handleModalSelect = useCallback(
     (selected: SelectedSeoulAddress) => {
+      const preservedUnit = unitName.trim();
       setAddress(selected.address);
-      setUnitName('');
       trackFunnelEvent('free_lookup_submit', {
         mode: 'postcode_picker',
-        hasUnit: false,
+        hasUnit: Boolean(preservedUnit),
       });
-      void runLookup(selected.address, '');
+      void runLookup(selected.address, preservedUnit);
     },
-    [runLookup]
+    [runLookup, unitName]
   );
 
   function handleSubmit(e: React.FormEvent) {
@@ -228,10 +237,12 @@ export default function AddressSearchForm({
         </div>
       )}
 
-      {/* Zero-PII 1줄 초간단 캡션 */}
-      <p className="flex items-center gap-1.5 text-[12.5px] text-[#64748B] leading-snug">
-        <Lock className="h-3.5 w-3.5 text-[#475569] shrink-0" />
-        <span>로그인 없이 10초 조회 · 주소 검색 목록 선택으로 오타·없는 지번 오판 0%</span>
+      {/* Zero-PII & PDF 미보유 안심 1줄 캡션 */}
+      <p className="flex items-start gap-1.5 text-[12px] sm:text-[12.5px] text-[#64748B] leading-snug break-keep">
+        <Lock className="h-3.5 w-3.5 text-[#475569] shrink-0 mt-0.5" />
+        <span>
+          로그인·등기부 PDF 없이 주소만으로 10초 무료 확인 · PDF 첨부 시 개인정보 브라우저 자동 마스킹(원본 미저장)
+        </span>
       </p>
 
       {errorMsg && (

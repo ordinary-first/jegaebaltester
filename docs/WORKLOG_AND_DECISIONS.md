@@ -22,6 +22,38 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-02 | LOCAL] 시안 A 전환 최적화 페이월 구현 (공공대장 7건 무료 공개 · 등기부 정밀 8건 결과 서버 잠금 · 구 캐시 `2003.12.30` 잔재 제거)
+
+#### 1) 변경사항
+- **시안 A 서버 사이드 페이월 강화 (`src/lib/reports/paywallDto.ts`, `src/lib/reports/paywallDto.test.ts`)**:
+  - `LockedRulePreviewItem`에 `category: 'PUBLIC_FREE' | 'REGISTRY_LOCKED' | 'HUMAN_BLIND_SPOT'` 도입 및 `tierCounts` 추가.
+  - 공공대장 기본 7건(`R03/R05/R08/R11/R12/R14/R17`)만 무료 `severity` 공개하고, **등기부 정밀 판독 8건(`R01/R02/R04/R09/R10/R13/R15/R16`)과 집주인 사각지대 2건(`R06/R07`)은 서버에서 `severity: 'LOCKED'`로 마스킹**해 F12 개발자 도구로도 통과/탈락 결과가 유출되지 않도록 보안 강화.
+- **시안 A 잠금 화면 및 결제 카드 구현 (`src/components/report/LockedReportMosaicView.tsx`, `src/components/PaywallGateCard.tsx`)**:
+  - 무료 단계에서 `"16개 이상 없음"` 합격 도장을 미리 찍어 결제 동인을 없애던 구조와 어색한 `"③ 등기부 보존일 날짜 잠금"` 타임라인을 전면 제거.
+  - **3칸 클릭 가능 KPI 카드**(`공공대장 무료 확인 7건` / `등기부 정밀 판독 완료 🔒 8건` / `집주인 사각지대 · 방어 🔒 2건`) → 섹션별 스무스 스크롤 연동.
+  - **① 공공대장 무료 확인 7건(100% 공개)** → **② 등기부 정밀 판독 8건(항목별 무엇을 대조했는지 1줄 설명 + `🔒 판정 결과 잠금` 배지 + 클릭 가능한 모자이크 버튼)** → **③ 집주인 사각지대 2건 + 계약 현장 방어 도구 4종(전부 클릭 가능)** 순으로 자연스러운 전환 흐름 구축.
+  - `PaywallGateCard`를 시안 A 카피(`등기부 8건 최종 판정 + 집주인 방어 키트 즉시 열기`, 단건 29,000원 1순위 기본 선택) 및 모자이크 클릭 연동(미동의 시 강조·동의 체크 포커스, 동의 완료 시 즉시 결제 이동)으로 동기화.
+- **구 캐시 `2003.12.30` 문구 잔재 영구 제거 (`src/lib/external/lookupService.ts`)**:
+  - 과거 `external_api_cache`(`hub:v2:*`)에 남아 있던 옛 `2003.12.30` 수동 건축물대장 권장 문구를 `executeFreeLookup()`에서 현행 SSOT(`isLegacy2003ConversionRiskWindow`) 기준으로 정제하도록 보강.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm.cmd run verify:legal`: 5대 법령 무결성 가드 PASS
+  - `npm.cmd run typecheck`: TypeScript strict 0건
+  - `npm.cmd run test`: Vitest **16/16 파일 · 125/125 PASS** (`paywallDto.test.ts` 시안 A 서버 마스킹 보안 단언 포함)
+  - `npm.cmd run build`: Next.js **89/89 SSG 빌드 통과**
+- **다음 남은 항목**:
+  - Vercel 자동 배포 완료 후 라이브 `/lookup` 및 `/report/[id]`에서 시안 A 실화면 E2E 확인
+
+#### 3) 결정 사유 (Why)
+- 기존 구조는 정상 매물(예: 시흥동 869-43 301호)에서 등기부 첨부 직후 무료로 `"16개 이상 없음 · 탈락 0"` 합격 통보를 줘버려 고객의 결제 이유가 소멸하고, 본인이 올린 PDF에 적힌 단순 날짜를 가려놓아 오히려 반감을 유발했다.
+- 시안 A로 전환하여 공공대장 무료 영역과 등기부 정밀 판독 유료 영역의 가치를 명확히 분리하고, 서버에서 등기부 8건의 판정 결과 자체를 `'LOCKED'`로 보호함으로써 고객 납득도와 전환율을 동시에 확보했다.
+
+#### 4) 주의사항 (Gotchas)
+- `LockedReportMosaicView`에서는 절대 `dto.counts.pass`(예: 16건)를 화면에 출력하지 말 것(시안 A 원칙 위반). 공공 무료 영역은 `PUBLIC_FREE` 7건 기준으로만 집계하고, 등기부 8건·집주인 2건은 반드시 잠금 상태로 유지한다.
+
+---
+
 ### [2027-01-02 | LOCAL] 잠금 진단 결과(`/lookup` 인라인·`/report/[id]`) 행동 중심 전환 개편 · 단건 29,000원 1순위 · 모자이크→결제 연동
 
 #### 1) 변경사항

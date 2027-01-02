@@ -25,7 +25,7 @@ const CONTRAST_ROWS = [
     criteria: '최신 서울시보 기준일',
     agent: '수동 확인 (누락 가능)',
     chatgpt: '최신 고시문 DB 부재',
-    ours: '매주 목요일 서울시보 자동 동기화',
+    ours: '서울시보·국가법령 자동 감시 (2,246개 구역 DB)',
   },
   {
     criteria: '등기부 취소선 확인',
@@ -34,7 +34,7 @@ const CONTRAST_ROWS = [
     ours: '취소선 전용 시각 분리 파싱',
   },
   {
-    criteria: '서울 조례 5대 부칙',
+    criteria: '서울 조례 예외 규정',
     agent: '경험 의존',
     chatgpt: '조문·부칙 환각 발생',
     ours: '환각 0% 결정론적 17대 법령 대조',
@@ -50,57 +50,57 @@ const CONTRAST_ROWS = [
 const ALL_17_RULES: Array<{ item: string; law: string; doc: string }> = [
   {
     item: '권리산정기준일 4시점(허가·착공·사용승인·보존등기) 대조',
-    law: '도시정비법 제77조 · 서울시보 고시',
+    law: '도시정비법 제77조 제1항 제4호 · 빈집특례법 제24조 · 도심복합개발법 제28조',
     doc: '건축물대장 · 등기부 · 서울시보',
   },
   {
-    item: '다가구→다세대 전환 기준일 및 60㎡ 예외',
-    law: '서울시 도시정비조례 부칙',
+    item: '다가구→다세대 전환 (지분 쪼개기) 기준일 및 구 조례 60㎡ 예외',
+    law: '서울시 도시정비조례 제36조 제2항 제1호 · 빈집조례 제37조 제2항 제1호 (구 조례 부칙 포함)',
     doc: '건축물대장 · 등기부 표제부',
   },
   {
-    item: '도심공공주택복합사업 우선공급기준일',
-    law: '공공주택특별법 제40조의10',
+    item: '도심공공주택복합사업 우선공급기준일 및 1회 승계',
+    law: '공공주택특별법 제40조의10 제7항 (2025.01.31 신설)',
     doc: '등기부 갑구 · 국토부 고시',
   },
   {
-    item: '필지 분할 및 서울 전역 사도(지목: 도로) 토허제',
-    law: '도시정비법 제77조 · 부동산거래신고법',
+    item: '필지 분할 및 서울 전역 사도(골목길·지목: 도로) 토허제',
+    law: '도시정비법 제77조 제1항 제1호 · 도심복합개발법 제28조 · 서울시 사도 공고',
     doc: '토지대장 · 등기부 표제부',
   },
   {
     item: '투기과열지구 조합원 지위 양도 제한 및 지연 예외',
-    law: '도시정비법 제39조 제2항',
+    law: '도시정비법 제39조 제2항 · 빈집특례법 제24조 제2항 · 도심복합개발법 제15조 제2항',
     doc: '등기부 갑구 · 구역 추진단계',
   },
   {
     item: '동일인 다물권자 · 세대 중첩(분리 배우자) · 결합개발 합산',
-    law: '도시정비법 제39조 제1항 제3호',
+    law: '도시정비법 제39조 제1항 제3호 · 제76조 (대법원 2020두36724)',
     doc: '등기부 갑구 · 과세증명서 확인',
   },
   {
-    item: '투기과열지구 5년 재당첨 제한 여부',
-    law: '도시정비법 제72조 제6항',
+    item: '투기과열지구 5년 재당첨 제한 여부 (모아타운 미적용)',
+    law: '도시정비법 제72조 제6항 · 주택공급규칙 제54조',
     doc: '매수자 이력 체크리스트',
   },
   {
-    item: '근린생활시설 불법 주거 (근생빌라)',
-    law: '서울시 도시정비조례 제36조',
+    item: '근생빌라(근린생활시설 불법 주거) · 오피스텔',
+    law: '서울시 도시정비조례 제36조 제1항 · 빈집조례 제37조 제1항',
     doc: '건축물대장 전유부 용도',
   },
   {
-    item: '토지 단독 30~90㎡ 과소필지 및 삭제 부칙 대조',
-    law: '서울시 도시정비조례 제36조',
+    item: '토지 단독 30~90㎡ 과소필지(기준 면적 미만 땅) 대조',
+    law: '서울시 도시정비조례 제36조 제1항 제3호 · 빈집조례 제37조 제1항 제2호',
     doc: '토지대장 · 등기부 표제부',
   },
   {
     item: '공유지분 지분별 양도제한(일부 청산) 및 대표 1인 기준',
-    law: '도시정비법 제39조 제1항 제1호',
+    law: '도시정비법 제39조 제1항 제1호 · 빈집특례법 제24조 (대법원 2022다228230)',
     doc: '등기부 갑구 소유권 지분',
   },
   {
     item: '무허가건축물 관리대장 부칙 기준',
-    law: '서울시 도시정비조례 부칙',
+    law: '서울시 도시정비조례 제2조·제36조 · 빈집조례 제37조 제1항 제1호',
     doc: '건축물대장 · 무허가확인원',
   },
   {
@@ -110,27 +110,27 @@ const ALL_17_RULES: Array<{ item: string; law: string; doc: string }> = [
   },
   {
     item: '취소선 구분 가처분·경매·신탁·과거 임차권등기',
-    law: '민법 · 주택임대차보호법',
+    law: '민사집행법 · 신탁법 · 주택임대차보호법',
     doc: '등기부 갑구·을구(말소 포함)',
   },
   {
-    item: '토지거래허가 2년 실거주 · 구역 경계 · 최상층 점검',
-    law: '부동산거래신고법 제11조',
+    item: '토허제 2년 실거주 · 구역 경계 · 최상층 점검',
+    law: '부동산거래신고법 제10조·제11조 · 시행령 제9조 제1항',
     doc: '서울시 고시 · 건축물대장',
   },
   {
     item: '토지·건축물 소유자 분리 취득 합산 기준',
-    law: '도시정비법 제77조 제1항 제2호',
+    law: '도시정비법 제77조 제1항 제3호 · 빈집특례법 제24조 · 도심복합개발법 제28조',
     doc: '토지등기부 · 건물등기부',
   },
   {
     item: '재정비촉진지구 존치구역 신축 합산 기준',
-    law: '도시재정비촉진법 제20조',
+    law: '도시재정비촉진법 제33조 · 서울시 조례 2008.07.30 개정(제4657호)',
     doc: '서울시 재정비촉진계획 고시',
   },
   {
-    item: '전 소유자 분양신청 미신청 · 민간도심복합 · 점선 구역 좌초',
-    law: '도시정비법 제72조 · 제73조',
+    item: '전 소유자 분양신청 미신청 · 민간도심복합 · 비정비·구역 좌초',
+    law: '도시정비법 제72조 · 도심복합개발법 · 국토계획법',
     doc: '서울시보 고시 · 조합 확인',
   },
 ];
@@ -140,30 +140,34 @@ const KAKAO_DEMO_TONES = {
     label: '순한맛',
     badge: '가계약 전 탐색용',
     message:
-      '소장님, 매물 너무 마음에 드는데요! 요즘 가족들이 다물권자 이슈를 너무 걱정해서, 매도인분 재산세 과세증명서만 한 장 확인하고 바로 가계약금 입금드려도 될까요?',
+      '소장님, 영등포구 신길동 000-00 매물 너무 마음에 드는데요! 가족들이 다물권자 이슈를 걱정해서, 매도인분 재산세 과세증명서만 한 장 확인하고 바로 가계약금 입금드려도 될까요?',
   },
   standard: {
     label: '표준',
     badge: '본계약 24시간 전',
     message:
-      '소장님, 가계약 전 확인 절차로 매도인분 동일 구역 내 타 물건 보유 여부 확인을 위해 재산세 과세증명서 확인 및 계약서 특약 기재 가능하실까요?',
+      '소장님, 영등포구 신길동 000-00 가계약 전 확인 절차로 매도인분 동일 구역 내 타 물건 보유 여부 확인을 위해 재산세 과세증명서 확인 및 계약서 특약 기재 가능하실까요?',
   },
   firm: {
     label: '단호한맛',
     badge: '얼버무릴 때 선 긋기',
     message:
-      '소장님, 도시정비법상 다물권자 현금청산 리스크가 있어서 매도인 재산세 과세증명서 확인 및 미고지 시 계약 해제·배액배상 특약이 들어가야 가계약 진행 가능합니다.',
+      '소장님, 영등포구 신길동 000-00은 도시정비법상 다물권자 현금청산 리스크가 있어 매도인 재산세 과세증명서 확인 및 미고지 시 계약 해제·전액 반환 특약이 들어가야 진행 가능합니다.',
   },
 } as const;
 
 const LANDING_FAQS = [
+  {
+    q: '무료로 어디까지 볼 수 있고, 29,000원을 결제하면 무엇이 열리나요?',
+    a: '주소만 입력하면 공공 공부 기준 15개 항목이 무료로 자동 판정되며, 등기부등본 PDF를 올리면 17대 항목 전체의 위험 요약(위험·주의·결격 없음)까지 무료로 확인하실 수 있습니다. 29,000원 결제 시 항목별 상세 법령 근거와 추출 날짜, 계약서 복붙 방어 특약, 중개사 카톡 3톤, 구청 전화 대본, 매도인 사실확인서(A4 PDF)가 모두 열립니다.',
+  },
   {
     q: '등기부등본 PDF를 올리면 집주인이나 내 개인정보가 유출되지 않나요?',
     a: '걱정하지 않으셔도 됩니다. PDF를 올리는 즉시 사용자 브라우저 안에서 주민등록번호·성명 등 개인정보가 자동으로 마스킹되며, 원본 파일은 서버에 저장되지 않습니다.',
   },
   {
     q: '지금 당장 등기부등본 PDF 파일이 없는데 어떻게 구하나요?',
-    a: '현장 중개사에게 카톡으로 등기부 PDF(말소사항 포함)를 요청하시거나, 대한민국 법원 인터넷등기소(iros.go.kr)에서 열람용(1,100원)으로 1분 만에 PDF 저장해 그대로 올리시면 됩니다. 정밀 검사 화면에 중개사 요청 카톡 1초 복사 버튼과 화면별 따라하기 가이드가 모두 준비되어 있습니다.',
+    a: '우선 PDF 없이 주소만 입력해도 15개 항목을 바로 무료로 확인하실 수 있습니다. 이후 등기부가 필요할 때는 중개사에게 카톡으로 요청하시거나 대한민국 법원 인터넷등기소(iros.go.kr)에서 열람용(1,100원·말소사항 포함)으로 1분 만에 PDF 저장해 올리시면 됩니다. 첨부 창에 1분 따라하기 가이드가 모두 들어 있습니다.',
   },
   {
     q: '중개사에게 매도인 재산세 서류를 달라고 하면 기분 나빠하지 않을까요?',
@@ -183,23 +187,16 @@ type WeaponTab = 'xray' | 'kakao' | 'lie_clause' | 'script';
 type KakaoTone = keyof typeof KAKAO_DEMO_TONES;
 
 function scrollToHeroLookupInput() {
-  const input = document.getElementById('seoul-address') as HTMLInputElement | null;
   const hero = document.getElementById('hero-lookup-section');
   if (hero) {
     hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  if (input) {
-    setTimeout(() => {
-      input.focus({ preventScroll: true });
-      const form = input.closest('form');
-      form?.classList.add('ring-4', 'ring-slate-900/15');
-      setTimeout(() => {
-        form?.classList.remove('ring-4', 'ring-slate-900/15');
-      }, 1100);
-    }, 350);
-  }
+  // #seoul-address는 readOnly 선택 전용이므로 포커스 대신 공식 주소 검색 모달을 즉시 오픈
+  setTimeout(() => {
+    window.dispatchEvent(new CustomEvent('open-seoul-address-modal'));
+  }, 260);
 }
 
 /* 섹션 01 하단 슬림 라이트 전환 바 */
@@ -368,11 +365,11 @@ export function WeaponDemoAndRulesSection() {
         {tab === 'xray' && (
           <div className="space-y-4">
             <XrayTimelinePreview
-              cutoffDate="2026-04-24"
-              cutoffLabel="신길동 구역 권리산정기준일"
-              eventDate="2026-04-25"
-              eventLabel="이 집 착공·전환 기준일"
-              deltaBadge="+1일 초과 · 탈락 사유"
+              cutoffDate="2022-01-28"
+              cutoffLabel="입주권 마지노선 (기준일)"
+              eventDate="2022-08-04"
+              eventLabel="이 집 소유권보존등기일"
+              deltaBadge="+188일 초과 · 기준선 돌파"
               lawChip="도시정비법 제77조 · 서울시보 고시"
               theme="light"
             />
@@ -484,13 +481,22 @@ export function WeaponDemoAndRulesSection() {
                   </p>
                 </div>
 
-                <Link
-                  href="/inspect/new?plan=pack3"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
-                >
-                  <span>내 매물 주소로 맞춤 카톡·특약 만들기</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={scrollToHeroLookupInput}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <span>내 매물 주소 무료 조회하고 카톡 만들기</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <Link
+                    href="/sample-report"
+                    className="text-xs font-semibold text-[#475569] underline underline-offset-4 hover:text-[#111827]"
+                  >
+                    완성 샘플 보기 →
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -551,10 +557,10 @@ export function WeaponDemoAndRulesSection() {
         {/* 히어로에서 이동한 공공 1차 대조 기준 바 */}
         <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] leading-snug">
           <p className="text-[#475569]">
-            <strong className="font-semibold text-[#111827]">대조 기준:</strong> 서울시보 정비구역 고시 · 서울시 도시정비조례 · 국토부 건축HUB · 대법원 등기부 항목
+            <strong className="font-semibold text-[#111827]">대조 기준:</strong> 서울 2,246개 활성 정비구역 DB · 서울시보 고시 · 서울시 도시정비조례 · 국토부 건축HUB · 대법원 등기부 항목
           </p>
-          <span className="text-[11px] font-semibold text-[#64748B] font-mono-num shrink-0">
-            2026.12.21 검수
+          <span className="text-[11px] font-semibold text-[#047857] font-mono-num shrink-0">
+            서울시보·법령 자동 감시
           </span>
         </div>
 
@@ -671,18 +677,29 @@ export function FinalCtaAndStickyBar() {
 
   useEffect(() => {
     const hero = document.getElementById('hero-lookup-section');
+    const footer = document.querySelector('footer');
     if (!hero || typeof IntersectionObserver === 'undefined') return;
+
+    let heroVisible = true;
+    let footerVisible = false;
+
+    const update = () => setShowSticky(!heroVisible && !footerVisible);
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setShowSticky(!entry.isIntersecting);
+        for (const entry of entries) {
+          if (entry.target === hero) {
+            heroVisible = entry.isIntersecting;
+          } else if (footer && entry.target === footer) {
+            footerVisible = entry.isIntersecting;
+          }
         }
+        update();
       },
       { threshold: 0.05 }
     );
     observer.observe(hero);
+    if (footer) observer.observe(footer);
     return () => observer.disconnect();
   }, []);
 
