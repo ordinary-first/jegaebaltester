@@ -6,7 +6,6 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -49,6 +48,7 @@ interface Progressive17ChecklistPanelProps {
   effectiveUnit: string;
   isLedgerUnavailable: boolean;
   isUnitLocked: boolean;
+  externalAttachRequest?: { nonce: number; focusLabel?: string } | null;
 }
 
 export default function Progressive17ChecklistPanel({
@@ -57,6 +57,7 @@ export default function Progressive17ChecklistPanel({
   effectiveUnit,
   isLedgerUnavailable,
   isUnitLocked,
+  externalAttachRequest,
 }: Progressive17ChecklistPanelProps) {
   const router = useRouter();
   const panelTopRef = useRef<HTMLDivElement | null>(null);
@@ -64,7 +65,6 @@ export default function Progressive17ChecklistPanel({
   // 서류 첨부 통합 모달 상태
   const [modalOpen, setModalOpen] = useState(false);
   const [modalFocusLabel, setModalFocusLabel] = useState<string | null>(null);
-  const [modalOpenGuide, setModalOpenGuide] = useState(false);
   const [modalSessionKey, setModalSessionKey] = useState(0);
   const [questionsOpen, setQuestionsOpen] = useState(false);
 
@@ -93,6 +93,15 @@ export default function Progressive17ChecklistPanel({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sanityModal, setSanityModal] = useState<SanityModalState | null>(null);
   const [lockedReportDto, setLockedReportDto] = useState<LockedReportDTO | null>(null);
+
+  // 상위 카드(기준일 주의 문구 등)에서 첨부 버튼 클릭 시 동일 모달 즉시 오픈
+  useEffect(() => {
+    if (!externalAttachRequest) return;
+    setErrorMsg(null);
+    setModalFocusLabel(externalAttachRequest.focusLabel ?? null);
+    setModalSessionKey((k) => k + 1);
+    setModalOpen(true);
+  }, [externalAttachRequest]);
 
   // ESC 키로 모달 닫기
   useEffect(() => {
@@ -141,10 +150,9 @@ export default function Progressive17ChecklistPanel({
     ? Boolean(generalBundle.land && generalBundle.building)
     : Boolean(maskedPdf);
 
-  function openAttachModal(opts?: { focusLabel?: string; openGuide?: boolean }) {
+  function openAttachModal(opts?: { focusLabel?: string }) {
     setErrorMsg(null);
     setModalFocusLabel(opts?.focusLabel ?? null);
-    setModalOpenGuide(Boolean(opts?.openGuide));
     setModalSessionKey((k) => k + 1);
     setModalOpen(true);
   }
@@ -309,7 +317,6 @@ export default function Progressive17ChecklistPanel({
         onClick={() =>
           openAttachModal({
             focusLabel: item.title,
-            openGuide: false,
           })
         }
         className="shrink-0 inline-flex items-center gap-1 rounded-[8px] border border-[#0F172A] bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
@@ -334,7 +341,7 @@ export default function Progressive17ChecklistPanel({
           </p>
           <button
             type="button"
-            onClick={() => openAttachModal({ openGuide: false })}
+            onClick={() => openAttachModal()}
             className="text-xs font-bold text-[#475569] underline underline-offset-4 hover:text-[#111827] cursor-pointer"
           >
             서류 다시 첨부하기
@@ -373,19 +380,11 @@ export default function Progressive17ChecklistPanel({
           <button
             type="button"
             data-testid="open-attach-modal-btn"
-            onClick={() => openAttachModal({ openGuide: false })}
-            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            onClick={() => openAttachModal()}
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0F172A] px-4 py-2 text-xs font-extrabold text-white hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <FileUp className="h-3.5 w-3.5" />
             <span>등기부 PDF 첨부</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openAttachModal({ openGuide: true })}
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#334155] hover:border-[#0F172A] hover:text-[#111827] transition-colors cursor-pointer"
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>발급 방법 (1,100원)</span>
           </button>
         </div>
       </div>
@@ -556,7 +555,8 @@ export default function Progressive17ChecklistPanel({
 
               <LocalPdfMaskUploader
                 key={modalSessionKey}
-                defaultIrosOpen={modalOpenGuide}
+                mode="modal"
+                defaultIrosOpen={false}
                 onMaskedReady={setMaskedPdf}
                 isGeneralBuilding={isGeneralBuilding}
                 onGeneralMaskedReady={setGeneralBundle}

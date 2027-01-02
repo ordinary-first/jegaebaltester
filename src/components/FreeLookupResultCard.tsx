@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  FileUp,
   GitBranch,
   Loader2,
   Lock,
@@ -182,6 +183,10 @@ export default function FreeLookupResultCard({
   unitName: string;
 }) {
   const [liveData, setLiveData] = useState<LookupSuccessData>(data);
+  const [attachRequest, setAttachRequest] = useState<{
+    nonce: number;
+    focusLabel?: string;
+  } | null>(null);
   const [selectedUnitKey, setSelectedUnitKey] = useState<string>(() => {
     if (!data.building || data.building.requiresUnitSelection) return '';
     const matched = data.building.availableUnits?.find(
@@ -734,11 +739,27 @@ export default function FreeLookupResultCard({
             </p>
           </div>
           {cutoffComparison.detail && (
-            <div className="rounded-lg border border-[#E2E8F0] bg-white/95 px-3 py-2 flex items-start gap-2 text-[#111827]">
-              <AlertTriangle className="h-3.5 w-3.5 text-[#D97706] shrink-0 mt-0.5" />
-              <p className="text-[11.5px] sm:text-xs font-semibold text-[#111827] leading-relaxed">
-                ※ {cutoffComparison.detail}
-              </p>
+            <div className="rounded-lg border border-[#E2E8F0] bg-white/95 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-[#111827]">
+              <div className="flex items-start gap-2 min-w-0">
+                <AlertTriangle className="h-3.5 w-3.5 text-[#D97706] shrink-0 mt-0.5" />
+                <p className="text-[11.5px] sm:text-xs font-semibold text-[#111827] leading-relaxed">
+                  ※ {cutoffComparison.detail}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="cutoff-attach-btn"
+                onClick={() =>
+                  setAttachRequest({
+                    nonce: Date.now(),
+                    focusLabel: '준공 후 분할·다가구→다세대 전환 이력 확인',
+                  })
+                }
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-[#0F172A] px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <FileUp className="h-3 w-3" />
+                <span>등기부 PDF 첨부</span>
+              </button>
             </div>
           )}
         </div>
@@ -879,6 +900,7 @@ export default function FreeLookupResultCard({
         effectiveUnit={effectiveUnit}
         isLedgerUnavailable={isLedgerUnavailable}
         isUnitLocked={isUnitLocked}
+        externalAttachRequest={attachRequest}
       />
     </section>
   );

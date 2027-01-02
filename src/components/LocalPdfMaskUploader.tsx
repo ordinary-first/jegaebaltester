@@ -1,15 +1,12 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowRight,
   Building2,
-  Check,
   CheckCircle2,
   ChevronDown,
-  Copy,
   ExternalLink,
   FileUp,
   Loader2,
@@ -25,9 +22,6 @@ import {
 } from '@/lib/parsers/maskPiiClient';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 import IrosVisualGuide from '@/components/IrosVisualGuide';
-
-const PDF_REQUEST_KAKAO_TEXT =
-  '소장님, 오늘 본 매물 긍정적으로 검토 중입니다. 가족들과 같이 확인해보려고 하는데, 최신 등기부등본 PDF 파일(말소사항 포함) 하나만 카톡으로 보내주실 수 있을까요?';
 
 const SCAN_PDF_BLOCKED_MESSAGE =
   "스캔·사진으로 저장된 PDF는 개인정보 자동 마스킹이 불가능해 보안상 업로드가 차단됩니다. 인터넷등기소(iros.go.kr)에서 '열람(1,100원) → PDF 저장'으로 내려받은 전자 원본 파일을 올려주세요.";
@@ -56,6 +50,7 @@ interface LocalPdfMaskUploaderProps {
   onConfirmStartInspection?: () => void;
   submitting?: boolean;
   defaultIrosOpen?: boolean;
+  mode?: 'page' | 'modal';
 }
 
 function formatMaskError(err: unknown): { message: string; isScanBlocked: boolean } {
@@ -84,6 +79,7 @@ export default function LocalPdfMaskUploader({
   onConfirmStartInspection,
   submitting = false,
   defaultIrosOpen = true,
+  mode = 'page',
 }: LocalPdfMaskUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const landInputRef = useRef<HTMLInputElement | null>(null);
@@ -117,7 +113,6 @@ export default function LocalPdfMaskUploader({
   const [errorState, setErrorState] = useState<{ message: string; isScanBlocked: boolean } | null>(
     null
   );
-  const [pdfRequestCopied, setPdfRequestCopied] = useState(false);
   const [irosOpen, setIrosOpen] = useState(defaultIrosOpen);
 
   // PDF 업로드가 완료되면 화면이 깔끔해지도록 발급 가이드를 자동으로 접음
@@ -161,16 +156,6 @@ export default function LocalPdfMaskUploader({
       building: nextBldg,
       ownerNameHashMatch: match,
     });
-  }
-
-  async function handleCopyPdfRequest() {
-    try {
-      await navigator.clipboard.writeText(PDF_REQUEST_KAKAO_TEXT);
-      setPdfRequestCopied(true);
-      setTimeout(() => setPdfRequestCopied(false), 2500);
-    } catch {
-      // 클립보드 미지원 환경 무시
-    }
   }
 
   async function handleFileSelect(file: File) {
@@ -332,92 +317,70 @@ export default function LocalPdfMaskUploader({
   }
 
   const isGeneralReady = Boolean(landResult && bldgResult);
+  const isModalMode = mode === 'modal';
 
-  return (
-    <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
-            1단계 · 등기부 PDF 로컬 마스킹 업로드
+  const irosQuickRulesCard = (
+    <div className="rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="space-y-0.5">
+          <p className="text-xs sm:text-[13px] font-extrabold text-[#111827]">
+            등기부등본 PDF, 처음 떼시나요? 딱 3가지만 지켜서 받으세요
           </p>
-          {isGeneralBuilding && (
-            <span
-              data-testid="general-building-badge"
-              className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]"
-            >
-              <Building2 className="h-3 w-3" />
-              일반건축물(단독·다가구) · 토지+건물 2슬롯
-            </span>
-          )}
+          <p className="text-[11.5px] text-[#475569]">
+            누구나 인터넷등기소에서 비회원으로 1분 만에 직접 열람·PDF 저장할 수 있습니다.
+          </p>
         </div>
-        <h2 className="text-base sm:text-lg font-extrabold text-[#111827]">
-          {isGeneralBuilding
-            ? '토지·건물 등기부등본 PDF 2장 업로드 (말소사항 포함 권장)'
-            : '등기부등본 PDF 1장 업로드 (말소사항 포함 권장)'}
-        </h2>
+        <a
+          href="https://www.iros.go.kr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[9px] bg-[#1D4ED8] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#1E40AF] transition-colors whitespace-nowrap"
+        >
+          <span>인터넷등기소(iros.go.kr) 새창 열기</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+        </a>
       </div>
 
-      {/* 초보자 필수 준비 안내 3열 카드 (항상 노출 · 새창 바로가기 포함) */}
-      <div className="rounded-[12px] border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="space-y-0.5">
-            <p className="text-xs sm:text-[13px] font-extrabold text-[#111827]">
-              등기부등본 PDF, 처음 떼시나요? 딱 3가지만 지켜서 받으세요
-            </p>
-            <p className="text-[11.5px] text-[#475569]">
-              회원가입 없이 1분 만에 끝납니다. 아래 PC·모바일 화면 이미지 가이드를 보면서 그대로 따라 하세요.
-            </p>
-          </div>
-          <a
-            href="https://www.iros.go.kr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-[9px] bg-[#1D4ED8] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#1E40AF] transition-colors whitespace-nowrap"
-          >
-            <span>인터넷등기소(iros.go.kr) 새창 열기</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-          </a>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+        {/* 규칙 1: 어디서 · 몇 통 */}
+        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-3 space-y-1">
+          <p className="text-[11px] font-extrabold text-[#1D4ED8]">① 어디서 · 몇 통 받나요?</p>
+          <p className="font-extrabold text-[#111827]">
+            {isGeneralBuilding
+              ? '단독·다가구: 토지+건물 2통 (2,200원)'
+              : '빌라·아파트: 집합건물 1통 (1,100원)'}
+          </p>
+          <p className="text-[11.5px] text-[#475569] leading-relaxed">
+            {isGeneralBuilding
+              ? '인터넷등기소 [부동산 열람·발급] → 비회원 로그인 → 같은 주소의 [토지]와 [건물] 2개를 모두 선택하세요.'
+              : '인터넷등기소 [부동산 열람·발급] → 비회원 로그인(휴대폰번호+4자리 비번) → 내 동·호수 1통만 선택하세요.'}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
-          {/* 규칙 1: 어디서 · 몇 통 */}
-          <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-3 space-y-1">
-            <p className="text-[11px] font-extrabold text-[#1D4ED8]">① 어디서 · 몇 통 받나요?</p>
-            <p className="font-extrabold text-[#111827]">
-              {isGeneralBuilding
-                ? '단독·다가구: 토지+건물 2통 (2,200원)'
-                : '빌라·아파트: 집합건물 1통 (1,100원)'}
-            </p>
-            <p className="text-[11.5px] text-[#475569] leading-relaxed">
-              {isGeneralBuilding
-                ? '인터넷등기소 [부동산 열람·발급] → 비회원 로그인 → 같은 주소의 [토지]와 [건물] 2개를 모두 선택하세요.'
-                : '인터넷등기소 [부동산 열람·발급] → 비회원 로그인(휴대폰번호+4자리 비번) → 내 동·호수 1통만 선택하세요.'}
-            </p>
-          </div>
-
-          {/* 규칙 2: 열람 O / 발급 X */}
-          <div className="rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2]/60 p-3 space-y-1">
-            <p className="text-[11px] font-extrabold text-[#DC2626]">② 용도 선택 (가장 많이 실수!)</p>
-            <p className="font-extrabold text-[#111827]">
-              발급(1,400원) ❌ → <span className="text-[#DC2626]">열람(1,100원) ✅</span>
-            </p>
-            <p className="text-[11.5px] text-[#7F1D1D] leading-relaxed">
-              <strong>발급(출력)</strong>은 은행 종이 제출용이라 PDF 저장이 막히고 300원 더 비쌉니다. 반드시 <strong>[열람]</strong>으로 받아 PDF로 저장하세요.
-            </p>
-          </div>
-
-          {/* 규칙 3: 말소사항 포함 O / 추가사항 X */}
-          <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-3 space-y-1">
-            <p className="text-[11px] font-extrabold text-[#0F172A]">③ 옵션 체크 정답</p>
-            <p className="font-extrabold text-[#111827]">
-              <span className="text-[#DC2626]">말소사항 포함 ✅</span> · 추가사항 미체크
-            </p>
-            <p className="text-[11.5px] text-[#475569] leading-relaxed">
-              과거 압류·임차권·전환 취소선 확인을 위해 <strong>[말소사항 포함]</strong> 필수! 공동담보·매매목록·영구보존문서는 빈칸 그대로 넘어가세요.
-            </p>
-          </div>
+        {/* 규칙 2: 열람 O / 발급 X */}
+        <div className="rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2]/60 p-3 space-y-1">
+          <p className="text-[11px] font-extrabold text-[#DC2626]">② 용도 선택 (가장 많이 실수!)</p>
+          <p className="font-extrabold text-[#111827]">
+            발급(1,400원) ❌ → <span className="text-[#DC2626]">열람(1,100원) ✅</span>
+          </p>
+          <p className="text-[11.5px] text-[#7F1D1D] leading-relaxed">
+            <strong>발급(출력)</strong>은 은행 종이 제출용이라 PDF 저장이 막히고 300원 더 비쌉니다. 반드시 <strong>[열람]</strong>으로 받아 PDF로 저장하세요.
+          </p>
         </div>
 
+        {/* 규칙 3: 말소사항 포함 O / 추가사항 X */}
+        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-3 space-y-1">
+          <p className="text-[11px] font-extrabold text-[#0F172A]">③ 옵션 체크 정답</p>
+          <p className="font-extrabold text-[#111827]">
+            <span className="text-[#DC2626]">말소사항 포함 ✅</span> · 추가사항 미체크
+          </p>
+          <p className="text-[11.5px] text-[#475569] leading-relaxed">
+            과거 압류·임차권·전환 취소선 확인을 위해 <strong>[말소사항 포함]</strong> 필수! 공동담보·매매목록·영구보존문서는 빈칸 그대로 넘어가세요.
+          </p>
+        </div>
+      </div>
+
+      {!isModalMode && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px]">
           <span className="text-[#475569] font-medium">
             <Lock className="inline h-3.5 w-3.5 text-[#0F172A] mr-1 -mt-0.5" />
@@ -431,7 +394,56 @@ export default function LocalPdfMaskUploader({
             PC·모바일 화면 이미지 따라하기 ↓
           </a>
         </div>
-      </div>
+      )}
+    </div>
+  );
+
+  return (
+    <section
+      className={
+        isModalMode
+          ? 'space-y-4'
+          : 'rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4'
+      }
+    >
+      {!isModalMode && (
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-bold tracking-[0.02em] text-[#64748B]">
+              1단계 · 등기부 PDF 로컬 마스킹 업로드
+            </p>
+            {isGeneralBuilding && (
+              <span
+                data-testid="general-building-badge"
+                className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]"
+              >
+                <Building2 className="h-3 w-3" />
+                일반건축물(단독·다가구) · 토지+건물 2슬롯
+              </span>
+            )}
+          </div>
+          <h2 className="text-base sm:text-lg font-extrabold text-[#111827]">
+            {isGeneralBuilding
+              ? '토지·건물 등기부등본 PDF 2장 업로드 (말소사항 포함 권장)'
+              : '등기부등본 PDF 1장 업로드 (말소사항 포함 권장)'}
+          </h2>
+        </div>
+      )}
+
+      {isModalMode && isGeneralBuilding && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            data-testid="general-building-badge"
+            className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]"
+          >
+            <Building2 className="h-3 w-3" />
+            일반건축물(단독·다가구) · 토지+건물 PDF 2장 필요
+          </span>
+        </div>
+      )}
+
+      {/* 페이지 모드(/inspect/new)에서만 상단 3열 안내를 기본 표시; 모달 모드에서는 바로 파일 첨부 영역을 보여주고 아래 단일 토글에 통합 */}
+      {!isModalMode && irosQuickRulesCard}
 
       {/* 핵심 블록 1: 업로드 영역 (일반건축물 2슬롯 vs 집합건물 1슬롯) */}
       <div id="pdf-upload-zone" className="scroll-mt-20">
@@ -888,39 +900,7 @@ export default function LocalPdfMaskUploader({
         </div>
       )}
 
-      {/* 핵심 블록 2: PDF 없는 유저 이탈 구제 2열 바 */}
-      <div className="border-t border-[#E5E7EB] pt-4 space-y-2.5">
-        <p className="text-xs font-bold text-[#475569]">직접 떼기 번거롭거나 PDF가 아직 없나요?</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => void handleCopyPdfRequest()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] hover:bg-[#F6F7F9] transition-colors cursor-pointer"
-          >
-            {pdfRequestCopied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#0F172A]" />
-                요청 카톡 문구 복사 완료
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5 text-[#475569]" />
-                중개사에게 PDF 요청 카톡 1초 복사
-              </>
-            )}
-          </button>
-
-          <Link
-            href="/sample-report"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            등기부 없이 30초 샘플 리포트 먼저 보기
-          </Link>
-        </div>
-      </div>
-
-      {/* 핵심 블록 3: 초보자용 인터넷등기소 PC·모바일 화면 이미지 가이드 (기본 펼침) */}
+      {/* 등기부등본 PDF가 아직 없는 분을 위한 인터넷등기소 직접 발급 가이드 (단일 접힘 토글) */}
       <div className="border-t border-[#E2E8F0] pt-3">
         <button
           type="button"
@@ -929,11 +909,17 @@ export default function LocalPdfMaskUploader({
           className="w-full rounded-[10px] border border-[#0F172A]/20 bg-[#F8FAFC] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-extrabold text-[#0F172A] hover:border-[#0F172A] hover:bg-white transition-colors cursor-pointer"
         >
           <span className="text-left">
-            PC·모바일 화면 이미지 보고 1단계씩 따라하기 (
-            {isGeneralBuilding
-              ? '토지+건물 열람 2통 · 총 2,200원'
-              : '열람 1,100원 · 발급 1,400원 X · 말소사항 포함'}
-            )
+            {isModalMode
+              ? `등기부등본 PDF가 아직 없으신가요? 인터넷등기소 발급 방법 보기 (${
+                  isGeneralBuilding
+                    ? '토지+건물 열람 2통 · 2,200원'
+                    : '열람 1,100원 · 말소사항 포함'
+                })`
+              : `PC·모바일 화면 이미지 보고 1단계씩 따라하기 (${
+                  isGeneralBuilding
+                    ? '토지+건물 열람 2통 · 총 2,200원'
+                    : '열람 1,100원 · 발급 1,400원 X · 말소사항 포함'
+                })`}
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#475569] shrink-0">
             <span>{irosOpen ? '접기' : '펼치기'}</span>
@@ -945,7 +931,8 @@ export default function LocalPdfMaskUploader({
           </span>
         </button>
         {irosOpen && (
-          <div className="mt-3">
+          <div className="mt-3 space-y-3">
+            {isModalMode && irosQuickRulesCard}
             <IrosVisualGuide isGeneralBuilding={isGeneralBuilding} />
           </div>
         )}

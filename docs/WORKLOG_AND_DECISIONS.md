@@ -22,6 +22,36 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-02 | LOCAL] `/lookup` 첨부 UX 정교화 (주의 문구 즉시 첨부 연동 · 중복 버튼/모달 정리 · 중개사 카톡·샘플 링크 제거)
+
+#### 1) 변경사항
+- **기준일 주의 문구 박스 즉시 첨부 버튼 연동 (`src/components/FreeLookupResultCard.tsx`, `src/components/Progressive17ChecklistPanel.tsx`)**:
+  - `cutoff-comparison-summary` 내부의 주의 문구(`※ 다만 준공 이후 중간에 집을 쪼갠 기록...`) 바로 우측에 `[등기부 PDF 첨부]` 버튼(`data-testid="cutoff-attach-btn"`)을 배치하고, `externalAttachRequest`로 하단 17대 진단표의 첨부 모달을 즉시 열도록 연동.
+- **중복 `[발급 방법]` 버튼 제거 및 모달 전용 깔끔 모드 신설 (`src/components/Progressive17ChecklistPanel.tsx`, `src/components/LocalPdfMaskUploader.tsx`)**:
+  - 상단 바에서 같은 모달을 열던 중복 `[발급 방법 (1,100원)]` 버튼을 제거하고 `[등기부 PDF 첨부]` 단일 버튼 1개로 통일.
+  - `LocalPdfMaskUploader`에 `mode="modal"`을 추가하여, 모달을 열면 불필요한 상단 안내 카드 없이 **최상단에 바로 PDF 드래그·선택 업로더**가 뜨고, 아직 PDF가 없는 분만 하단 단일 접힘 토글(`등기부등본 PDF가 아직 없으신가요? 인터넷등기소 발급 방법 보기`)을 눌러 3가지 핵심 규칙 + 인터넷등기소 새창 열기 + `IrosVisualGuide`를 보도록 정리.
+- **실무 부적합·문맥 이탈 버튼 전면 제거 (`src/components/LocalPdfMaskUploader.tsx`)**:
+  - 등기부등본은 본인이 인터넷등기소에서 직접 열람(현행 1,100원, 2026.11.23 수수료 규칙 개정 반영)하는 공개 공부이므로 `중개사에게 PDF 요청 카톡 1초 복사` 버튼을 삭제.
+  - 자기 물건(`/lookup`) 진단 문맥과 무관한 `등기부 없이 30초 샘플 리포트 먼저 보기` 버튼 삭제.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm.cmd run verify:legal`: PASS
+  - `npm.cmd run typecheck`: TypeScript strict 0건
+  - `npm.cmd run test`: Vitest **16/16 파일 · 125/125 PASS**
+  - `npm.cmd run build`: Next.js **89/89 SSG 빌드 통과**
+- **다음 남은 항목**:
+  - Vercel 자동 배포 후 라이브 `/lookup` 모달·버튼 동선 확인
+
+#### 3) 결정 사유 (Why)
+- 기준일 주의 문구를 읽은 사용자가 곧바로 등기부를 첨부할 수 있어야 동선이 끊기지 않는다.
+- 같은 모달을 여는 2개 버튼과 모달 안의 과도한 사전 안내 카드·중개사 PDF 요청 카톡·무관한 샘플 리포트 링크는 UX 신뢰도와 집중도를 떨어뜨리므로 과감히 제거해 **첨부 1클릭 중심**으로 단순화했다.
+
+#### 4) 주의사항 (Gotchas)
+- 인터넷등기소 부동산 등기사항증명서 수수료는 2026.11.23 「등기사항증명서 등 수수료규칙」 개정으로 **열람 1,100원 / 발급 1,400원**이 현행 기준이므로 구 수수료(700원/1,000원)로 되돌리지 말 것.
+
+---
+
 ### [2027-01-02 | LOCAL] `/lookup` 1-Screen 진화형 17대 실시간 X-ray 진단표 · 통합 서류 첨부 모달 · 기준일 경고 문구 시각 분리
 
 #### 1) 변경사항
