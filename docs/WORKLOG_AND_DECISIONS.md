@@ -22,6 +22,39 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-02 | LOCAL] Phase 2: `/lookup` 인라인 서류 업로드 통합 · 17대 항목별 모자이크 페이월 · 인적 사항 방어 키트 미리보기 개편
+
+#### 1) 변경사항
+- **서버 사이드 모자이크 페이월 DTO 확장 (`src/lib/reports/paywallDto.ts`, `src/lib/reports/paywallDto.test.ts`)**:
+  - `LockedReportDTO`에 `lockedRuleItems: LockedRulePreviewItem[]`(17대 전체 항목의 `ruleId`, `title`, `severity`, `lawRef`, `isHumanBlindSpot`)을 추가하되, 실제 상세 판정 근거(`summary`, `actionGuide`, 날짜·취소선·특약·대본)는 잠금 상태에서 단 1바이트도 클라이언트에 내려주지 않도록 서버 사이드 페이월 보안 단언 유지·강화.
+- **17대 항목별 모자이크 티저 + 인적 사항 방어 키트 미리보기 컴포넌트 신설 (`src/components/report/LockedReportMosaicView.tsx`, `src/app/report/[id]/page.tsx`)**:
+  - 4칸 종합 요약 + **위험·확인 필요 항목(`RED`/`ORANGE`/`YELLOW`) 전체 즉시 펼침 + 항목별 가짜 더미 텍스트 블러 모자이크 잠금 박스** + **통과 항목(`PASS`) 접힘/펼침 아코디언** 구현.
+  - `R06`(집주인 다물권자)·`R07`(5년 재당첨)에 **`자동화 확인 불가 · 인적 사항`** 배지를 명시하고, 하단에 결제 해제 시 열리는 기존 실전 방어 시나리오 4종(중개사 카톡 3톤·거짓말 탐지기, 조합·구청 30초 전화 대본, 계약서 복붙 방어 특약, 매도인 사실확인서 A4 PDF)을 모자이크 미리보기와 함께 `PaywallGateCard`에 연결.
+  - `/report/[id]` 영속 잠금 페이지도 `LockedReportMosaicView`로 통합해 `/lookup` 인라인 결과와 100% 일관된 UX 제공.
+- **`/lookup` 단일 화면 인라인 서류 추가·확장 통합 (`src/components/InlineLookupInspectionPanel.tsx`, `src/components/FreeLookupResultCard.tsx`, `src/components/LookupPageClient.tsx`)**:
+  - 기존 `/lookup` → `/inspect/new` → `/report/[id]` 3단계 페이지 이탈 구조를 단순화하여, `/lookup` 결과 카드 바로 아래에서 **등기부등본 PDF(+필요 시 건축물대장 PDF)**를 인라인 업로드(로컬 PII 마스킹, 일반건축물 토지+건물 2슬롯, 인터넷등기소 1,100원 가이드 포함)하도록 통합.
+  - 사각지대 질문(`BlindSpotQuestions` Q1~Q5)은 업로드 전 마찰을 줄이기 위해 선택형 접힘 아코디언(기본 미확인 즉시 실행)으로 배치.
+  - 분석 완료 시 페이지 이탈 없이 `/lookup` 화면 아래에 `LockedReportMosaicView`를 즉시 확장·자동 스크롤하며 `/report/[id]` 영속 링크와 결제 흐름을 그대로 연동.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm.cmd run verify:legal`: 5대 법령 무결성 가드 PASS
+  - `npm.cmd run typecheck`: TypeScript strict 0건
+  - `npm.cmd run test`: Vitest **15/15 파일 · 121/121 PASS** (`paywallDto.test.ts` 보안 테스트 포함)
+  - `npm.cmd run build`: Next.js **89/89 SSG 빌드 통과**
+- **다음 남은 항목**:
+  - Vercel 배포 후 라이브 `/lookup` 페이지에서 인라인 업로드 → 17대 모자이크 티저 → 결제 박스 E2E 확인
+  - 기존 로컬 브라우저 작업(네이버 서치어드바이저·구글 서치콘솔 등록, 실제 PDF 5~6건 QA, 래피드 실결제 1건 E2E)
+
+#### 3) 결정 사유 (Why)
+- 무료 1단계 조회(`/lookup`)와 무료 서류 업로드(`/inspect/new`)가 별도 페이지로 분리되어 있어, 사용자가 방금 확인한 구역·기준일·건물 맥락이 끊기고 이탈하는 문제가 있었다.
+- 같은 `/lookup` 화면에서 서류를 얹어 17대 항목별 판정을 즉시 확장하고, 항목별 상세 근거는 F12로도 뚫리지 않는 서버 사이드 모자이크로 보여주며, 자동화로 확인 불가한 인적 사항은 솔직히 밝힌 뒤 현장 방어 키트 4종으로 연결하는 구조가 신뢰도와 전환율을 모두 높인다.
+
+#### 4) 주의사항 (Gotchas)
+- `LockedReportMosaicView`의 블러 모자이크 텍스트는 반드시 **서버 무관 플레이스홀더**만 사용해야 하며, 절대 `LockedReportDTO`에 실제 `summary`/`actionGuide`/추출 날짜/특약 텍스트를 포함하지 말 것(`paywallDto.test.ts`가 자동 차단).
+
+---
+
 ### [2027-01-02 | LOCAL] 1차 법령 원문 적대적 반증 전수 감사(12대 결함 교정) · 단일 SSOT 구축 · 크로스환경 영구 강제 세팅
 
 #### 1) 변경사항

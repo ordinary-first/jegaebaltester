@@ -4,6 +4,7 @@ import {
   type HumanDefenseChecklist,
   type OverallGrade,
   type RuleCounts,
+  type RuleId,
   type RuleInput,
   type RuleResult,
   type Severity,
@@ -42,12 +43,28 @@ export interface LockedTeaserHighlight {
   lawRef: string;
 }
 
+/**
+ * 잠금 상태(is_unlocked=false)에서도 보안상 안전하게 노출할 수 있는 항목별 판정 메타.
+ * 실제 판정 근거(summary·actionGuide·subFlags·구체 날짜/취소선/특약/대본)는 절대 포함하지 않는다.
+ */
+export interface LockedRulePreviewItem {
+  ruleId: RuleId;
+  title: string;
+  severity: Severity;
+  lawRef: string;
+  /** 등기부·대장 자동화만으로 확정할 수 없는 인적 사항(다물권자·5년 재당첨 등) 사각지대 여부 */
+  isHumanBlindSpot: boolean;
+}
+
+const HUMAN_BLIND_SPOT_RULES: ReadonlySet<RuleId> = new Set(['R06', 'R07']);
+
 export interface LockedReportDTO {
   reportId: string;
   isUnlocked: false;
   overallGrade: OverallGrade;
   counts: RuleCounts;
   lockedRuleHeadlines: string[];
+  lockedRuleItems: LockedRulePreviewItem[];
   teaserHighlight: LockedTeaserHighlight | null;
   meta: {
     address: string;
@@ -199,6 +216,13 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
     const sorted = sortRuleResultsBySeverity(report.rule_results_json);
     const flagged = sorted.filter((r) => r.severity !== 'PASS');
     const lockedRuleHeadlines = flagged.map((r) => `${r.ruleId}: [잠금됨]`);
+    const lockedRuleItems: LockedRulePreviewItem[] = sorted.map((r) => ({
+      ruleId: r.ruleId,
+      title: r.title,
+      severity: r.severity,
+      lawRef: r.lawRef,
+      isHumanBlindSpot: HUMAN_BLIND_SPOT_RULES.has(r.ruleId),
+    }));
     const topRule = flagged[0] ?? sorted[0] ?? null;
 
     return {
@@ -210,6 +234,7 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
         lockedRuleHeadlines.length > 0
           ? lockedRuleHeadlines
           : ['R01~R17: [상세 확인 잠금됨]'],
+      lockedRuleItems,
       teaserHighlight: topRule
         ? {
             ruleId: topRule.ruleId,

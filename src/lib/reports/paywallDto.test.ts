@@ -83,12 +83,21 @@ describe('서버 사이드 페이월 강제 DTO 검증', () => {
     expect(dto.isUnlocked).toBe(false);
     expect(dto.overallGrade).toBe('RED');
     expect(dto.counts.red).toBe(1);
+    if (!dto.isUnlocked) {
+      expect(dto.lockedRuleItems).toHaveLength(17);
+      expect(dto.lockedRuleItems[0]?.severity).toBe('RED');
+      expect(dto.lockedRuleItems.find((i) => i.ruleId === 'R06')?.isHumanBlindSpot).toBe(true);
+      expect(dto.lockedRuleItems.find((i) => i.ruleId === 'R07')?.isHumanBlindSpot).toBe(true);
+      expect(dto.lockedRuleItems.find((i) => i.ruleId === 'R01')?.isHumanBlindSpot).toBe(false);
+    }
     expect('ruleResults' in dto).toBe(false);
     expect('defenseKit' in dto).toBe(false);
     expect('normalizedInput' in dto).toBe(false);
     expect(serialized).not.toContain('제1특약');
     expect(serialized).not.toContain('주거정비과');
     expect(serialized).not.toContain('2026-04-25');
+    expect(serialized).not.toContain('summary');
+    expect(serialized).not.toContain('actionGuide');
   });
 
   it('is_unlocked=true일 때 전체 17대 판정 결과와 방어 키트·2단계 체크리스트를 정상 반환한다', () => {

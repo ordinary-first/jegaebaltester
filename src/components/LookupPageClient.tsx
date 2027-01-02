@@ -114,8 +114,8 @@ export default function LookupPageClient() {
   );
 
   return (
-    <div className="min-h-[75vh] bg-[#F8FAFC] py-6 sm:py-8 px-4">
-      <div className="mx-auto max-w-4xl space-y-5">
+    <div className="min-h-[75vh] bg-[#F8FAFC] py-6 sm:py-8 px-4 pb-24 lg:pb-12">
+      <div className="mx-auto max-w-5xl space-y-5">
         {/* 상단 전용 내비게이션 바: 메인으로 + 다른 주소 다시 검색하기 */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <Link

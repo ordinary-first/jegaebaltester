@@ -33,6 +33,7 @@ import {
 } from '@/lib/reports/freeLookupSignals';
 import { TOHEOJE_MIN_AREA_M2 } from '@/lib/rules/constants';
 import { isRoadLandCategory } from '@/lib/rules/policies';
+import InlineLookupInspectionPanel from '@/components/InlineLookupInspectionPanel';
 
 export interface LookupSuccessData {
   parcel: VworldParcelInfo;
@@ -226,8 +227,6 @@ export default function FreeLookupResultCard({
           ? `${activeBuilding.dongName} ${activeBuilding.hoName}`
           : activeBuilding.hoName
         : unitName.trim());
-
-  const inspectHref = `/inspect/new?address=${encodeURIComponent(liveData.parcel.fullAddress)}&unitName=${encodeURIComponent(effectiveUnit)}`;
 
   // 1초 상태 판정 · 맥락 비교 · 진행 단계 승계 여부 · 신호 계산
   const statusMeta = resolveZoneStatusMeta(liveData);
@@ -956,55 +955,12 @@ export default function FreeLookupResultCard({
         )}
       </div>
 
-      {/* [3단] 다음 행동 유도(CTA) — 무료 vs 유료 경계 투명화 */}
-      <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div className="rounded-[12px] border border-[#E2E8F0] bg-white px-3.5 py-3 space-y-1">
-            <p className="font-extrabold text-[#047857]">
-              무료 · 1분 자동 진단
-            </p>
-            <p className="text-[#334155] leading-relaxed">
-              등기부 PDF 업로드 → 17대 법령 자동 대조 후{' '}
-              <strong className="text-[#111827]">탈락 사유·조건 유의 건수 요약까지 무료</strong> 확인
-            </p>
-          </div>
-          <div className="rounded-[12px] border border-[#CBD5E1] bg-white px-3.5 py-3 space-y-1">
-            <p className="font-extrabold text-[#111827] font-mono-num">
-              유료 정밀 리포트 · 단건 29,000원 (3건 패스 59,000원)
-            </p>
-            <p className="text-[#334155] leading-relaxed">
-              항목별 상세 판정 근거 · 등기부 취소선 판독 ·{' '}
-              <strong className="text-[#111827]">계약서 복붙 방어 특약 · 구청 30초 전화 대본</strong> 전체 열람
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href={inspectHref}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#0F172A] px-5 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-slate-800 transition-colors"
-        >
-          <span>이 집 등기부 올리고 17대 위험 무료 진단하기 (1분)</span>
-          <ArrowRight className="h-4 w-4 shrink-0" />
-        </Link>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
-          <Link
-            href="/sample-report"
-            className="inline-flex items-center gap-1 font-bold text-[#334155] underline underline-offset-4 hover:text-[#0F172A] transition-colors"
-          >
-            <span>유료 정밀 리포트에는 뭐가 나오나요? (실제 예시 보기)</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-          </Link>
-
-          <Link
-            href="/#pricing"
-            className="inline-flex items-center gap-1 font-bold text-[#475569] hover:text-[#111827] transition-colors font-mono-num"
-          >
-            <span>임장 후보 3채 비교 · 3건 60일 패스 (건당 19,667원)</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-          </Link>
-        </div>
-      </div>
+      {/* [3단] 같은 화면에서 등기부·건축물대장 PDF 추가 → 17대 무료 판정 + 모자이크 티저 즉시 확장 */}
+      <InlineLookupInspectionPanel
+        lookupData={liveData}
+        effectiveUnit={effectiveUnit}
+        isUnitLocked={isUnitLocked}
+      />
     </section>
   );
 }
