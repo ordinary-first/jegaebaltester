@@ -56,9 +56,12 @@ GitHub 저장소 `ordinary-first/jegaebaltester`를 최신화(`git pull --rebase
 - [x] **국가법령정보센터(`open.law.go.kr`) & 텔레그램 경보 봇(`@jegaebaltester_alert_bot`)**: 실연동 및 테스트 검증 완료
 - [x] **카카오 공식 주소 검색·선택 모달 & 초보자 UX 일괄 패치 (2027-01-01)**: 카카오 최신 우편번호(`t1.kakaocdn.net`, `kakao.Postcode`) 인라인 모달 연동, 브이월드 `NOT_FOUND` 및 폴백 강제 오매칭 차단, 차세대 인터넷등기소 4단계 비주얼 가이드(`열람 1,100원` 2026.11.23 개정 반영·추가사항 3종·말소사항 포함·토지+건물 분리), 다물권 5초 스토리+과세증명서 3단계 보는 법, `PUBLIC_COMPLEX` 1차 경고, `R15` 제3호·`immediateAction` 분기 완료
 
-### 남은 작업 (로컬 브라우저 로그인 필요)
-- [ ] **[LOCAL 브라우저]** 네이버 서치어드바이저 + 구글 서치콘솔에 `https://jegaebaltester.vercel.app` 소유권 등록(`NEXT_PUBLIC_NAVER_SITE_VERIFICATION`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` Vercel 등록·재배포) 및 `sitemap.xml`·`rss.xml` 최초 제출
-- [ ] **[운영자 확인]** 래피드 판매자 정보·입금 계좌 승인 완료(24시간 이내) 후 월 판매 한도 상향 확인 및 본인 카드 실결제 1건 E2E 최종 테스트
+- [x] **네이버 서치어드바이저 & 구글 서치콘솔 소유권 인증·사이트맵·RSS 제출 완료 (2027-01-02 브라우저 실사 확인)**: 구글(`2026-12-26` 소유권 인증 + `/sitemap.xml` 66개 페이지 수집 성공 `2027-01-02`) · 네이버(`2026-12-26` 소유권 인증 + `sitemap.xml` + `rss.xml` 제출 완료)
+- [x] **성과형 레퍼럴 파트너 실명 리스트(유튜브 18곳·블로그 10곳·특화 카페 6곳) & 고정댓글 아웃리치 키트 완성 (`docs/marketing/PARTNER_REFERRAL_OUTREACH_KIT_2027.md`)**
+
+### 남은 작업 (운영자 실행 중심)
+- [ ] **[운영자·결제/레퍼럴 세팅]** 래피드 `Free → Lite(월 0원)` 전환 후 파트너별 10% 커스텀 할인 쿠폰 발급 준비 + `0원` 비공개 테스트 상품으로 자전거래 위험 0% E2E 수동 승인(`/admin/sync`) 흐름 1회 검증
+- [ ] **[운영자·첫 매출 돌파]** `docs/marketing/PARTNER_REFERRAL_OUTREACH_KIT_2027.md`의 Tier S 유튜브 10곳·상위 블로거 10곳에 고정댓글 레퍼럴 제안 발송 → 첫 외부 유료 결제 10~30건 검증 *(※ 커스텀 도메인 교체는 시장 초기 반응 검증 이후 진행)*
 - [ ] **[선택·서울 열린데이터광장 키]** `OA-23112`~`23115` 전체 메타 보강 및 `OA-23063` 15회차 확장 조회용 `SEOUL_OPEN_DATA_API_KEY`를 GitHub Actions Secrets에 추가 (미등록 상태에서도 SHP 전체 + 최신 5회차 서울시보는 정상 자동 작동)
 - [ ] **[선택·콘텐츠 배포]** 네이버 블로그·티스토리·카페에 10편 가이드의 요약·변형본 발행(정본 `/guides/[slug]` 또는 `/`로 링크 연결)
 
