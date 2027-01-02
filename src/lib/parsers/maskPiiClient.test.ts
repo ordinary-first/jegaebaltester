@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   countElectronicPdfTextChars,
   detectCancellationIncluded,
+  detectCoreRegistryPageLimit,
   extractManualBuildingLedgerFromTexts,
   extractRegistryPurposeHint,
+  isPiiTextItem,
   MIN_ELECTRONIC_PDF_TEXT_CHARS,
 } from './maskPiiClient';
 import {
@@ -28,6 +30,41 @@ describe('32번 패치: P0-1 스캔 PDF 가드·말소사항 검증·건축물�
     expect(detectCancellationIncluded(['등기사항전부증명서 (말소사항 포함)'])).toBe(true);
     expect(detectCancellationIncluded(['등기사항전부증명서 (현재 유효사항)'])).toBe(false);
     expect(extractRegistryPurposeHint(['건물의 표시 다세대주택 36.5㎡'])).toBe('다세대주택');
+  });
+
+  it('실전 등기부 PII 누락 3패턴(공유자 지분 직후·등기명의인표시변경·채무자)을 마스킹하고 비개인정보는 오탐하지 않는다', () => {
+    // 1) 갑구 1번 공유자 지분 직후 성명
+    expect(isPiiTextItem('홍길동', '지분 2분의 1')).toBe(true);
+    expect(isPiiTextItem('지분 2분의 1 홍길동')).toBe(true);
+    // 2) 갑구 등기명의인표시변경 행의 "홍길동의 주소 ..."
+    expect(isPiiTextItem('홍길동의 주소 서울특별시 금천구 독산동')).toBe(true);
+    // 3) 을구 채무자 성명
+    expect(isPiiTextItem('채무자 김철수')).toBe(true);
+    expect(isPiiTextItem('김철수', '채무자')).toBe(true);
+    // 비개인정보 일반 법률·주소 키워드는 마스킹 오탐 금지
+    expect(isPiiTextItem('소유자의 주소 변경')).toBe(false);
+    expect(isPiiTextItem('대지권의 표시')).toBe(false);
+    expect(isPiiTextItem('다세대주택', '철근콘크리트조')).toBe(false);
+  });
+
+  it('-- 이 하 여 백 -- 감지 시 뒤의 신탁원부 스캔본 페이지를 자동 절삭한다', () => {
+    const pages = [
+      ['표제부 1동의 건물의 표시'],
+      ['갑구 소유권에 관한 사항'],
+      ['을구 소유권 이외의 권리'],
+      ['4 3번근저당권설정등기말소', '-- 이 하 여 백 --'],
+      ['신탁원부 제2016-3804호 변경내역표'],
+      ['간지'],
+      ['7/22'],
+    ];
+    const trimmed = detectCoreRegistryPageLimit(pages, 15);
+    expect(trimmed).toEqual({ targetPages: 4, trimmedAfterEndMarker: true });
+
+    const noMarker = detectCoreRegistryPageLimit(
+      [['p1'], ['p2'], ['p3'], ['p4'], ['p5']],
+      15
+    );
+    expect(noMarker).toEqual({ targetPages: 5, trimmedAfterEndMarker: false });
   });
 
   it('정부24 건축물대장 PDF 텍스트에서 용도·위반건축물·전유면적·변동사항을 비식별 추출한다', () => {

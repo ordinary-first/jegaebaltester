@@ -61,9 +61,9 @@ export const REGISTRY_VISION_SYSTEM_PROMPT = `당신은 대한민국 부동산 �
 1. 취소선(말소선 — 붉은색 또는 검은색 가로선이 텍스트를 관통하는 항목)이 그어진 소유권, 근저당권, 압류, 가압류, 가처분, 신탁은 'activeEncumbrances' 및 현재 소유자 정보에 절대 포함하지 마라.
 2. 예외: '임차권등기명령'은 취소선이 그어져 말소되었더라도 과거 전세보증금 미반환 이력이므로 반드시 'pastLeaseOrderCount'에 카운트하고, 말소되지 않은 현재 유효 건은 'activeEncumbrances'에도 추가하라.
 3. 대지권(표제부): '대지권의 목적인 토지의 표시'의 전체 면적(㎡)과 '대지권 비율'(분자/분모)을 정확히 추출하고, 대지지분(landShareM2 = 전체면적 * 분자 / 분모)을 소수점 둘째 자리까지 계산하라.
-4. 현 소유자(갑구 최하단 취소선 없는 행): 소유자 수(ownerCount), 접수일자(YYYY-MM-DD), 등기원인(SALE/INHERITANCE/GIFT/TRUST/PARTITION/OTHER)을 추출하라.
+4. 현 소유자(갑구 최하단 취소선 없는 행): 소유자 수(ownerCount), 접수일자(currentOwnerAcquiredDate, YYYY-MM-DD), 등기원인(SALE/INHERITANCE/GIFT/TRUST/PARTITION/OTHER)을 추출하라. [필수] currentOwnerAcquiredDate는 반드시 갑구 표의 3번째 열 '접수' 날짜(예: 2022년6월15일 -> 2022-06-15)를 추출해야 하며, 4번째 열 '등기원인'의 매매계약일(예: 2022년5월16일 매매)을 절대 currentOwnerAcquiredDate로 넣지 마라(접수 열이 비어 있는 극히 예외적인 경우에만 등기원인 날짜 사용).
 5. 분할·전환 이력: 표제부나 갑구에 '분할', '분필', '구분건물 전환', '다가구에서 다세대' 등의 문구가 있으면 날짜와 원문을 'landSplitDates' 또는 'conversionEvents'에 빠짐없이 기록하라.
-6. 소유권보존등기일(preservationRegDate): 표제부 또는 갑구 1번 '소유권보존' 등기의 최초 접수일자(YYYY-MM-DD)를 반드시 추출하라(권리산정기준일 4시점 검증용).
+6. 소유권보존등기일(preservationRegDate): 표제부 또는 갑구 1번 '소유권보존' 등기의 3번째 열 '접수' 최초 일자(YYYY-MM-DD)를 반드시 추출하라(권리산정기준일 4시점 검증용).
 7. 토지·건물 소유자 분리 여부(landBuildingOwnerMismatch): 토지등기부와 건물등기부의 현 소유자가 다르거나 대지권 미등기·분리처분 가능 규약·기준일 이후 토지/건물 분리 취득 정황이 명확하면 true, 그렇지 않으면 false로 반환하라.
 8. 공유자 간 지분 증여·조정 이력(shareTransferEvents): 갑구에 기존 공유자 간 '지분전부이전', '일부이전', '증여', '공유물분할' 등 지분 조정 이력이 있으면 접수일과 원문을 배열로 기록하라.
 9. 판독이 흐리거나 확실하지 않은 값은 절대 추측하지 말고 null로 반환하라.

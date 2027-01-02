@@ -22,6 +22,35 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-02 | REMOTE] 실전 등기부 PDF 2건 패치 (`-- 이 하 여 백 --` 신탁원부 자동 절삭 · 누락 PII 3패턴 마스킹 · 취득일 `접수일` 고정)
+
+#### 1) 변경사항
+- **로컬 PDF 마스킹·절삭 강화 ([`src/lib/parsers/maskPiiClient.ts`](file:///home/antigravity/ordinary-first/jegaebaltester/src/lib/parsers/maskPiiClient.ts), [`src/lib/parsers/maskPiiClient.test.ts`](file:///home/antigravity/ordinary-first/jegaebaltester/src/lib/parsers/maskPiiClient.test.ts))**:
+  - `detectCoreRegistryPageLimit()` 신설 및 `maskPdfLocallyInBrowser()` 연동: 등기부등본 PDF에서 본문 종료 표식(`-- 이 하 여 백 --`)이 감지된 페이지까지만 렌더링·전송하도록 자동 절삭(건축물대장 PDF에는 미적용). 신탁원부 스캔본이 붙은 22페이지 실전 등기부(시흥동 869-43 301호) 기준 **15p(2.34 MB) → 4p(429 KB, 82.1% 절감)** 및 스캔본 실명 노출·`413` 오류 위험 원천 차단.
+  - `isPiiTextItem()` 누락 3패턴 보강: ① 갑구 공유자 `지분 X분의 Y` 직후 성명, ② 등기명의인표시변경 `홍길동의 주소/성명/등기명의인`, ③ 을구 `채무자`/`위탁자`/`수익자`/`임차권자` 성명 마스킹 추가(실전 등기부 기준 PII 적중 `17건 → 23건`). 소유자 일치 해시(`extractNormalizedOwnerNamesForLocalHash`)는 기존 `OWNER_KEYWORDS`만 유지해 부작용 방지.
+- **Vision 취득일 `접수일` 고정 ([`src/lib/parsers/registryVision.ts`](file:///home/antigravity/ordinary-first/jegaebaltester/src/lib/parsers/registryVision.ts))**:
+  - `REGISTRY_VISION_SYSTEM_PROMPT` 4번·6번 규칙 강화: `currentOwnerAcquiredDate` 및 `preservationRegDate` 추출 시 4번째 열 `등기원인(매매계약일)`이 아닌 **3번째 열 `접수` 일자**를 강제 추출하도록 명시(실전 등기부 기준 `2022-05-16(계약일)` → `2022-06-15(접수일)` 교정 및 Vision 응답 시간 `4.4s → 2.9s` 단축 확인).
+
+#### 2) 진행사항
+- **완료**:
+  - `npm run verify:legal`: 5대 법령 무결성 가드 PASS
+  - `npm run typecheck`: TypeScript strict 0건
+  - `npm run test`: Vitest **16/16 파일 · 127/127 PASS** (`maskPiiClient.test.ts` 2건 신규 추가)
+  - `npm run build`: Next.js **89/89 SSG 빌드 PASS**
+  - 실전 PDF(`금천구 시흥동 869-43 무지개빌 301호`, 22p) E2E 재검증 통과(`4p / 429 KB / PII 23건 / 접수일 2022-06-15`)
+- **다음 남은 항목**:
+  - 운영자: 래피드 판매자·입금 계좌 승인·월 한도 확인 및 본인 카드 29,000원 실결제 1건 E2E 확인(Pro 무료체험 `2026-12-27` 종료 이후 자동 해제 vs `/admin/sync` 수동 승인 동작 점검)
+  - 로컬 브라우저: 네이버 서치어드바이저·구글 서치콘솔 소유권 등록 및 `sitemap.xml`/`rss.xml` 제출
+
+#### 3) 결정 사유 (Why)
+- 실제 발급 등기부(신탁원부 스캔본 18장 첨부)를 테스트한 결과, 본문 종료 뒤 스캔본을 불필요하게 전송해 페이로드가 5.6배 커지고 일부 개인 성명(공유자·표시변경·채무자)이 마스킹에서 누락되며, 취득일이 계약일로 1개월 앞당겨 추출되는 실전 결함이 확인되어 유료 판매 개시 전 즉시 차단했다.
+
+#### 4) 주의사항 (Gotchas)
+- `detectCoreRegistryPageLimit()`는 `documentKind !== 'BUILDING_LEDGER'`인 등기부등본에만 적용해야 한다(정부24 건축물대장 PDF에는 적용 금지).
+- `PII_PREFIX_KEYWORDS`에 `채무자` 등을 추가하더라도 `OWNER_KEYWORDS`와 분리 유지해야 토지·건물 소유자 해시(`R15`) 비교에 채무자 성명이 섞이지 않는다.
+
+---
+
 ### [2027-01-02 | LOCAL] 시안 A 전환 최적화 페이월 구현 (공공대장 7건 무료 공개 · 등기부 정밀 8건 결과 서버 잠금 · 구 캐시 `2003.12.30` 잔재 제거)
 
 #### 1) 변경사항

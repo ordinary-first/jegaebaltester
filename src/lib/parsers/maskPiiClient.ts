@@ -42,10 +42,37 @@ const RRN_PATTERNS: RegExp[] = [
 ];
 
 const OWNER_KEYWORDS = new Set(['소유자', '공유자', '소유권자']);
+const PII_PREFIX_KEYWORDS = new Set([
+  '소유자',
+  '공유자',
+  '소유권자',
+  '채무자',
+  '위탁자',
+  '수익자',
+  '임차권자',
+  '가압류권자',
+  '압류권자',
+]);
 const KOREAN_NAME_RE = /^[가-힣]{2,4}$/;
+const SHARE_FRACTION_RE = /^(?:지분\s*)?\d+(?:\.\d+)?\s*분의\s*\d+(?:\.\d+)?$/;
+const INLINE_PREFIX_NAME_RE =
+  /(?:소유자|공유자|소유권자|채무자|위탁자|수익자|임차권자|가압류권자|압류권자)\s+([가-힣]{2,4})/;
+const INLINE_SHARE_NAME_RE =
+  /(?:지분\s*)?\d+(?:\.\d+)?\s*분의\s*\d+(?:\.\d+)?\s+([가-힣]{2,4})/;
+const POSSESSIVE_NAME_RE = /(?:^|\s)([가-힣]{2,4})의\s*(?:주소|성명|등기명의인)/;
+
 const NON_NAME_STOPWORDS = new Set([
   '소유자',
   '공유자',
+  '소유권자',
+  '채무자',
+  '위탁자',
+  '수익자',
+  '수탁자',
+  '임차인',
+  '임대인',
+  '매도인',
+  '매수인',
   '소유권',
   '이전',
   '매매',
@@ -59,6 +86,11 @@ const NON_NAME_STOPWORDS = new Set([
   '지분',
   '단독',
   '주소',
+  '토지',
+  '건물',
+  '대지권',
+  '전유부분',
+  '신탁재산',
   '서울',
   '광역시',
   '특별시',
@@ -77,7 +109,28 @@ const AUDIT_TOKEN_PATTERNS: RegExp[] = [
 ];
 
 /**
- * 주어진 텍스트 토큰이 주민등록번호이거나 소유자/공유자 직후 성명 토큰인지 판별한다.
+ * 등기부등본 PDF 각 페이지 텍스트에서 '-- 이 하 여 백 --' 종료 표식을 감지해
+ * 뒤에 붙은 신탁원부 스캔본·간지·변경내역표 페이지를 자동 제외한 본문 페이지 한도를 반환한다.
+ */
+export function detectCoreRegistryPageLimit(
+  pageTexts: string[][],
+  maxPages: number = MAX_PDF_PAGES
+): { targetPages: number; trimmedAfterEndMarker: boolean } {
+  const capped = Math.min(pageTexts.length, maxPages);
+  for (let i = 0; i < capped; i += 1) {
+    const compact = (pageTexts[i] ?? []).join('').replace(/\s+/g, '');
+    if (compact.includes('이하여백')) {
+      return {
+        targetPages: i + 1,
+        trimmedAfterEndMarker: i + 1 < pageTexts.length,
+      };
+    }
+  }
+  return { targetPages: capped, trimmedAfterEndMarker: false };
+}
+
+/**
+ * 주어진 텍스트 토큰이 주민등록번호이거나 소유자/공유자/채무자 성명 토큰인지 판별한다.
  */
 export function isPiiTextItem(text: string, prevText?: string): boolean {
   const trimmed = text.trim();
@@ -87,15 +140,28 @@ export function isPiiTextItem(text: string, prevText?: string): boolean {
     if (re.test(trimmed)) return true;
   }
 
-  // "소유자 홍길동" 같이 한 토큰에 붙어있는 경우
-  if (/(?:소유자|공유자)\s+[가-힣]{2,4}/.test(trimmed)) {
+  // "소유자 홍길동", "채무자 이병일" 같이 접두 키워드와 성명이 한 토큰에 붙어있는 경우
+  const inlinePrefix = trimmed.match(INLINE_PREFIX_NAME_RE);
+  if (inlinePrefix?.[1] && !NON_NAME_STOPWORDS.has(inlinePrefix[1])) {
     return true;
   }
 
-  // 직전 토큰이 '소유자' 또는 '공유자'이고 현재 토큰이 2~4자 한글 이름인 경우
+  // "지분 2분의 1 홍길동" 같이 지분 비율과 성명이 한 토큰에 붙어있는 경우
+  const inlineShare = trimmed.match(INLINE_SHARE_NAME_RE);
+  if (inlineShare?.[1] && !NON_NAME_STOPWORDS.has(inlineShare[1])) {
+    return true;
+  }
+
+  // "홍길동의 주소 서울특별시..." 등 등기명의인표시변경 행의 성명 포함 토큰
+  const possessive = trimmed.match(POSSESSIVE_NAME_RE);
+  if (possessive?.[1] && !NON_NAME_STOPWORDS.has(possessive[1])) {
+    return true;
+  }
+
+  // 직전 토큰이 소유자/공유자/채무자 또는 '지분 2분의 1'이고 현재 토큰이 2~4자 한글 이름인 경우
   const prevTrimmed = (prevText ?? '').trim();
   if (
-    OWNER_KEYWORDS.has(prevTrimmed) &&
+    (PII_PREFIX_KEYWORDS.has(prevTrimmed) || SHARE_FRACTION_RE.test(prevTrimmed)) &&
     KOREAN_NAME_RE.test(trimmed) &&
     !NON_NAME_STOPWORDS.has(trimmed)
   ) {
@@ -310,27 +376,41 @@ export async function maskPdfLocallyInBrowser(
   const pdf = await loadingTask.promise;
 
   const totalPagesInPdf = pdf.numPages;
-  const targetPages = Math.min(totalPagesInPdf, MAX_PDF_PAGES);
+  const maxScanPages = Math.min(totalPagesInPdf, MAX_PDF_PAGES);
 
   // [P0-1 보안 가드] 1차 텍스트 레이어 전수 검증: 스캔·사진 PDF(총 글자 < 30자)는 렌더링·전송 전 즉시 차단
-  const pageTextContents: Array<{
+  const rawPageContents: Array<{
     pageNum: number;
     items: Array<Record<string, unknown>>;
+    texts: string[];
   }> = [];
-  const allRawTexts: string[] = [];
 
-  for (let pageNum = 1; pageNum <= targetPages; pageNum += 1) {
+  for (let pageNum = 1; pageNum <= maxScanPages; pageNum += 1) {
     const page = await pdf.getPage(pageNum);
     const textContent = await page.getTextContent();
     const typedItems = textContent.items as Array<Record<string, unknown>>;
-    pageTextContents.push({ pageNum, items: typedItems });
+    const texts: string[] = [];
 
     for (const item of typedItems) {
       if ('str' in item && typeof item.str === 'string') {
-        allRawTexts.push(item.str);
+        texts.push(item.str);
       }
     }
+    rawPageContents.push({ pageNum, items: typedItems, texts });
   }
+
+  // 등기부등본 본문 종료 표식('-- 이 하 여 백 --') 감지 시 뒤에 붙은 신탁원부 스캔본·간지 자동 절삭
+  const trimDecision =
+    options?.documentKind === 'BUILDING_LEDGER'
+      ? { targetPages: maxScanPages, trimmedAfterEndMarker: false }
+      : detectCoreRegistryPageLimit(
+          rawPageContents.map((p) => p.texts),
+          MAX_PDF_PAGES
+        );
+
+  const targetPages = trimDecision.targetPages;
+  const pageTextContents = rawPageContents.slice(0, targetPages);
+  const allRawTexts = pageTextContents.flatMap((p) => p.texts);
 
   const totalTextChars = countElectronicPdfTextChars(allRawTexts);
   if (totalTextChars < MIN_ELECTRONIC_PDF_TEXT_CHARS) {
@@ -410,7 +490,7 @@ export async function maskPdfLocallyInBrowser(
     nonPiiAuditTokens: extractNonPiiAuditTokens(allRawTexts),
     totalPagesInPdf,
     processedPages: targetPages,
-    truncated: totalPagesInPdf > MAX_PDF_PAGES,
+    truncated: !trimDecision.trimmedAfterEndMarker && totalPagesInPdf > MAX_PDF_PAGES,
     totalMaskedPiiCount,
     totalTextChars,
     isCancellationIncluded,
