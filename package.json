@@ -9,7 +9,10 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify:legal": "node scripts/verify-legal-integrity.mjs",
+    "verify:all": "npm run verify:legal && npm run typecheck && npm run test && npm run build",
+    "prepare": "node scripts/setup-git-hooks.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

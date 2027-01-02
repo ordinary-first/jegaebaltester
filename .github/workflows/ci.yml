@@ -1,4 +1,4 @@
-name: Typecheck & Unit Tests CI
+name: Legal Integrity, Typecheck, Tests & Build CI
 
 on:
   push:
@@ -22,8 +22,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Legal Integrity Guard (SSOT · Traceability Matrix · Seed · Monitor · Disclaimer)
+        run: npm run verify:legal
+
       - name: TypeScript strict check
         run: npm run typecheck
 
-      - name: Vitest unit tests (T01~T22 + full suite)
+      - name: Vitest full suite (17 rules + legal matrix + cross-checks)
         run: npm run test
+
+      - name: Next.js production build verification
+        run: npm run build

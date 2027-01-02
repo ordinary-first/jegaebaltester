@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+# 1. 비밀키 / .env 파일 커밋 원천 차단
+STAGED_SECRETS=$(git diff --cached --name-only | grep -E '(^\.env$|\.env\..*\.local$|\.pem$|\.key$|credentials\.json$)' || true)
+if [ -n "$STAGED_SECRETS" ]; then
+  echo "❌ [pre-commit] 비밀키 또는 .env 파일이 커밋에 포함되어 있습니다:"
+  echo "$STAGED_SECRETS"
+  echo "해당 파일을 git reset HEAD <파일>로 제외해 주세요."
+  exit 1
+fi
+
+# 2. 5대 법령 무결성 가드(SSOT·추적매트릭스·50구역시드·법령감시·금지어) 자동 검증
+echo "[pre-commit] 법령 무결성 가드(verify:legal) 검증 중..."
+node scripts/verify-legal-integrity.mjs

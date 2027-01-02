@@ -1,5 +1,9 @@
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { normalizeIsoDate } from '@/lib/rules/engine';
+import {
+  classifyPurposeUsage,
+  isGeunsaengPurposeLabel,
+} from '@/lib/rules/policies';
 import type { ExclusiveUsage } from '@/lib/rules/types';
 import type { Result } from './vworld';
 
@@ -87,49 +91,16 @@ export function splitPnuForBuildingHub(pnu: string): ParsedPnuParts {
 }
 
 export function isGeunsaengPurposeText(purposeName?: string | null): boolean {
-  const name = (purposeName ?? '').trim();
-  if (!name) return false;
-  return (
-    name.includes('근린생활') ||
-    name.includes('근생') ||
-    name.includes('소매점') ||
-    name.includes('사무소') ||
-    name.includes('일반음식점') ||
-    name.includes('휴게음식점') ||
-    name.includes('음식점') ||
-    name.includes('종교집회장') ||
-    name.includes('판매시설') ||
-    name.includes('상가')
-  );
+  return isGeunsaengPurposeLabel(purposeName);
 }
 
 export function mapPurposeToExclusiveUsage(purposeName?: string | null): ExclusiveUsage {
-  const name = (purposeName ?? '').trim();
-  if (!name) return 'OTHER';
-  if (isGeunsaengPurposeText(name)) {
-    return 'NEIGHBORHOOD_FACILITY';
-  }
-  if (name.includes('오피스텔') || name.includes('업무시설')) {
-    return 'OFFICETEL';
-  }
-  if (name.includes('단독') || name.includes('다가구')) {
-    return 'DETACHED_HOUSE';
-  }
-  if (
-    name.includes('다세대') ||
-    name.includes('연립') ||
-    name.includes('공동주택') ||
-    name.includes('아파트') ||
-    name.includes('도시형생활주택')
-  ) {
-    return 'RESIDENTIAL_VILLA';
-  }
-  return 'OTHER';
+  return classifyPurposeUsage(purposeName);
 }
 
 /**
  * 건축물대장 PDF 보조 업로드(Smart Fallback) 활성화 조건을 판정한다.
- * 1) API 장애/키 미설정 2) 조회 결과 0건 3) 사용승인일 2000~2006년(2003.12.30 전환 의심) 4) 최근 3개월 초신축
+ * 1) API 장애/키 미설정 2) 조회 결과 0건 3) 사용승인일 2000~2006년 구축(변동사항·전환 이력 확인 권장) 4) 최근 3개월 초신축
  */
 export function evaluateManualLedgerFallback(approvalDate: string | null): {
   required: boolean;
@@ -146,7 +117,7 @@ export function evaluateManualLedgerFallback(approvalDate: string | null): {
     return {
       required: true,
       reason:
-        '2000~2006년 사용승인 구축 물건으로 2003.12.30 다가구→다세대 전환 이력 확인을 위해 건축물대장 PDF 추가 업로드를 권장합니다.',
+        '2000~2006년 사용승인 구축 물건은 건축물대장 변동사항란(다가구→다세대 전환 등) 원본 확인을 위해 건축물대장 PDF 추가 업로드를 권장합니다.',
     };
   }
   const approvedMs = Date.parse(`${approvalDate}T00:00:00Z`);

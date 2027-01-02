@@ -16,7 +16,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2026-265호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11560",
@@ -35,7 +44,16 @@
     "est_total_units": 937,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2022-45호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11560",
@@ -54,7 +72,16 @@
     "est_total_units": 2792,
     "est_owners_count": null,
     "source_notice_no": "국토교통부고시 도심공공주택복합지구",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "SALE_ACQUISITION",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11560",
@@ -73,7 +100,16 @@
     "est_total_units": 1163,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2024-152호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11545",
@@ -92,7 +128,16 @@
     "est_total_units": 2072,
     "est_owners_count": 964,
     "source_notice_no": "서울시고시 제2022-45호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11590",
@@ -111,7 +156,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2022-45호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11590",
@@ -130,7 +184,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 모아타운 시범구역",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11170",
@@ -149,7 +212,16 @@
     "est_total_units": 1905,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2022-45호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11230",
@@ -168,7 +240,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2022-45호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11380",
@@ -187,7 +268,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2026-310호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11740",
@@ -206,7 +296,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 천호동 모아타운",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11290",
@@ -225,7 +324,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": null,
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": null,
+    "base_date_compare_target": "UNKNOWN",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11590",
@@ -245,7 +353,15 @@
     "est_owners_count": 2108,
     "source_notice_no": "서울시고시 제2025-169호 · 동작구고시 제2025-168호 · 동작구공고 제2026-157호",
     "has_cutoff_litigation": true,
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11215",
@@ -264,7 +380,16 @@
     "est_total_units": 2999,
     "est_owners_count": 1529,
     "source_notice_no": "서울시고시 제2026-19호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11170",
@@ -283,7 +408,16 @@
     "est_total_units": 2691,
     "est_owners_count": 1948,
     "source_notice_no": "서울시고시 제2025-313호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11710",
@@ -302,7 +436,16 @@
     "est_total_units": 2041,
     "est_owners_count": 1185,
     "source_notice_no": "서울시고시 제2024-439호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11260",
@@ -321,7 +464,16 @@
     "est_total_units": 1515,
     "est_owners_count": 646,
     "source_notice_no": "서울시고시 제2022-27호 (신통기획 1차)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11260",
@@ -340,7 +492,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시보 제3789호 (2022.06.23)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11620",
@@ -359,7 +520,16 @@
     "est_total_units": 3973,
     "est_owners_count": 2571,
     "source_notice_no": "서울시고시 제2022-45호 · 신림5구역 지정고시",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11530",
@@ -378,7 +548,16 @@
     "est_total_units": 2259,
     "est_owners_count": 677,
     "source_notice_no": "서울시고시 제2025-205호 · 제2025-313호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11290",
@@ -397,7 +576,16 @@
     "est_total_units": 1990,
     "est_owners_count": 624,
     "source_notice_no": "서울시고시 제2022-27호 (신통기획 1차)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11305",
@@ -416,7 +604,16 @@
     "est_total_units": 2500,
     "est_owners_count": 1239,
     "source_notice_no": "서울시고시 제2024-67호 · 강북구공고 제2024-1356호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11305",
@@ -435,7 +632,16 @@
     "est_total_units": 903,
     "est_owners_count": 521,
     "source_notice_no": "서울시고시 정비구역 지정고시 (2025.08.28)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11410",
@@ -454,7 +660,16 @@
     "est_total_units": 1834,
     "est_owners_count": 714,
     "source_notice_no": "서울시고시 제2025-215호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11380",
@@ -473,7 +688,16 @@
     "est_total_units": 1274,
     "est_owners_count": 689,
     "source_notice_no": "은평구공고 제2026-1852호 · 서울시고시 제2022-45호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11560",
@@ -492,7 +716,16 @@
     "est_total_units": 1026,
     "est_owners_count": 314,
     "source_notice_no": "서울시고시 제2025-150호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11260",
@@ -511,7 +744,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시보 모아타운 시범사업 관리계획 고시 (2022.12.22)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11260",
@@ -530,7 +772,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2023-380호 · 제2025-333호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11545",
@@ -549,7 +800,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시보 제3789호 · 서울시고시 제2025-635호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11500",
@@ -568,7 +828,16 @@
     "est_total_units": 1878,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2025-388호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11500",
@@ -587,7 +856,16 @@
     "est_total_units": 1025,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 화곡1동 1087 관리계획 고시 (2023.12.28)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11470",
@@ -606,7 +884,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2023-284호 · 제2025-333호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11200",
@@ -625,7 +912,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2023-380호 · 제2025-333호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11650",
@@ -644,7 +940,16 @@
     "est_total_units": null,
     "est_owners_count": 303,
     "source_notice_no": "서울시고시 제2023-380호 · 제2025-476호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11215",
@@ -663,7 +968,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2025-234호 · 제2026-438호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11620",
@@ -682,7 +996,16 @@
     "est_total_units": 2009,
     "est_owners_count": 1205,
     "source_notice_no": "서울시고시 제2023-284호 · 관악구고시 제2026-67호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11305",
@@ -701,7 +1024,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "강북구 모아타운 추진현황 · 서울시보 권리산정기준일 고시",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": null,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "CONSTRUCTION_START_EXEMPTION",
+    "base_date_compare_target": "CONSTRUCTION_START",
+    "has_construction_start_exception": true
   },
   {
     "gu_code": "11230",
@@ -720,7 +1052,16 @@
     "est_total_units": 1159,
     "est_owners_count": null,
     "source_notice_no": "국토부·서울시 공공재개발 2차 · 동대문구고시 제2025-203호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11290",
@@ -739,7 +1080,16 @@
     "est_total_units": 2846,
     "est_owners_count": 1277,
     "source_notice_no": "국토부·서울시 공공재개발 2차 · 성북구고시 제2024-5호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11290",
@@ -758,7 +1108,16 @@
     "est_total_units": 2230,
     "est_owners_count": 707,
     "source_notice_no": "국토부·서울시 공공재개발 2차 · 성북구고시 제2024-5호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11590",
@@ -777,7 +1136,16 @@
     "est_total_units": 1012,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2025-659호 · 공공재개발 1차",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11560",
@@ -796,7 +1164,16 @@
     "est_total_units": 557,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2024-113호 · 사업시행인가(2025.12.18)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11440",
@@ -815,7 +1192,16 @@
     "est_total_units": 3476,
     "est_owners_count": 2780,
     "source_notice_no": "서울시고시 제2020-346호 · 제2026-304호 · 마포구고시 제2026-134호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11440",
@@ -834,7 +1220,16 @@
     "est_total_units": 703,
     "est_owners_count": 555,
     "source_notice_no": "서울시고시 제2021-599호 · 제2024-270호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11140",
@@ -853,7 +1248,16 @@
     "est_total_units": 1423,
     "est_owners_count": 765,
     "source_notice_no": "서울시고시 제2023-250호 · 서울시보(2026.05.28)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11500",
@@ -872,7 +1276,16 @@
     "est_total_units": 740,
     "est_owners_count": 349,
     "source_notice_no": "서울시고시 제2021-736호 · 제2026-628호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11350",
@@ -891,7 +1304,16 @@
     "est_total_units": 1859,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2021-736호 · 제2026-433호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11110",
@@ -910,7 +1332,16 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2021-736호 · 정비구역 지정고시(2024.08)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11200",
@@ -929,7 +1360,16 @@
     "est_total_units": 262,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2021-736호 · 성동구고시 제2026-8697호",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   },
   {
     "gu_code": "11320",
@@ -948,6 +1388,15 @@
     "est_total_units": null,
     "est_owners_count": null,
     "source_notice_no": "서울시고시 제2021-736호 (확장 필지 2023-03-09 별도)",
-    "verified_status": "VERIFIED"
+    "verified_status": "VERIFIED",
+    "toheoje_area_threshold_m2": 6,
+    "is_retention_zone": false,
+    "is_pre_20100716_ordinance_zone": false,
+    "project_app_before_20180124": false,
+    "is_delayed_over_3yr_after_start": false,
+    "has_cutoff_litigation": false,
+    "cutoff_trigger_type": "PRESERVATION_REG",
+    "base_date_compare_target": "PRESERVATION_REG",
+    "has_construction_start_exception": false
   }
 ]

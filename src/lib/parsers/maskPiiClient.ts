@@ -227,8 +227,9 @@ export function extractManualBuildingLedgerFromTexts(
     }
   }
 
+  // 단순 증축·대수선으로 인한 R02 오탐 차단: 실제 단독/다가구 → 다세대(집합건물) 전환 문구만 매칭
   const conversionMatch = joined.match(
-    /(?:다가구[^\n.]{0,20}다세대|용도변경|구분건물\s*전환|지분\s*분할|증축|대수선)/
+    /(?:(?:단독|다가구)[^\n.]{0,20}(?:다세대|공동주택)[^\n.]{0,10}(?:전환|변경)|집합건물(?:로)?\s*전환|구분건물\s*전환)/
   );
 
   return {
@@ -243,6 +244,7 @@ export function extractManualBuildingLedgerFromTexts(
 /**
  * 브라우저 메모리 내에서만 소유자 성명 토큰들을 추출해 SHA-256 단방향 해시로 변환한다.
  * 실명은 절대 함수 밖으로 노출되거나 서버로 전송되지 않는다.
+ * 공동명의(2인 이상) 기재 순서 차이에 따른 R15 오탐을 막기 위해 중복 제거 후 정렬 집합으로 비교한다.
  */
 function extractNormalizedOwnerNamesForLocalHash(rawTexts: string[]): string[] {
   const names: string[] = [];
@@ -266,10 +268,9 @@ function extractNormalizedOwnerNamesForLocalHash(rawTexts: string[]): string[] {
     prev = trimmed;
   }
 
-  // 등기부 최하단(현 소유자) 1~2명 기준 비교용 정규화 목록
   if (names.length === 0) return [];
-  const lastOwner = names[names.length - 1];
-  return lastOwner ? [lastOwner] : [];
+  // 공동명의 포함 소유자 집합 전체를 중복 제거·가나다 정렬해 기재 순서 차이 오탐 방지
+  return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'ko'));
 }
 
 async function sha256Hex(data: BufferSource): Promise<string> {

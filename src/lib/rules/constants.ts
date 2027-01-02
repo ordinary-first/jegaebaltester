@@ -1,4 +1,14 @@
-export const RULE_ENGINE_VERSION = 'v2.1.0';
+export const RULE_ENGINE_VERSION = 'v2.2.0';
+
+export const REDEV_TRANSFER_EXCEPTION_YEARS = {
+  HOLD: 10,
+  RESIDE: 5,
+} as const;
+
+export const MOA_TRANSFER_EXCEPTION_YEARS = {
+  HOLD: 5,
+  RESIDE: 3,
+} as const;
 
 export const SEOUL_ORDINANCE_DATES = {
   UNLICENSED_CUTOFF: '1989-01-24', // 서울시 특정무허가건축물('뚜껑') 기준일
@@ -31,6 +41,7 @@ export const LAW_SOURCE_URLS = {
   SEOUL_DOJUNG_ORD: 'https://www.law.go.kr/자치법규/서울특별시도시및주거환경정비조례',
   SEOUL_MOA_ORD: 'https://www.law.go.kr/자치법규/서울특별시빈집및소규모주택정비에관한조례',
   REAL_ESTATE_TX_ACT: 'https://www.law.go.kr/법령/부동산거래신고등에관한법률',
+  HOUSING_SUPPLY_RULE: 'https://www.law.go.kr/법령/주택공급에관한규칙',
   LAND_PLANNING_ACT: 'https://www.law.go.kr/법령/국토의계획및이용에관한법률',
   BUILDING_ACT: 'https://www.law.go.kr/법령/건축법',
   CIVIL_EXECUTION_ACT: 'https://www.law.go.kr/법령/민사집행법',

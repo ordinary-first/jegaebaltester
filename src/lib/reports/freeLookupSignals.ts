@@ -1,7 +1,13 @@
 import type { BuildingHubSpec } from '@/lib/external/buildingHub';
 import type { ZoneLookupInfo } from '@/lib/external/lookupService';
-import { resolveCutoffComparisonRule } from '@/lib/rules/engine';
-import type { ProjectLaw, ProjectStage } from '@/lib/rules/types';
+import {
+  isLegacy2003ConversionRiskWindow,
+  isNonResidentialPurposeLabelSSOT,
+  normalizeIsoDateSSOT,
+  resolveCutoffComparisonPolicy,
+  resolveTransferRestrictionPolicy,
+} from '@/lib/rules/policies';
+import type { ProjectLaw } from '@/lib/rules/types';
 
 export interface FreeLookupSignalInput {
   zone:
@@ -13,6 +19,9 @@ export interface FreeLookupSignalInput {
             | 'projectLaw'
             | 'currentStage'
             | 'isSpeculativeZone'
+            | 'isPre20100716OrdinanceZone'
+            | 'projectAppBefore20180124'
+            | 'isDelayedOver3YrAfterStart'
             | 'toheojeScope'
             | 'cutoffTriggerType'
             | 'baseDateCompareTarget'
@@ -92,25 +101,8 @@ const SEOUL_CLEANUP_PROJECT_SEARCH_BASE =
 const SEOUL_CLEANUP_INTEGRATED_SEARCH_BASE =
   'https://cleanup.seoul.go.kr/cleanup/datasearch/index.do';
 
-const MOA_TRANSFER_RESTRICTED_STAGES: ReadonlySet<ProjectStage> = new Set([
-  'UNION_OR_TRUST',
-  'CONTRACTOR_SELECTED',
-  'PROJECT_APPROVED',
-  'MGMT_DISPOSAL',
-]);
-
 export function normalizeIsoDate(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  const hyphenMatch = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(trimmed);
-  if (hyphenMatch && hyphenMatch[1] && hyphenMatch[2] && hyphenMatch[3]) {
-    return `${hyphenMatch[1]}-${hyphenMatch[2].padStart(2, '0')}-${hyphenMatch[3].padStart(2, '0')}`;
-  }
-  const compactMatch = /^(\d{4})(\d{2})(\d{2})$/.exec(trimmed);
-  if (compactMatch && compactMatch[1] && compactMatch[2] && compactMatch[3]) {
-    return `${compactMatch[1]}-${compactMatch[2]}-${compactMatch[3]}`;
-  }
-  return null;
+  return normalizeIsoDateSSOT(raw);
 }
 
 export function calcUtcDaysDiff(fromIso: string, toIso: string): number | null {
@@ -208,6 +200,8 @@ export function getFriendlyProjectName(
         return '소규모재건축';
       case 'SMALL_REDEV':
         return '소규모재개발';
+      case 'MOA_INTEGRATED':
+      case 'MOA_TOWN':
       default:
         return '모아타운 (소규모 정비)';
     }
@@ -216,10 +210,15 @@ export function getFriendlyProjectName(
     if (subUpper === 'RETENTION_REDEV' || subUpper === 'RETENTION_MGMT') {
       return '재정비촉진지구 존치구역';
     }
+    if (subUpper === 'PUBLIC_REDEV') {
+      return '재정비촉진지구 · 공공재개발';
+    }
+    if (subUpper === 'SHINTONG') {
+      return '재정비촉진지구 · 신속통합기획';
+    }
     return '재정비촉진지구 (뉴타운)';
   }
 
-  // URBAN_REDEV 세부 유형 정확 분기 (DB 영문 코드 SHINTONG / PUBLIC_REDEV 포함)
   if (
     subUpper === 'SHINTONG' ||
     subRaw.includes('신통') ||
@@ -278,7 +277,7 @@ export function getFriendlyStageLabel(
 }
 
 /**
- * 사업 진행 단계를 단순 라벨이 아닌 '지금 매수 시 입주권 승계(거래 가능 여부)' 맥락으로 번역한다.
+ * 사업 진행 단계를 policies.ts SSOT와 100% 일치하는 '입주권 승계(거래 가능 여부)' 맥락으로 번역한다.
  */
 export function evaluateTransferStageContext(
   zone: Pick<
@@ -297,7 +296,11 @@ export function evaluateTransferStageContext(
   }
 
   const stageLabel = getFriendlyStageLabel(zone);
-  const isSpeculative = zone.isSpeculativeZone !== false;
+  const policy = resolveTransferRestrictionPolicy({
+    projectLaw: zone.projectLaw,
+    currentStage: zone.currentStage,
+    isSpeculativeZone: zone.isSpeculativeZone !== false,
+  });
 
   if (zone.projectLaw === 'NON_REDEV') {
     return {
@@ -319,34 +322,32 @@ export function evaluateTransferStageContext(
     };
   }
 
-  if (zone.projectLaw === 'MOA_TOWN') {
-    const isRestricted = isSpeculative && MOA_TRANSFER_RESTRICTED_STAGES.has(zone.currentStage);
-    if (isRestricted) {
+  const holdResideText = `${policy.minHoldYears}년 소유·${policy.minResideYears}년 거주`;
+
+  if (policy.isRestrictedNow) {
+    if (zone.projectLaw === 'MOA_TOWN') {
       return {
         tone: 'red',
         headline: '입주권 승계 원칙적 제한 (거래 주의)',
         stageLabel: `${stageLabel} · 조합설립 이후`,
-        explanation:
-          '모아타운(소규모정비)은 일반 재개발과 달리 조합설립인가 이후부터 투기과열지구 지위 양도가 제한됩니다. 집주인 1주택 5년 소유·3년 거주 등 예외 요건을 반드시 확인하세요.',
+        explanation: `모아타운(소규모정비)은 일반 재개발과 달리 조합설립인가 이후부터 투기과열지구 지위 양도가 제한됩니다. 집주인 1주택 ${holdResideText} 등 예외 요건을 반드시 확인하세요.`,
       };
     }
+    return {
+      tone: 'red',
+      headline: '입주권 승계 원칙적 제한 (거래 주의)',
+      stageLabel: `${stageLabel} · 관리처분 후`,
+      explanation: `서울 투기과열지구에서는 ${policy.restrictTriggerStageLabel} 이후 매수 시 원칙적으로 입주권이 승계되지 않습니다. 집주인 1주택 ${holdResideText} 등 법정 예외를 반드시 확인하세요.`,
+    };
+  }
+
+  if (zone.projectLaw === 'MOA_TOWN') {
     return {
       tone: 'green',
       headline: '지금 매수 시 입주권 승계 가능 구간',
       stageLabel: `${stageLabel} · 조합설립 전`,
       explanation:
         '모아타운은 조합설립인가 이후부터 매매 시 입주권 승계가 막힙니다. 아직 조합설립 전 단계이므로 거래 자체로 승계가 제한되지는 않습니다.',
-    };
-  }
-
-  // 일반 재개발 · 신속통합기획 · 공공재개발 · 재정비촉진지구 · 민간 도심복합개발
-  if (isSpeculative && zone.currentStage === 'MGMT_DISPOSAL') {
-    return {
-      tone: 'red',
-      headline: '입주권 승계 원칙적 제한 (거래 주의)',
-      stageLabel: `${stageLabel} · 관리처분 후`,
-      explanation:
-        '서울 전역(투기과열지구) 재개발은 관리처분인가 이후 매수 시 원칙적으로 조합원 입주권이 승계되지 않습니다. 집주인 1주택 10년 소유·5년 거주 등 법정 예외를 반드시 확인하세요.',
     };
   }
 
@@ -371,6 +372,7 @@ export function evaluateTransferStageContext(
 
 /**
  * 구역 권리산정기준일과 이 건물의 준공일을 하나의 맥락으로 대조해 1줄 판정 요약을 만든다.
+ * (엔진 T02 경계값 일치: 기준일 당일 diffDays === 0은 통과가 아닌 amber 구청 확인 필요로 판정)
  */
 export function evaluateCutoffBuildingComparison(params: {
   zone:
@@ -449,7 +451,7 @@ export function evaluateCutoffBuildingComparison(params: {
       return {
         tone: 'red',
         badge: '건물은 구축이나 매매 취득일 주의',
-        summary: `이 건물은 우선공급기준일(${cutoffIso})보다 ${gapText} 먼저 준공됐지만, 도심 공공주택 복합사업은 건물 연식이 아니라 '매매 취득일'로 현금청산이 갈립니다.`,
+        summary: `이 건물은 우선공급기준일(${cutoffIso})보다 ${diffDays === 0 ? '당일' : `${gapText} 먼저`} 준공됐지만, 도심 공공주택 복합사업은 건물 연식이 아니라 '매매 취득일'로 현금청산이 갈립니다.`,
         detail:
           '오래된 빌라라도 기준일 이후 매수하면 원칙적 현금청산이므로, 현 집주인의 취득일과 무주택자 1회 예외 여부를 반드시 확인하세요.',
       };
@@ -462,20 +464,28 @@ export function evaluateCutoffBuildingComparison(params: {
     };
   }
 
-  if (diffDays <= 0) {
-    const isSameDay = diffDays === 0;
+  // 엔진 T02와 100% 일치: 기준일 당일(diffDays === 0)은 통과가 아니라 구청 서면 확인(amber)
+  if (diffDays === 0) {
+    return {
+      tone: 'amber',
+      badge: '기준일 당일 준공 · 구청 서면 확인 필수',
+      summary: `이 건물의 준공일(${approvalIso})이 구역 권리산정기준일(${cutoffIso}) 당일과 정확히 일치합니다.`,
+      detail:
+        '서울시 고시 문구("기준일 다음 날부터" 적용 여부)와 등기부 소유권보존등기일에 따라 입주권 여부가 갈리므로 구청 확인이 필수입니다.',
+    };
+  }
+
+  if (diffDays < 0) {
     return {
       tone: 'green',
       badge: '1차 신축 기준 통과',
-      summary: isSameDay
-        ? `이 건물은 권리산정기준일(${cutoffIso}) 당일 준공된 건물로, 1차 신축 연식 기준은 통과했습니다.`
-        : `이 건물은 권리산정기준일(${cutoffIso})보다 ${gapText} 먼저 준공되어, 1차 신축 연식 기준은 문제가 없습니다.`,
+      summary: `이 건물은 권리산정기준일(${cutoffIso})보다 ${gapText} 먼저 준공되어, 1차 신축 연식 기준은 문제가 없습니다.`,
       detail:
         '다만 준공 이후 중간에 집을 쪼갠 기록(분할·다가구→다세대 전환 등)이 없는지는 아래 등기부 확인이 필요합니다.',
     };
   }
 
-  const ruleSpec = resolveCutoffComparisonRule({
+  const ruleSpec = resolveCutoffComparisonPolicy({
     projectLaw: zone.projectLaw,
     rightsCutoffDate: cutoffIso,
     cutoffTriggerType: zone.cutoffTriggerType,
@@ -494,16 +504,16 @@ export function evaluateCutoffBuildingComparison(params: {
   };
 }
 
-/**
- * 구역명에서 서울시 정비사업 정보몽땅 사업장검색(asscNm)에 가장 정확히 매칭되는 핵심 키워드를 추출한다.
- */
 export function extractCleanupSearchKeyword(zoneName: string): string {
   const raw = zoneName.trim();
   if (!raw) return '';
 
   const beforeParen = raw.split('(')[0]?.trim() ?? '';
   const cleanedPrimary = beforeParen
-    .replace(/\s*(일대|일원|번지|모아타운|신통기획|신속통합기획|공공재개발|주택정비형|도시정비형|재개발사업|재건축사업|도심공공주택복합사업|정비구역)\s*/g, ' ')
+    .replace(
+      /\s*(일대|일원|번지|모아타운|신통기획|신속통합기획|공공재개발|주택정비형|도시정비형|재개발사업|재건축사업|도심공공주택복합사업|정비구역)\s*/g,
+      ' '
+    )
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -520,12 +530,6 @@ export function extractCleanupSearchKeyword(zoneName: string): string {
   return fallback || raw;
 }
 
-/**
- * 서울시 정비사업 정보몽땅 링크를 해당 사업장이 바로 검색된 URL로 생성한다.
- * - DB에 개별 사업장 카페/상세 직통 URL이 이미 저장되어 있으면 최우선 사용
- * - 미저장 시: 일반 정비사업은 사업장검색(lscrMainIndx.do?scupBsnsSttus.asscNm=...),
- *   도심공공주택복합사업은 통합검색(datasearch/index.do?searchValue=...)으로 직결
- */
 export function buildSeoulCleanupSearchUrl(
   zone: Pick<ZoneLookupInfo, 'zoneName' | 'projectLaw' | 'cleanupUrl'>
 ): CleanupSearchLinkInfo {
@@ -577,7 +581,6 @@ export function evaluateFreeLookupSignals(
   const projectLaw: ProjectLaw = input.zone?.projectLaw ?? 'URBAN_REDEV';
   const isNonRedev = projectLaw === 'NON_REDEV';
   const isPublicComplex = projectLaw === 'PUBLIC_COMPLEX';
-  const isMoaTown = projectLaw === 'MOA_TOWN';
   const cutoffIso = normalizeIsoDate(input.zone?.rightsCutoffDate);
   const approvalIso = normalizeIsoDate(input.building?.approvalDate);
   const approvalYear = approvalIso ? Number(approvalIso.slice(0, 4)) : null;
@@ -590,29 +593,23 @@ export function evaluateFreeLookupSignals(
   const mainPurpose = isUnitPending ? '' : (input.building?.mainPurposeName ?? '').trim();
   const isGeunsaeng =
     !isUnitPending &&
-    (mainPurpose.includes('근린생활') ||
-      mainPurpose.includes('근생') ||
-      input.building?.exclusiveUsage === 'NEIGHBORHOOD_FACILITY');
+    (isNonResidentialPurposeLabelSSOT(mainPurpose) ||
+      input.building?.exclusiveUsage === 'NEIGHBORHOOD_FACILITY' ||
+      input.building?.exclusiveUsage === 'OFFICETEL');
 
-  // 토허제 범위 정확 분기: ROAD_ONLY(도로 필지 한정)를 전면 실거주 2년 필수로 오표기하지 않음
   const isRoadOnlyToheoje = Boolean(
     input.zone?.isToheoje && input.zone.toheojeScope === 'ROAD_ONLY'
   );
   const isFullToheoje = Boolean(
-    input.zone?.isToheoje && input.zone.toheojeScope !== 'ROAD_ONLY'
+    input.zone?.isToheoje && input.zone.toheojeScope === 'ALL'
   );
 
-  // 2000~2006년 사용승인 구축(2003.12.30 다가구→다세대 전환 집중 구간) 판별
-  // 법령 주의: 2003.12.30 서울시 도시정비조례 부칙은 일반 재개발·촉진지구에 적용되며,
-  // 모아타운(소규모주택정비법)은 구역 권리산정기준일 이후 전환만 문제됨.
-  const isConversionWindowBuilding = Boolean(
-    !isMoaTown &&
-      !isNonRedev &&
-      !isPublicComplex &&
-      approvalYear !== null &&
-      approvalYear >= 2000 &&
-      approvalYear <= 2006
-  );
+  // SSOT 위임: 구 조례(2010.07.16 이전 기본계획 수립 구역)에서만 2003.12.30 전환 사각지대 체크 활성화
+  const isConversionWindowBuilding = isLegacy2003ConversionRiskWindow({
+    projectLaw,
+    isPre20100716OrdinanceZone: input.zone?.isPre20100716OrdinanceZone,
+    approvalDate: approvalIso,
+  });
 
   const topRedBanners: FreeLookupBanner[] = [];
   const amberNotices: FreeLookupBanner[] = [];
@@ -635,7 +632,7 @@ export function evaluateFreeLookupSignals(
   }
 
   if (isApprovalAfterCutoff && cutoffIso && exceededDays !== null) {
-    const ruleSpec = resolveCutoffComparisonRule({
+    const ruleSpec = resolveCutoffComparisonPolicy({
       projectLaw,
       rightsCutoffDate: cutoffIso,
       cutoffTriggerType: input.zone?.cutoffTriggerType ?? null,
@@ -657,15 +654,18 @@ export function evaluateFreeLookupSignals(
   }
 
   if (isGeunsaeng) {
-    const purposeLabel = mainPurpose || '근린생활시설(근생)';
+    const purposeLabel =
+      mainPurpose ||
+      (input.building?.exclusiveUsage === 'OFFICETEL'
+        ? '업무시설(오피스텔)'
+        : '근린생활시설(근생)');
     topRedBanners.push({
       id: 'geunsaeng-detected',
       level: 'red',
-      text: `${purposeLabel} 표기 감지: 주택이 아닌 근린생활시설로 등록되어 있어 주거용 무단 변경·현금청산 위험이 큽니다. 2단계 등기부·건축물대장 교차 검증으로 반드시 확인하세요.`,
+      text: `${purposeLabel} 표기 감지: 주택이 아닌 비주거 용도로 등록되어 있어 주거용 무단 변경·현금청산 위험이 큽니다. 2단계 등기부·건축물대장 교차 검증으로 반드시 확인하세요.`,
     });
   }
 
-  // 경계선 인접 · 공간정보 미검수 · 기준일 미고시 등 진짜 예외 유의 안내만 유지
   if (input.zone?.inclusionStatus === 'BORDER_TOUCH') {
     amberNotices.push({
       id: 'border-touch-caution',
@@ -695,8 +695,7 @@ export function evaluateFreeLookupSignals(
     });
   }
 
-  // [2단] 주소만으로 못 보는 위험 — '등기부 PDF로 자동 검사 가능한 항목(REGISTRY_PDF)' vs
-  //       '등기부에도 안 나와 계약 전 직접 확인해야 하는 항목(MANUAL_CHECK)'을 엄격히 분리
+  // [2단] 등기부 PDF 자동 검사 가능 항목(REGISTRY_PDF) vs 직접 확인 필수 항목(MANUAL_CHECK) 분리
   if (isNonRedev) {
     hiddenRisks.push(
       {
@@ -737,8 +736,8 @@ export function evaluateFreeLookupSignals(
         hiddenRisks.push({
           id: 'cutoff-registry-split',
           checkSource: 'REGISTRY_PDF',
-          title: `준공 이후 집을 몰래 쪼갠 기록(지분 쪼개기)이 기준일(${cutoffIso}) 뒤에 없는지`,
-          description: `겉으로는 ${yearPrefix}오래된 건물이라도, 나중에 집을 여러 세대로 쪼개거나 토지·건물을 분리해 새로 등기한 날짜가 기준일(${cutoffIso}) 이후라면 입주권이 안 나올 수 있습니다. 등기부의 빨간 줄이 그어진 과거 기록(말소사항)까지 확인해야 합니다.`,
+          title: `준공 이후 집을 몰래 쪼갠 기록(다가구→다세대 전환·지분 분할)이 기준일(${cutoffIso}) 뒤에 없는지`,
+          description: `겉으로는 ${yearPrefix}오래된 건물이라도, 나중에 다가구를 다세대로 쪼개거나 토지·건물을 분리해 등기한 날짜가 기준일(${cutoffIso}) 이후라면 입주권이 안 나올 수 있습니다. 등기부의 빨간 줄이 그어진 과거 기록(말소사항)까지 확인해야 합니다.`,
         });
       }
     } else {
@@ -751,15 +750,14 @@ export function evaluateFreeLookupSignals(
       });
     }
 
+    // 구 조례(2010.07.16 이전 기본계획 수립 옛 구역)에서만 2003.12.30 전환 부칙 항목 표시
     if (isConversionWindowBuilding) {
-      const cutoffContext = cutoffIso
-        ? `구역 기준일(${cutoffIso})과 별개로, `
-        : '';
       hiddenRisks.push({
         id: 'conversion-2003-window',
         checkSource: 'REGISTRY_PDF',
-        title: '2003.12.30 이후 단독·다가구에서 빌라(다세대)로 쪼개진 집인지',
-        description: `${cutoffContext}서울 일반 재개발은 서울시 조례에 따라 2003년 12월 30일 이후 다가구주택을 다세대 빌라로 바꾼 집도 입주권을 1개만 줍니다. 2000~2006년 지어진 빌라에서 가장 흔한 함정이므로 등기부와 건축물대장 변동 기록을 확인합니다.`,
+        title: '구 조례(2003.12.30) 이후 다가구에서 다세대로 전환된 집인지',
+        description:
+          '2010년 7월 16일 이전 기본계획이 수립된 구 조례 적용 구역에서는 2003년 12월 30일 이후 다가구→다세대 전환 시 입주권이 1개로 묶입니다. 등기부와 건축물대장 변동 기록을 확인합니다.',
       });
     }
 

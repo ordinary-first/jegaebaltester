@@ -78,7 +78,7 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
         constructionStartDate: '2026-04-25',
       })
     );
-    expect(out.engineVersion).toBe('v2.1.0');
+    expect(out.engineVersion).toBe('v2.2.0');
     expect(out.results).toHaveLength(17);
     expect(findRule(out.results, 'R01').severity).toBe('RED');
     expect(out.overallGrade).toBe('RED');
@@ -96,9 +96,10 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(out.overallGrade).toBe('ORANGE');
   });
 
-  it('T03: 2003.12.30 이후 다가구→다세대 전환 시 R02 RED', () => {
+  it('T03: 구 조례 구역(2010.07.16 전)에서 2003.12.30 이후 다가구→다세대 전환 시 R02 RED', () => {
     const out = evaluateAllRules(
       makeCleanBaseInput({
+        isPre20100716OrdinanceZone: true,
         hasMultiToVillaConversion: true,
         conversionDate: '2004-01-05',
       })
@@ -106,9 +107,10 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(findRule(out.results, 'R02').severity).toBe('RED');
   });
 
-  it('T04: 2003.12.30 이전 전환 & 전용 60㎡ 이하(45㎡) 시 R02 YELLOW (소형 제한)', () => {
+  it('T04: 구 조례 구역(2010.07.16 전) 2003.12.30 이전 전환 & 전용 60㎡ 이하(45㎡) 시 R02 YELLOW (소형 제한)', () => {
     const out = evaluateAllRules(
       makeCleanBaseInput({
+        isPre20100716OrdinanceZone: true,
         hasMultiToVillaConversion: true,
         conversionDate: '2003-10-15',
         exclusiveAreaM2: 45,
@@ -385,9 +387,10 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(out.overallGrade).toBe('ORANGE');
   });
 
-  it('X-T03: 2004-03-15 사용승인 구축 다세대 + ledgerSource=API_ONLY 시 X04 ORANGE + 원본 확인 경고', () => {
+  it('X-T03: 구 조례 구역(2010.07.16 전) 2004-03-15 사용승인 구축 다세대 + ledgerSource=API_ONLY 시 X04 ORANGE + 원본 확인 경고', () => {
     const out = evaluateAllRules(
       makeCleanBaseInput({
+        isPre20100716OrdinanceZone: true,
         approvalDate: '2004-03-15',
         exclusiveUsage: 'RESIDENTIAL_VILLA',
         ledgerSource: 'API_ONLY',
@@ -580,10 +583,11 @@ describe('17대 결정론적 Rule Engine v2.1.0 — 필수 경계값 단위 테�
     expect(r02.lawRef).toContain('빈집 및 소규모주택 정비에 관한 조례 제37조');
   });
 
-  it('L-T04: 일반 재개발 다가구→다세대 전환일이 2003-12-30 당일이면 부칙("시행 전") 경계 확인 R02 ORANGE', () => {
+  it('L-T04: 구 조례 구역(2010.07.16 전) 다가구→다세대 전환일이 2003-12-30 당일이면 부칙("시행 전") 경계 확인 R02 ORANGE', () => {
     const out = evaluateAllRules(
       makeCleanBaseInput({
         projectLaw: 'URBAN_REDEV',
+        isPre20100716OrdinanceZone: true,
         hasMultiToVillaConversion: true,
         conversionDate: '2003-12-30',
       })

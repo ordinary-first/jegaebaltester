@@ -79,7 +79,7 @@ describe('freeLookupSignals (무료 1단계 조회 날짜 비교 · 토허제 �
     );
   });
 
-  it('일반 재개발 2002년 준공(독산시흥구역)은 구역 기준일과 별개로 2003.12.30 전환 체크를 등기부 검사 항목에 포함하고, 다물권자는 직접 확인 항목으로 분리한다', () => {
+  it('현행 신통기획 재개발(독산시흥구역, isPre20100716OrdinanceZone=false) 2002년 준공은 구 조례 2003.12.30 경고를 띄우지 않고, 구역 기준일 이후 전환/분할과 다물권자 직접 확인으로 분리한다', () => {
     const res = evaluateFreeLookupSignals({
       zone: {
         rightsCutoffDate: '2022-01-28',
@@ -87,6 +87,35 @@ describe('freeLookupSignals (무료 1단계 조회 날짜 비교 · 토허제 �
         toheojeScope: 'ALL',
         projectLaw: 'URBAN_REDEV',
         subType: 'SHINTONG',
+        isPre20100716OrdinanceZone: false,
+      },
+      building: {
+        approvalDate: '2002-05-10',
+        mainPurposeName: '다세대주택',
+        exclusiveUsage: 'RESIDENTIAL_VILLA',
+        hasViolationFlag: false,
+      },
+    });
+
+    expect(res.isConversionWindowBuilding).toBe(false);
+    expect(res.hiddenRisks.some((r) => r.id === 'conversion-2003-window')).toBe(false);
+    const splitRisk = res.hiddenRisks.find((r) => r.id === 'cutoff-registry-split');
+    expect(splitRisk?.checkSource).toBe('REGISTRY_PDF');
+    expect(splitRisk?.title).toContain('2022-01-28');
+
+    const multiOwnerRisk = res.hiddenRisks.find((r) => r.id === 'multi-owner-trap');
+    expect(multiOwnerRisk?.checkSource).toBe('MANUAL_CHECK');
+    expect(multiOwnerRisk?.description).toContain('등기부등본 PDF를 올려도 알 수 없습니다');
+  });
+
+  it('2010.07.16 이전 구 조례 적용 구역(isPre20100716OrdinanceZone=true)의 2002년 준공은 2003.12.30 전환 체크를 등기부 검사 항목에 포함한다', () => {
+    const res = evaluateFreeLookupSignals({
+      zone: {
+        rightsCutoffDate: '2022-01-28',
+        isToheoje: true,
+        toheojeScope: 'ALL',
+        projectLaw: 'URBAN_REDEV',
+        isPre20100716OrdinanceZone: true,
       },
       building: {
         approvalDate: '2002-05-10',
@@ -99,12 +128,7 @@ describe('freeLookupSignals (무료 1단계 조회 날짜 비교 · 토허제 �
     expect(res.isConversionWindowBuilding).toBe(true);
     const convRisk = res.hiddenRisks.find((r) => r.id === 'conversion-2003-window');
     expect(convRisk?.checkSource).toBe('REGISTRY_PDF');
-    expect(convRisk?.description).toContain('구역 기준일(2022-01-28)과 별개로');
-    expect(convRisk?.description).toContain('서울시 조례');
-
-    const multiOwnerRisk = res.hiddenRisks.find((r) => r.id === 'multi-owner-trap');
-    expect(multiOwnerRisk?.checkSource).toBe('MANUAL_CHECK');
-    expect(multiOwnerRisk?.description).toContain('등기부등본 PDF를 올려도 알 수 없습니다');
+    expect(convRisk?.description).toContain('2010년 7월 16일 이전');
   });
 
   it('1991년 준공 구축에는 2000~2006년 다가구→다세대 전환 체크리스트를 무분별하게 추가하지 않는다', () => {
@@ -310,6 +334,22 @@ describe('freeLookupSignals (무료 1단계 조회 날짜 비교 · 토허제 �
     expect(passComparison.tone).toBe('green');
     expect(passComparison.badge).toContain('1차 신축 기준 통과');
     expect(passComparison.summary).toContain('약 19년 8개월 먼저 준공');
+
+    // 엔진 T02와 일치: 기준일 당일 준공은 통과(green)가 아니라 구청 서면 확인(amber)
+    const sameDayComparison = evaluateCutoffBuildingComparison({
+      zone: {
+        projectLaw: 'URBAN_REDEV',
+        rightsCutoffDate: '2022-01-28',
+        cutoffTriggerType: null,
+        baseDateCompareTarget: 'PRESERVATION_REG',
+        hasConstructionStartException: false,
+      },
+      approvalDate: '2022-01-28',
+      isLedgerUnavailable: false,
+      isUnassignedZone: false,
+    });
+    expect(sameDayComparison.tone).toBe('amber');
+    expect(sameDayComparison.badge).toContain('당일');
 
     const redevBeforeMgmt = evaluateTransferStageContext({
       zoneName: '독산시흥구역 (시흥1동 871 일대)',

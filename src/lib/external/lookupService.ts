@@ -3,6 +3,12 @@ import { lookupParcelByAddress, isSeoulPnu, type VworldParcelInfo } from '@/lib/
 import { lookupBuildingHub, type BuildingHubSpec } from '@/lib/external/buildingHub';
 import { buildZoneSlug } from '@/lib/seo/zones';
 import seedZones from '@/../supabase/seed/seoul_zones_seed.json';
+import { SEOUL_ORDINANCE_DATES } from '@/lib/rules/constants';
+import {
+  compareIsoDateSSOT,
+  isRoadLandCategory,
+  normalizeIsoDateSSOT,
+} from '@/lib/rules/policies';
 import type {
   BaseDateCompareTarget,
   InclusionStatus,
@@ -132,7 +138,18 @@ function normalizeCompareTarget(raw: string | null | undefined, row: RawZoneRow)
   }
   if (row.project_law === 'PUBLIC_COMPLEX') return 'SALE_ACQUISITION';
   if (row.has_construction_start_exception) return 'CONSTRUCTION_START';
-  if (row.rights_cutoff_date) return 'PRESERVATION_REG';
+  const cutoffIso = normalizeIsoDateSSOT(row.rights_cutoff_date);
+  if (row.project_law === 'MOA_TOWN') {
+    // 2026.10 모아통합기획 개편 이전 기존 모아타운은 착공신고 예외 단서 적용
+    if (
+      cutoffIso &&
+      compareIsoDateSSOT(cutoffIso, SEOUL_ORDINANCE_DATES.MOA_REFORM_2026_10) < 0
+    ) {
+      return 'CONSTRUCTION_START';
+    }
+    return cutoffIso ? 'PRESERVATION_REG' : 'UNKNOWN';
+  }
+  if (cutoffIso) return 'PRESERVATION_REG';
   return 'UNKNOWN';
 }
 
@@ -457,8 +474,7 @@ export async function executeFreeLookup(input: {
   ]);
 
   const building = buildingRes.ok ? buildingRes.data : null;
-  const isRoadParcelToheoje =
-    parcel.landCategory.trim() === '도' || parcel.landCategory.trim() === '도로';
+  const isRoadParcelToheoje = isRoadLandCategory(parcel.landCategory);
 
   let unassignedZoneNotice: string | null = null;
   if (zoneMatch.zone === null) {

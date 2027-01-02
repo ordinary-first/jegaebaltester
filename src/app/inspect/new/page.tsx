@@ -24,6 +24,7 @@ import KakaoAddressSearchModal from '@/components/KakaoAddressSearchModal';
 import type { LocalPdfMaskResult } from '@/lib/parsers/maskPiiClient';
 import type { LookupSuccessData } from '@/components/FreeLookupResultCard';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
+import { resolveTransferRestrictionPolicy } from '@/lib/rules/policies';
 
 interface SanityModalState {
   flags: Array<{ field: string; reason: string }>;
@@ -170,21 +171,17 @@ function InspectNewContent() {
   );
 
   const showQ4 = Boolean(
-    lookupMeta?.zone?.isSpeculativeZone &&
-      (((lookupMeta.zone.projectLaw === 'URBAN_REDEV' ||
-        lookupMeta.zone.projectLaw === 'PROMOTION_DISTRICT') &&
-        lookupMeta.zone.currentStage === 'MGMT_DISPOSAL') ||
-        (lookupMeta.zone.projectLaw === 'MOA_TOWN' &&
-          [
-            'UNION_OR_TRUST',
-            'CONTRACTOR_SELECTED',
-            'PROJECT_APPROVED',
-            'MGMT_DISPOSAL',
-          ].includes(lookupMeta.zone.currentStage)))
+    lookupMeta?.zone &&
+      resolveTransferRestrictionPolicy({
+        projectLaw: lookupMeta.zone.projectLaw,
+        currentStage: lookupMeta.zone.currentStage,
+        isSpeculativeZone: lookupMeta.zone.isSpeculativeZone,
+      }).isRestrictedNow
   );
 
   const showQ5 = Boolean(
     lookupMeta?.zone &&
+      lookupMeta.zone.projectLaw !== 'NON_REDEV' &&
       ['PROJECT_APPROVED', 'MGMT_DISPOSAL'].includes(lookupMeta.zone.currentStage)
   );
 

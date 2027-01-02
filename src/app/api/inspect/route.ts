@@ -9,6 +9,11 @@ import {
 } from '@/lib/parsers/registryVision';
 import { runVisionSanityCheck } from '@/lib/parsers/sanityCheck';
 import { evaluateAllRules } from '@/lib/rules/engine';
+import {
+  classifyPurposeUsage,
+  isRoadLandCategory,
+  normalizeIsoDateSSOT,
+} from '@/lib/rules/policies';
 import type { RuleInput } from '@/lib/rules/types';
 import { generateDefenseKit } from '@/lib/ai/defenseKit';
 import { sanitizeDeep } from '@/lib/ai/disclaimerFilter';
@@ -209,13 +214,31 @@ export async function POST(req: Request) {
       manualLedger?.exclusiveAreaM2 ?? building?.exclusiveAreaM2 ?? null;
     const resolvedExclusiveAreaM2 =
       registry.exclusiveAreaM2 ?? resolvedLedgerAreaM2 ?? 0;
-    const resolvedExclusiveUsage = manualLedger?.mainPurposeName
-      ? mapPurposeToExclusiveUsage(manualLedger.mainPurposeName)
-      : building && building.source !== 'UNAVAILABLE'
-        ? building.exclusiveUsage
-        : resolvedExclusiveAreaM2 === 0 && !input.registryPurposeHint
-          ? 'LAND_ONLY'
-          : 'RESIDENTIAL_VILLA';
+    const resolvedExclusiveUsage = (() => {
+      if (manualLedger?.mainPurposeName) {
+        return mapPurposeToExclusiveUsage(manualLedger.mainPurposeName);
+      }
+      if (building && building.source !== 'UNAVAILABLE') {
+        // 집합건물 호수 미선택으로 전유부 용도가 'OTHER'인 경우, 등기부 표제부 용도 힌트로 보완해 정상 빌라 RED 오탐 차단
+        if (building.requiresUnitSelection && building.exclusiveUsage === 'OTHER') {
+          if (input.registryPurposeHint) {
+            return classifyPurposeUsage(input.registryPurposeHint);
+          }
+          if (building.buildingMainPurposeName) {
+            return classifyPurposeUsage(building.buildingMainPurposeName);
+          }
+        }
+        return building.exclusiveUsage;
+      }
+      if (input.registryPurposeHint) {
+        return classifyPurposeUsage(input.registryPurposeHint);
+      }
+      return resolvedExclusiveAreaM2 === 0 ? 'LAND_ONLY' : 'RESIDENTIAL_VILLA';
+    })();
+    const sortedSplitDates = registry.landSplitDates
+      .map((d) => normalizeIsoDateSSOT(d))
+      .filter((d): d is string => Boolean(d))
+      .sort();
     const resolvedLandShareM2 =
       registry.landShareM2 ??
       (building?.isCollectiveBuilding === false || resolvedExclusiveUsage === 'LAND_ONLY'
@@ -233,7 +256,7 @@ export async function POST(req: Request) {
       projectLaw: zone?.projectLaw ?? 'URBAN_REDEV',
       currentStage: zone?.currentStage ?? 'PRE_CANDIDATE',
       rightsCutoffDate: zone?.rightsCutoffDate ?? null,
-      isSpeculativeZone: zone?.isSpeculativeZone ?? true,
+      isSpeculativeZone: zone?.isSpeculativeZone ?? false,
       isToheoje: zone?.isToheoje ?? false,
       toheojeScope: zone?.toheojeScope ?? 'NONE',
       toheojeUntil: zone?.toheojeUntil ?? null,
@@ -260,10 +283,9 @@ export async function POST(req: Request) {
       preservationRegDate: registry.preservationRegDate,
       exclusiveAreaM2: resolvedExclusiveAreaM2,
       landShareM2: resolvedLandShareM2,
-      landCategory:
-        parcel.landCategory === '도' || parcel.landCategory === '도로'
-          ? parcel.landCategory
-          : registry.landCategory || parcel.landCategory || '대',
+      landCategory: isRoadLandCategory(parcel.landCategory)
+        ? parcel.landCategory
+        : registry.landCategory || parcel.landCategory || '대',
       exclusiveUsage: resolvedExclusiveUsage,
       isTopFloor: building?.isTopFloor ?? false,
       hasViolationFlag: resolvedViolationFlag,
@@ -271,8 +293,8 @@ export async function POST(req: Request) {
       hasMultiToVillaConversion:
         registry.hasMultiToVillaConversion || Boolean(manualLedger?.hasConversionNote),
       conversionDate: registry.conversionDate,
-      landSplitDates: registry.landSplitDates,
-      lotOriginalSplitDate: registry.landSplitDates[0] ?? null,
+      landSplitDates: sortedSplitDates,
+      lotOriginalSplitDate: sortedSplitDates[0] ?? null,
       isUnlicensedBuilding: false,
       isRegisteredIn1989Ledger: false,
       buildingLedgerUnavailable: !hasBuildingLedger && !input.useSampleDemoRegistry,

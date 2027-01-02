@@ -22,6 +22,49 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-02 | LOCAL] 1차 법령 원문 적대적 반증 전수 감사(12대 결함 교정) · 단일 SSOT 구축 · 크로스환경 영구 강제 세팅
+
+#### 1) 변경사항
+- **1차 법령 원문 기반 추적 매트릭스 및 스펙 정정 (`docs/legal_audit/LEGAL_TRACEABILITY_MATRIX.md`, `docs/02_SEOUL_LEGAL_4TIER_AND_API_ARCHITECTURE.md`)**:
+  - 국가법령정보센터(`law.go.kr`) 현행 조문·부칙, 대법원(`scourt.go.kr`), 서울시 고시 원문을 전수 대조해 R01~R17 + X01~X04 총 21개 룰의 1:1 추적표와 적발 결함(C-01~C-12) 전체 기록을 문서화(향후 전문 변호사 1회 감수 제출용).
+  - 초기 오류 원인이던 `docs/02`의 `2003-12-30` 다가구→다세대 전환 서술을 현행 서울시 도시정비조례 제36조 제2항 제1호(`권리산정기준일 후`)와 2010.07.16 이전 구 조례 구역 한정 부칙으로 정정.
+- **법령 정책 단일 진실 원천(SSOT) 신설 및 엔진·파이프라인 12대 결함 일괄 교정 (`src/lib/rules/policies.ts`, `src/lib/rules/constants.ts`, `src/lib/rules/engine.ts`, `src/lib/external/lookupService.ts`, `src/app/api/inspect/route.ts`, `src/lib/parsers/maskPiiClient.ts`, `src/lib/external/buildingHub.ts`, `src/lib/reports/freeLookupSignals.ts`, `src/lib/reports/reportModel.ts`, `src/components/FreeLookupResultCard.tsx`, `src/components/BlindSpotQuestions.tsx`, `src/app/inspect/new/page.tsx`, `supabase/seed/seoul_zones_seed.json`, `src/lib/external/nationalLaw.ts`, `src/app/api/cron/law-diff/route.ts`)**:
+  - `src/lib/rules/policies.ts` 신설: `resolveCutoffComparisonPolicy`, `resolveConversionPolicy`, `isLegacy2003ConversionRiskWindow`, `resolveTransferRestrictionPolicy`, `resolveReWinningPolicy`, `classifyPurposeUsage`, `isRoadLandCategory` 단일 정의 및 엔진 `v2.2.0` 승격.
+  - **C-01 (R02·X04·1단계·대장)**: 현행 구역(신통기획·공공재개발·최신 재개발·모아타운·도심복합)에는 `권리산정기준일 후` 전환만 결격 적용, `2003-12-30`은 `isPre20100716OrdinanceZone=true` 구 조례 구역에만 한정.
+  - **C-02 (R07)**: 모아타운(`MOA_TOWN`)은 국토부 유권해석상 도시정비법 제72조 제6항 미적용이므로 과잉 `RED` 대신 주택공급규칙 제54조·조합 정관 확인 `ORANGE`로 교정(`NON_REDEV`는 `PASS`).
+  - **C-03 (R05)**: 민간 도심복합개발(`PRIVATE_COMPLEX`, 도심복합개발법 제15조 제2항·시행령 제13조 관리처분인가 후 10년·5년 예외) 양도제한 누락(False Negative) 편입.
+  - **C-04 (R04)**: 기준일 미고시(`null`) 구역의 `2010-07-15` 강제 폴백 `RED` 오판 제거 → 소급 확인 `ORANGE` 완화.
+  - **C-05~C-07 (R03·R08·R11·R15·NON_REDEV)**: 공공주택특별법 제40조의10 제7항(2025.01.31 개정 신설) 원문 요건 정확화, `NON_REDEV` 구역의 조합원 전용 룰 중복 발동 제거, 모아타운·도심복합 조문 번호 동적 분기.
+  - **C-08 (시드 50곳 × `lookupService.ts`)**: `seoul_zones_seed.json` 50개 전수에 Layer 2 필수 필드 백필 + `normalizeCompareTarget()`가 2026.10 이전 기존 모아타운을 `PRESERVATION_REG`로 오분류하던 연쇄 버그 수정(14곳 전부 `CONSTRUCTION_START` 정상 복구).
+  - **C-09·C-11 (`api/inspect/route.ts`, `maskPiiClient.ts`)**: 건축HUB 장애 시 근생/오피스텔 거짓 `PASS` 차단, 집합건물 호수 미선택 `R08 RED` 오탐 차단, 수동 건축물대장 단순 `증축` 키워드 `R02 RED` 오탐 차단, 분할일 오름차순 정렬, 구역 미지정 `isSpeculativeZone: false`, 일반건축물 공동명의 소유자 전체 정렬 집합 해시 비교로 교정.
+  - **C-10 (`freeLookupSignals.ts`, `reportModel.ts`)**: 1단계 기준일 당일 준공(`diffDays===0`) 초록 통과 오표시 → `amber` 교정, `R14 ORANGE` 무단 강등 해제, `R16` 조문 오기(`제20조`→`제33조`) 교정, `R08` 오피스텔 표기·`R01`/`R02` 타임라인 역전 교정.
+  - **C-12 (`nationalLaw.ts`, `api/cron/law-diff/route.ts`)**: 감시 법령 10종→14종 확장(도촉법·부동산거래신고법·주택공급규칙·건축법 추가, R01~R17 100% 커버), `CRON_SECRET` fail-closed 보안 적용, `upsert` `onConflict` 명시 및 조회 실패 경보 추가.
+- **크로스환경·타 PC 영구 강제 세팅 (`scripts/verify-legal-integrity.mjs`, `scripts/setup-git-hooks.mjs`, `.githooks/pre-commit`, `.githooks/pre-push`, `.gitattributes`, `.github/workflows/ci.yml`, `.github/pull_request_template.md`, `AGENTS.md`, `.agents/skills/legal-zero-defect-audit/SKILL.md`, `package.json`, `src/lib/rules/legalMatrix.test.ts`)**:
+  - `npm run verify:legal` 5대 자동 정적 가드(SSOT 날짜 하드코딩 차단·추적 매트릭스 완비·50구역시드 정합성·감시 커버리지·금지어) 구축.
+  - `package.json` `prepare` 훅으로 어느 컴퓨터에서 `npm install`해도 `.githooks`(`pre-commit`, `pre-push`)가 자동 활성화되도록 강제.
+  - GitHub Actions CI에 `verify:legal → typecheck → test → build` 4단 게이트 및 PR 법령 체크리스트 템플릿 추가.
+  - `AGENTS.md` 제3장 및 프로젝트 전용 스킬 `legal-zero-defect-audit` 신설로 모든 AI 에이전트 세션에 1차 원문·적대적 감사 원칙 영구 각인.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm.cmd run verify:legal`: 5대 법령 무결성 가드 전체 PASS
+  - `npm.cmd run typecheck`: TypeScript strict 0건
+  - `npm.cmd run test`: **Vitest 15/15 파일 · 121/121 PASS** (`legalMatrix.test.ts` 18/18, `engine.test.ts` 45/45, `freeLookupSignals.test.ts` 14/14 포함)
+  - `npm.cmd run build`: **Next.js 89/89 SSG 빌드 통과**
+- **다음 남은 항목**:
+  - **Phase 2 (사용자 제안 UX 개편)**: 무결점 법령 SSOT 기반으로 `/lookup` 인라인 서류 업로드 + 17대 항목별 모자이크 페이월 통합 설계·구현 (사용자 최종 확인 후 착수)
+  - 기존 로컬 브라우저 작업(네이버 서치어드바이저·구글 서치콘솔 등록, 실제 등기부 PDF 5~6건 QA, 래피드 실결제 1건 E2E)
+
+#### 3) 결정 사유 (Why)
+- 기존 1~3차 감사가 초기 스펙(`docs/02`)과 블로그 요약에 의존한 확증 편향 루프에 빠져 현행 조례(`제36조 제2항 제1호`)와 모순되는 R02 2003.12.30 오적용 및 연쇄 결함 12건이 잔존해 있었다.
+- 정신론 대신 **1차 원문 추적 매트릭스 + 단일 정책 SSOT + 정적 기계 가드(`verify:legal`) + 조합 회귀 매트릭스 + 자동 설치 Git 훅 + GitHub Actions 4단 CI + AGENTS.md/전용 스킬** 6중 장치로 어느 세션·컴퓨터에서도 같은 오류가 구조적으로 통과할 수 없게 봉인했다.
+
+#### 4) 주의사항 (Gotchas)
+- `src/lib/rules/` 바깥 파일에 법령 기준일 리터럴(`'2003-12-30'`, `'2021-06-29'` 등)을 직접 적으면 `pre-commit` 훅과 CI의 `verify:legal`이 즉시 커밋/빌드를 차단한다. 반드시 `src/lib/rules/constants.ts` 또는 `policies.ts`를 import해서 사용할 것.
+- `.githooks/pre-commit`과 `.githooks/pre-push`는 `.gitattributes`로 LF 줄바꿈이 고정되어 있으며, 절대 `--no-verify`로 우회하지 말 것.
+
+---
+
 ### [2027-01-02 | LOCAL] 1단계 조회 결과(`/lookup`) 맥락 연결·정보 위계 재설계·정보몽땅 자동 검색·등기부 확인 가능/불가 분리
 
 #### 1) 변경사항

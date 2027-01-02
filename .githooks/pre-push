@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+echo "[pre-push] 법령 무결성 가드 · TypeScript · Vitest 전수 검증 중..."
+node scripts/verify-legal-integrity.mjs
+npm run typecheck
+npm run test

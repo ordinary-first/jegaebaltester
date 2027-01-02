@@ -31,6 +31,8 @@ import {
   evaluateTransferStageContext,
   getFriendlyProjectName,
 } from '@/lib/reports/freeLookupSignals';
+import { TOHEOJE_MIN_AREA_M2 } from '@/lib/rules/constants';
+import { isRoadLandCategory } from '@/lib/rules/policies';
 
 export interface LookupSuccessData {
   parcel: VworldParcelInfo;
@@ -141,7 +143,7 @@ function getSpecialLandCategoryWarning(
   isRoadParcelToheoje: boolean
 ): string | null {
   const cleaned = landCategory.trim();
-  if (isRoadParcelToheoje || cleaned === '도' || cleaned === '도로') {
+  if (isRoadParcelToheoje || isRoadLandCategory(cleaned)) {
     return "이 땅은 주택용지가 아닌 '도로(사도)'로 등록되어 있습니다";
   }
   if (!cleaned || cleaned === '대' || cleaned === '미확인') {
@@ -256,8 +258,9 @@ export default function FreeLookupResultCard({
   const registryRisks = signals.hiddenRisks.filter((r) => r.checkSource === 'REGISTRY_PDF');
   const manualRisks = signals.hiddenRisks.filter((r) => r.checkSource === 'MANUAL_CHECK');
 
-  // 토허제 × 이 집 면적 맥락 문구 생성
-  const toheojeThresholdM2 = liveData.zone?.toheojeAreaThresholdM2 ?? 6;
+  // 토허제 × 이 집 면적 맥락 문구 생성 (TOHEOJE_MIN_AREA_M2 SSOT 참조)
+  const toheojeThresholdM2 =
+    liveData.zone?.toheojeAreaThresholdM2 ?? TOHEOJE_MIN_AREA_M2.RESIDENTIAL;
   const toheojeAreaContextText = (() => {
     if (!signals.isFullToheoje) return null;
     if (!isUnitLocked && activeBuilding?.exclusiveAreaM2) {
@@ -267,7 +270,7 @@ export default function FreeLookupResultCard({
       }
       return `주거 대지지분 ${toheojeThresholdM2}㎡ 초과 시 적용됩니다. 이 호수(전용 ${area}㎡)는 소형 면적이므로 등기부상 대지지분이 ${toheojeThresholdM2}㎡를 넘는지 꼭 확인하세요.`;
     }
-    return `주거 대지지분 ${toheojeThresholdM2}㎡(상업·공업 15㎡) 초과 시 적용되며, 정확한 대지지분은 등기부에서 확인합니다.`;
+    return `주거 대지지분 ${toheojeThresholdM2}㎡(상업·공업 ${TOHEOJE_MIN_AREA_M2.COMMERCIAL_INDUSTRIAL}㎡) 초과 시 적용되며, 정확한 대지지분은 등기부에서 확인합니다.`;
   })();
 
   async function handleInlineUnitSubmit(e: React.FormEvent) {

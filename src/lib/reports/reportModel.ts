@@ -1,5 +1,7 @@
 import type { UnlockedReportDTO } from '@/lib/reports/paywallDto';
 import { evaluateCrossChecks, resolveCutoffComparisonRule } from '@/lib/rules/engine';
+import { SEOUL_ORDINANCE_DATES } from '@/lib/rules/constants';
+import { resolveConversionPolicy } from '@/lib/rules/policies';
 import type { OverallGrade, RuleId, RuleInput, RuleResult, Severity } from '@/lib/rules/types';
 
 export type PrecisionReportStatus =
@@ -239,13 +241,11 @@ export function mapSeverityToStatus(
 ): PrecisionReportStatus {
   if (severity === 'RED') return 'DISQUALIFIED';
   if (severity === 'PASS') return 'CLEAR';
-
-  // 토허제 2년 실거주·과거 말소 임차권 정산 등 매수 조건 성격은 CONDITION_NOTE로 명확히 분리
-  if (ruleId === 'R14') return 'CONDITION_NOTE';
-  if (ruleId === 'R13' && input && input.activeEncumbrances.length === 0) {
-    return 'CONDITION_NOTE';
-  }
   if (severity === 'YELLOW') return 'CONDITION_NOTE';
+  // R13/R14의 ORANGE(압류·임차권등기·구역 경계 제척·모아타운 10년 신축 제척·미검수 고시)는
+  // 임의로 CONDITION_NOTE로 강등하지 않고 정직하게 FIELD_VERIFY(현장 확인 필수)를 유지한다.
+  void ruleId;
+  void input;
   return 'FIELD_VERIFY';
 }
 
@@ -449,7 +449,7 @@ const RULE_META_MAP: Record<
     area: '재정비촉진지구 존치구역 합산 여부',
     sourceDoc: '서울시 재정비촉진계획 고시',
     defaultClearValue: '존치구역 합산 제한 비대상',
-    defaultLawRef: '도시재정비촉진법 제20조',
+    defaultLawRef: '도시재정비촉진법 제33조',
   },
   R17: {
     area: '조합원 분양신청 및 구역 추진 현황',
@@ -486,27 +486,43 @@ function formatDotDate(iso: string | null | undefined): string {
 }
 
 function extractValueForRule(rule: RuleResult, input: RuleInput): string {
-  // 사업유형·패턴별 실제 법정 기준 시점 우선 표기 (착공일 > 전환일 > 분할일 > 취득일 > 준공일)
+  // 사업유형·패턴별 실제 법정 기준 시점(SSOT resolveCutoffComparisonRule) 우선 표기
   if (rule.ruleId === 'R01') {
-    const primaryIso =
-      input.constructionStartDate ?? input.preservationRegDate ?? input.approvalDate ?? input.permitDate;
-    if (input.rightsCutoffDate && primaryIso) {
-      const diff = calcDaysDiff(input.rightsCutoffDate, primaryIso);
-      const label = input.constructionStartDate
-        ? '착공신고일'
+    const ruleSpec = resolveCutoffComparisonRule(input);
+    const isStartExemption = ruleSpec.mode === 'CONSTRUCTION_START_EXEMPTION';
+    const primary = isStartExemption
+      ? input.constructionStartDate
+        ? { label: '착공신고일', iso: input.constructionStartDate }
         : input.preservationRegDate
-          ? '소유권보존등기일'
+          ? { label: '소유권보존등기일', iso: input.preservationRegDate }
           : input.approvalDate
-            ? '사용승인일'
-            : '건축허가일';
+            ? { label: '사용승인일', iso: input.approvalDate }
+            : input.permitDate
+              ? { label: '건축허가일', iso: input.permitDate }
+              : null
+      : input.preservationRegDate
+        ? { label: '소유권보존등기일', iso: input.preservationRegDate }
+        : input.approvalDate
+          ? { label: '사용승인일', iso: input.approvalDate }
+          : input.constructionStartDate
+            ? { label: '착공신고일', iso: input.constructionStartDate }
+            : input.permitDate
+              ? { label: '건축허가일', iso: input.permitDate }
+              : null;
+
+    if (input.rightsCutoffDate && primary) {
+      const diff = calcDaysDiff(input.rightsCutoffDate, primary.iso);
       const approvalSuffix =
-        input.constructionStartDate && input.approvalDate
+        primary.label !== '사용승인일' && input.approvalDate
           ? ` (준공 ${formatDotDate(input.approvalDate)})`
           : '';
       if (diff !== null && diff > 0) {
-        return `이 집 ${label} ${formatDotDate(primaryIso)}${approvalSuffix} · +${diff}일 초과`;
+        return `이 집 ${primary.label} ${formatDotDate(primary.iso)}${approvalSuffix} · +${diff}일 초과`;
       }
-      return `이 집 ${label} ${formatDotDate(primaryIso)}${approvalSuffix} (기준일 이전)`;
+      if (diff === 0) {
+        return `이 집 ${primary.label} ${formatDotDate(primary.iso)}${approvalSuffix} (기준일 당일 · 확인 필요)`;
+      }
+      return `이 집 ${primary.label} ${formatDotDate(primary.iso)}${approvalSuffix} (기준일 이전)`;
     }
     if (!input.rightsCutoffDate) return '구역 권리산정기준일 미고시 상태';
   }
@@ -521,9 +537,19 @@ function extractValueForRule(rule: RuleResult, input: RuleInput): string {
     return `이 집 토지 분할일 ${formatDotDate(latestSplit)}`;
   }
   if (rule.ruleId === 'R08') {
-    return input.exclusiveUsage === 'NEIGHBORHOOD_FACILITY'
-      ? '용도: 근린생활시설 표기 감지'
-      : '용도: 공동주택 정상 표기';
+    if (input.exclusiveUsage === 'NEIGHBORHOOD_FACILITY') {
+      return '용도: 근린생활시설 표기 감지';
+    }
+    if (input.exclusiveUsage === 'OFFICETEL') {
+      return '용도: 업무시설(오피스텔) 표기 감지';
+    }
+    if (input.exclusiveUsage === 'LAND_ONLY') {
+      return '토지 단독(나대지) · 과소필지 항목 대조';
+    }
+    if (input.exclusiveUsage === 'OTHER') {
+      return '용도: 비주거·미분류 건축물 확인 필요';
+    }
+    return '용도: 주거용 건축물 정상 표기';
   }
   if (rule.ruleId === 'R12') {
     return input.hasViolationFlag ? '건축물대장 위반건축물 등재' : '위반건축물 표기 없음';
@@ -573,8 +599,18 @@ function buildComparisonRowsForRule(rule: RuleResult, input: RuleInput): FactCom
         label: '건축허가일',
         propertyValue: formatDotDate(input.permitDate),
         legalStandard: `${cutoffText} 이전 허가`,
-        verdict: diff !== null && diff > 0 ? `+${diff}일 초과` : '기준일 이전',
-        status: diff !== null && diff > 0 ? 'DISQUALIFIED' : 'CLEAR',
+        verdict:
+          diff !== null && diff > 0
+            ? `+${diff}일 초과`
+            : diff === 0
+              ? '기준일 당일 (확인 필요)'
+              : '기준일 이전',
+        status:
+          diff !== null && diff > 0
+            ? 'DISQUALIFIED'
+            : diff === 0
+              ? 'FIELD_VERIFY'
+              : 'CLEAR',
       });
     }
     if (input.constructionStartDate) {
@@ -582,14 +618,25 @@ function buildComparisonRowsForRule(rule: RuleResult, input: RuleInput): FactCom
         label: isStartExemption ? '착공신고일 (기존 모아타운 예외 기준)' : '착공신고일',
         propertyValue: formatDotDate(input.constructionStartDate),
         legalStandard: `${cutoffText} 이전 착공`,
-        verdict: startDiff !== null && startDiff > 0 ? `+${startDiff}일 초과` : '기준일 이전',
-        status: startDiff !== null && startDiff > 0 ? 'DISQUALIFIED' : 'CLEAR',
+        verdict:
+          startDiff !== null && startDiff > 0
+            ? `+${startDiff}일 초과`
+            : startDiff === 0
+              ? '기준일 당일 (확인 필요)'
+              : '기준일 이전',
+        status:
+          startDiff !== null && startDiff > 0
+            ? 'DISQUALIFIED'
+            : startDiff === 0
+              ? 'FIELD_VERIFY'
+              : 'CLEAR',
       });
     }
     if (input.approvalDate) {
       const diff =
         input.rightsCutoffDate ? calcDaysDiff(input.rightsCutoffDate, input.approvalDate) : null;
       const exceeded = diff !== null && diff > 0;
+      const sameDay = diff === 0;
       rows.push({
         label: '사용승인일 (준공)',
         propertyValue: formatDotDate(input.approvalDate),
@@ -600,14 +647,23 @@ function buildComparisonRowsForRule(rule: RuleResult, input: RuleInput): FactCom
           ? isLegacyMoaStartSaved
             ? `+${diff}일 (착공 예외 확인)`
             : `+${diff}일 초과`
-          : '기준일 이전',
-        status: exceeded ? (isLegacyMoaStartSaved ? 'FIELD_VERIFY' : 'DISQUALIFIED') : 'CLEAR',
+          : sameDay
+            ? '기준일 당일 (확인 필요)'
+            : '기준일 이전',
+        status: exceeded
+          ? isLegacyMoaStartSaved
+            ? 'FIELD_VERIFY'
+            : 'DISQUALIFIED'
+          : sameDay
+            ? 'FIELD_VERIFY'
+            : 'CLEAR',
       });
     }
     if (input.preservationRegDate) {
       const diff =
         input.rightsCutoffDate ? calcDaysDiff(input.rightsCutoffDate, input.preservationRegDate) : null;
       const exceeded = diff !== null && diff > 0;
+      const sameDay = diff === 0;
       rows.push({
         label: isStartExemption
           ? '소유권보존등기일'
@@ -622,8 +678,16 @@ function buildComparisonRowsForRule(rule: RuleResult, input: RuleInput): FactCom
           ? isLegacyMoaStartSaved
             ? `+${diff}일 (조합인가 전 확보 확인)`
             : `+${diff}일 초과`
-          : '기준일 이전',
-        status: exceeded ? (isLegacyMoaStartSaved ? 'FIELD_VERIFY' : 'DISQUALIFIED') : 'CLEAR',
+          : sameDay
+            ? '기준일 당일 (확인 필요)'
+            : '기준일 이전',
+        status: exceeded
+          ? isLegacyMoaStartSaved
+            ? 'FIELD_VERIFY'
+            : 'DISQUALIFIED'
+          : sameDay
+            ? 'FIELD_VERIFY'
+            : 'CLEAR',
       });
     }
     if (rows.length > 0) return rows;
@@ -745,21 +809,29 @@ export function buildTimelineForRule(
   }
 
   if (rule.ruleId === 'R02' && input.conversionDate) {
-    const cutoffIso = input.rightsCutoffDate ?? '2003-12-30';
+    const convPolicy = resolveConversionPolicy({
+      projectLaw: input.projectLaw,
+      rightsCutoffDate: input.rightsCutoffDate,
+      isPre20100716OrdinanceZone: input.isPre20100716OrdinanceZone,
+    });
+    const cutoffIso = convPolicy.effectiveCutoffDate;
+    if (!cutoffIso) return undefined;
     const diff = calcDaysDiff(cutoffIso, input.conversionDate);
     if (diff === null) return undefined;
     return {
       cutoffDate: formatDotDate(cutoffIso),
-      cutoffLabel: '다가구→다세대 전환 마지노선',
+      cutoffLabel: convPolicy.usesLegacy2003Cutoff
+        ? '다가구→다세대 전환 마지노선 (구 조례)'
+        : '다가구→다세대 전환 마지노선 (권리산정기준일)',
       eventDate: formatDotDate(input.conversionDate),
       eventLabel: '이 집 다세대 전환일',
-      deltaText: diff > 0 ? `+${diff}일 초과` : `${Math.abs(diff)}일 이전`,
+      deltaText: diff > 0 ? `+${diff}일 초과` : diff === 0 ? '기준일 당일' : `${Math.abs(diff)}일 이전`,
       isExceeded: diff > 0,
     };
   }
 
   if (rule.ruleId === 'R03' && input.currentOwnerAcquiredDate) {
-    const cutoffIso = input.rightsCutoffDate ?? '2021-06-29';
+    const cutoffIso = input.rightsCutoffDate ?? SEOUL_ORDINANCE_DATES.PUBLIC_COMPLEX_DEFAULT;
     const diff = calcDaysDiff(cutoffIso, input.currentOwnerAcquiredDate);
     if (diff === null) return undefined;
     return {
@@ -767,7 +839,7 @@ export function buildTimelineForRule(
       cutoffLabel: '도심복합 우선공급기준일',
       eventDate: formatDotDate(input.currentOwnerAcquiredDate),
       eventLabel: '이 집 소유권 취득일',
-      deltaText: diff > 0 ? `+${diff}일 초과` : `${Math.abs(diff)}일 이전`,
+      deltaText: diff > 0 ? `+${diff}일 초과` : diff === 0 ? '기준일 당일' : `${Math.abs(diff)}일 이전`,
       isExceeded: diff > 0,
     };
   }

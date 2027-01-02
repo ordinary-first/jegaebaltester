@@ -58,7 +58,8 @@ export async function GET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const authHeader = req.headers.get('authorization');
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  // Fail-closed 보안 원칙: CRON_SECRET 미설정 시에도 외부 무단 실행을 차단한다.
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json(
       { error: 'UNAUTHORIZED', message: '유효하지 않은 Cron 인증 토큰입니다.' },
       { status: 401 }
@@ -75,10 +76,14 @@ export async function GET(req: Request) {
 
   const admin = getSupabaseAdminClient();
   const checked: Array<{ lawCode: string; changed: boolean; impactLevel?: string }> = [];
+  const failedLaws: string[] = [];
 
   for (const law of MONITORED_SEOUL_LAWS) {
     const snap = await fetchNationalLawSnapshot(law);
-    if (!snap) continue;
+    if (!snap) {
+      failedLaws.push(law.lawCode);
+      continue;
+    }
 
     let changed = false;
     let impactLevel: 'NO_IMPACT' | 'ACTION_REQUIRED' = 'NO_IMPACT';
@@ -108,16 +113,23 @@ export async function GET(req: Request) {
         impactLevel = classified.impactLevel;
         const today = new Date().toISOString().slice(0, 10);
 
-        await admin.from('legal_provisions').upsert({
-          law_code: law.lawCode,
-          article_no: 'SUMMARY_SNAPSHOT',
-          law_version: `${today}_auto`,
-          effective_from: today,
-          content_text: snap.text.slice(0, 20000),
-          content_hash: snap.hash,
-          source_url: law.sourceUrl,
-          impact_rules: law.impactRules,
-        });
+        const { error: upsertErr } = await admin.from('legal_provisions').upsert(
+          {
+            law_code: law.lawCode,
+            article_no: 'SUMMARY_SNAPSHOT',
+            law_version: `${today}_auto`,
+            effective_from: today,
+            content_text: snap.text.slice(0, 20000),
+            content_hash: snap.hash,
+            source_url: law.sourceUrl,
+            impact_rules: law.impactRules,
+          },
+          { onConflict: 'law_code,article_no,effective_from' }
+        );
+        if (upsertErr) {
+          failedLaws.push(`${law.lawCode}:UPSERT_ERROR`);
+          continue;
+        }
 
         await admin.from('admin_sync_logs').insert({
           job_type: 'LAW_DIFF',
@@ -139,9 +151,17 @@ export async function GET(req: Request) {
     checked.push({ lawCode: law.lawCode, changed, impactLevel });
   }
 
+  if (failedLaws.length > 0) {
+    await sendTelegramAlert(
+      `⚠️ [물딱지검사기 법령 Diff 조회 일부 실패]\n실패 목록(${failedLaws.length}건): ${failedLaws.join(', ')}`
+    );
+  }
+
   return NextResponse.json({
-    ok: true,
+    ok: failedLaws.length < MONITORED_SEOUL_LAWS.length,
     checkedCount: checked.length,
+    failedCount: failedLaws.length,
+    failedLaws,
     changesDetected: checked.filter((c) => c.changed).length,
     checked,
   });
