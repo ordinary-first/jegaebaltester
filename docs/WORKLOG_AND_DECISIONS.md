@@ -22,6 +22,41 @@
 
 ## 2. 누적 작업 로그 (최신 항목을 맨 위에 추가)
 
+### [2027-01-02 | LOCAL] 잠금 진단 결과(`/lookup` 인라인·`/report/[id]`) 행동 중심 전환 개편 · 단건 29,000원 1순위 · 모자이크→결제 연동
+
+#### 1) 변경사항
+- **잠금 DTO 공개 준공일 확장 (`src/lib/reports/paywallDto.ts`, `src/lib/reports/paywallDto.test.ts`)**:
+  - `LockedReportDTO.meta` 및 `UnlockedReportDTO.meta`에 공공 건축물대장 준공일 `buildingApprovalDate` 추가(등기부 추출값·상세 근거·특약·대본은 여전히 0바이트 노출 차단 유지).
+- **첨부 모달 인물 질문 제거 및 상단 카드 상태 동기화 (`src/components/Progressive17ChecklistPanel.tsx`, `src/components/FreeLookupResultCard.tsx`)**:
+  - 등기부 첨부 모달에서 `BlindSpotQuestions`(Q1~Q3 인물 사각지대 질문)를 제거해 PDF 첨부 마찰을 없애고, 인물 사각지대 대응은 유료 방어 키트의 핵심 가치로 명확히 귀속.
+  - 등기부 분석 완료(`onInspectionCompleted`) 시 상단 `cutoff-comparison-summary`의 미첨부 주의 문구와 첨부 버튼을 **"등기부등본 판독이 반영되었습니다 · 진단 결과로 이동"** 배너로 즉시 동기화.
+- **잠금 리포트 행동 중심 전면 개편 (`src/components/report/LockedReportMosaicView.tsx`)**:
+  - 공급자 용어를 제거하고 매수인이 3초 만에 이해하는 행동 중심 헤드라인으로 교체.
+  - 4칸 요약 카드(`탈락 위험`·`현장 확인`·`조건 유의`·`이상 없음`)를 클릭 가능한 버튼으로 변경해 클릭 시 해당 섹션으로 부드럽게 스크롤 + 링 하이라이트.
+  - 가짜 `YYYY.MM.DD 충돌 감지` 일러스트(`XrayTimelinePreview`)를 제거하고, 이 집의 실제 `buildingApprovalDate` + `rightsCutoffDate` + `등기부 보존일·취소선 🔒 잠금(클릭 가능)` 3단 실제 타임라인으로 교체.
+  - `이상 없음` 항목 16건을 아코디언에 숨기지 않고 **17대 전체 항목의 판정 결과를 무료로 한눈에 펼쳐 노출**, 각 항목의 상세 증거·방어 키트 4종·타임라인 모자이크를 전부 클릭 가능한 버튼으로 연결(하단 무관한 `/sample-report` 링크 제거).
+- **결제 카드 단건 29,000원 1순위 기본 선택 & 모자이크 클릭 연동 (`src/components/PaywallGateCard.tsx`)**:
+  - 기본 선택 및 1순위를 **`단건 정밀 X-ray 리포트(29,000원)`**로 변경하고 `임장 후보 3건 패스(59,000원)`를 2순위 보조 옵션으로 재배치.
+  - `highlightRequest` 연동: 모자이크 클릭 시 면책 동의가 이미 체크돼 있으면 즉시 결제 페이지로 이동하고, 미체크 시 결제 카드로 스무스 스크롤 + 링 강조 + `"방금 선택하신 [항목] 포함 전체 열람 — 아래 면책 동의 체크 후 바로 결제하세요"` 배너·포커스 제공.
+
+#### 2) 진행사항
+- **완료**:
+  - `npm.cmd run verify:legal`: PASS
+  - `npm.cmd run typecheck`: TypeScript strict 0건
+  - `npm.cmd run test`: Vitest **16/16 파일 · 125/125 PASS**
+  - `npm.cmd run build`: Next.js **89/89 SSG 빌드 통과**
+- **다음 남은 항목**:
+  - Vercel 자동 배포 후 라이브 `/lookup` 첨부 완료 상태 및 `/report/[id]` 모자이크 클릭 → 결제 카드 연동 확인
+
+#### 3) 결정 사유 (Why)
+- 무료 첨부 단계에서 인물 질문을 묻고 통과 항목 16건을 접어두면 사용자가 등기부를 올리고도 17대 결과를 한눈에 보지 못해 허탈감을 느끼고, 가짜 `YYYY.MM.DD 충돌 감지` 타임라인은 신뢰도를 크게 해쳤다.
+- 17대 항목별 결과는 무료로 전부 시원하게 보여주되 실제 등기부 판독 증거와 집주인 방어 도구 4종을 클릭 가능한 모자이크로 잠그고, 가장 저항이 낮은 **단건 29,000원**을 1순위로 연결해야 전환율과 신뢰도가 동시에 올라간다.
+
+#### 4) 주의사항 (Gotchas)
+- `PaywallGateCard`의 모자이크 클릭 자동 결제(`executeCheckout`)는 반드시 `agreed === true`일 때만 실행하며, 미동의 상태에서는 절대 면책 동의를 우회하지 않고 동의 체크박스 포커스·강조로 안내할 것.
+
+---
+
 ### [2027-01-02 | LOCAL] `/lookup` 첨부 UX 정교화 (주의 문구 즉시 첨부 연동 · 중복 버튼/모달 정리 · 중개사 카톡·샘플 링크 제거)
 
 #### 1) 변경사항

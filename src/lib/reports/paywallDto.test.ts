@@ -129,6 +129,7 @@ describe('서버 사이드 페이월 강제 DTO 검증', () => {
     expect(dto.counts.red + dto.counts.orange + dto.counts.yellow + dto.counts.pass).toBe(17);
     expect(dto.counts.pass).toBe(16);
     expect(dto.meta.rightsCutoffDate).toBe('2026-04-24');
+    expect(dto.meta.buildingApprovalDate).toBe('2026-09-01');
     expect(dto.meta.isToheoje).toBe(true);
   });
 });

@@ -10,14 +10,21 @@ import {
   Lock,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import type { PlanType } from '@/lib/payment/adapter';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
+
+export interface PaywallHighlightRequest {
+  nonce: number;
+  label: string;
+}
 
 interface PaywallGateCardProps {
   reportId: string;
   flaggedCount: number;
   redCount?: number;
+  highlightRequest?: PaywallHighlightRequest | null;
 }
 
 const SELECTABLE_PLANS: Array<{
@@ -30,22 +37,22 @@ const SELECTABLE_PLANS: Array<{
   subText: string;
 }> = [
   {
-    planType: 'PACK3_59K',
-    badge: '2채 이상 비교 시 1,000원 차이 · 건당 19,667원',
+    planType: 'SINGLE_29K',
+    badge: '가장 많이 선택 · 이 집 1채 완벽 검증',
     badgePrimary: true,
+    title: '단건 정밀 X-ray 리포트',
+    anchorPrice: '49,000원',
+    priceText: '29,000원',
+    subText: '이 집 17대 상세 판독 증거 + 집주인 방어 키트 4종 + 방어 특약 (VAT 포함)',
+  },
+  {
+    planType: 'PACK3_59K',
+    badge: '2채 이상 비교 시 유리 · 건당 19,667원',
+    badgePrimary: false,
     title: '임장 후보 3건 패스 (60일)',
     anchorPrice: '99,000원',
     priceText: '59,000원',
     subText: '60일 내 3개 매물 정밀 X-ray + 3건 나란히 비교표 (VAT 포함)',
-  },
-  {
-    planType: 'SINGLE_29K',
-    badge: '41% 오픈 특가',
-    badgePrimary: false,
-    title: '단건 정밀 X-ray 리포트',
-    anchorPrice: '49,000원',
-    priceText: '29,000원',
-    subText: '1개 물건 17대 정밀 판정 + 방어 특약 + 구청 대본 (VAT 포함)',
   },
 ];
 
@@ -53,8 +60,10 @@ export default function PaywallGateCard({
   reportId,
   flaggedCount,
   redCount = 0,
+  highlightRequest = null,
 }: PaywallGateCardProps) {
-  const [selectedPlan, setSelectedPlan] = useState<PlanType>('PACK3_59K');
+  // 기본 선택을 부담 없는 단건(29,000원) 1순위로 고정
+  const [selectedPlan, setSelectedPlan] = useState<PlanType>('SINGLE_29K');
   const [agreed, setAgreed] = useState(false);
   const [agreementWarning, setAgreementWarning] = useState(false);
   const [shakeTick, setShakeTick] = useState(0);
@@ -62,24 +71,26 @@ export default function PaywallGateCard({
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [highlightActive, setHighlightActive] = useState(false);
+  const [highlightLabel, setHighlightLabel] = useState<string | null>(null);
+
   const [redeemOpen, setRedeemOpen] = useState(false);
   const [redeemCode, setRedeemCode] = useState('');
   const [redeemLoading, setRedeemLoading] = useState(false);
 
+  const cardContainerRef = useRef<HTMLDivElement | null>(null);
   const checkboxRef = useRef<HTMLInputElement | null>(null);
   const agreementBoxRef = useRef<HTMLDivElement | null>(null);
 
-  // 메인/검사 페이지에서 선택한 플랜(?plan=single|pack3)을 티저 페이월까지 영속 유지
+  // URL(?plan=single|pack3)에 명시된 경우에만 초기 플랜 반영 (기본값은 단건 29,000원)
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const q = (params.get('plan') ?? '').toLowerCase();
-      const stored = (window.sessionStorage.getItem('mtj_preferred_plan') ?? '').toLowerCase();
-      const pref = q || stored;
-      if (pref === 'single') {
-        setSelectedPlan('SINGLE_29K');
-      } else if (pref === 'pack3') {
+      if (q === 'pack3') {
         setSelectedPlan('PACK3_59K');
+      } else if (q === 'single') {
+        setSelectedPlan('SINGLE_29K');
       }
     } catch {
       // 무시
@@ -96,14 +107,9 @@ export default function PaywallGateCard({
     checkboxRef.current?.focus();
   }
 
-  async function handleCheckoutClick() {
-    if (!agreed) {
-      triggerAgreementShake();
-      return;
-    }
-
+  async function executeCheckout(planToPay: PlanType) {
     trackFunnelEvent('checkout_click', {
-      planType: selectedPlan,
+      planType: planToPay,
       flaggedCount,
       redCount,
     });
@@ -119,7 +125,7 @@ export default function PaywallGateCard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           reportId,
-          planType: selectedPlan,
+          planType: planToPay,
           agreedToDisclaimer: true,
         }),
       });
@@ -153,6 +159,42 @@ export default function PaywallGateCard({
     }
   }
 
+  async function handleCheckoutClick() {
+    if (!agreed) {
+      triggerAgreementShake();
+      return;
+    }
+    await executeCheckout(selectedPlan);
+  }
+
+  // 모자이크 클릭 시: 면책 동의 이미 체크돼 있으면 즉시 결제 이동, 미체크면 결제 카드로 스크롤 + 강조 + 동의 안내
+  const latestStateRef = useRef({ agreed, selectedPlan, loading });
+  latestStateRef.current = { agreed, selectedPlan, loading };
+
+  useEffect(() => {
+    if (!highlightRequest) return;
+    setHighlightLabel(highlightRequest.label);
+    setHighlightActive(true);
+
+    const timer = setTimeout(() => {
+      setHighlightActive(false);
+    }, 2600);
+
+    if (latestStateRef.current.agreed && !latestStateRef.current.loading) {
+      void executeCheckout(latestStateRef.current.selectedPlan);
+    } else {
+      cardContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setAgreementWarning(true);
+      setShakeTick((n) => n + 1);
+      setTimeout(() => {
+        checkboxRef.current?.focus();
+      }, 350);
+    }
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightRequest]);
+
   async function handleRedeem(e: React.FormEvent) {
     e.preventDefault();
     if (!redeemCode.trim()) return;
@@ -179,55 +221,75 @@ export default function PaywallGateCard({
 
   return (
     <>
-      <div className="rounded-[14px] border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
-        {/* Section 4.4 위험 적발 시 동적 3건 패스 업셀 배너 */}
-        {redCount >= 1 && (
-          <div className="rounded-[12px] border border-red-200 bg-[#FEF2F2] px-3.5 py-3 flex items-start gap-2.5 text-xs text-red-950">
-            <AlertCircle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+      <div
+        ref={cardContainerRef}
+        data-testid="paywall-gate-card"
+        className={`rounded-[14px] border bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4 transition-all duration-300 ${
+          highlightActive
+            ? 'border-[#0F172A] ring-2 ring-[#0F172A] ring-offset-2 shadow-lg'
+            : 'border-[#E2E8F0]'
+        }`}
+      >
+        {/* 모자이크 클릭으로 넘어왔을 때 맥락 유지 배너 */}
+        {highlightLabel && (
+          <div
+            data-testid="paywall-highlight-banner"
+            className="rounded-[10px] border border-[#0F172A] bg-[#0F172A] px-3.5 py-2.5 text-xs text-white flex items-start gap-2"
+          >
+            <Sparkles className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              이 매물에서 <strong className="text-[#DC2626]">입주권 탈락 사유</strong>가 확인되었습니다. 계약 보류 후 다른 후보를 보실 가능성이 높다면{' '}
-              <strong className="text-[#111827] underline underline-offset-2">3건 패스(59,000원)</strong>가 훨씬 유리합니다.
+              <strong className="font-extrabold">[{highlightLabel}]</strong> 포함 전체 열람 — 아래 면책 동의 체크 후 바로 결제해 확인하세요.
             </p>
           </div>
         )}
 
-        {/* 상단 헤더 + v2.1 2단계 가치 스태킹 */}
+        {/* 탈락 사유 감지 시 부드러운 3건 패스 안내 (단, 기본 선택은 단건 유지) */}
+        {redCount >= 1 && (
+          <div className="rounded-[12px] border border-red-200 bg-[#FEF2F2] px-3.5 py-3 flex items-start gap-2.5 text-xs text-red-950">
+            <AlertCircle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              이 매물에서 <strong className="text-[#DC2626]">입주권 탈락 위험</strong>이 감지되었습니다. 다른 매물도 함께 보실 예정이라면 7일 내 차액 업그레이드나 아래 3건 패스(59,000원)도 선택하실 수 있습니다.
+            </p>
+          </div>
+        )}
+
+        {/* 상단 헤더 */}
         <div className="space-y-2.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#475569]">
             <Lock className="h-3.5 w-3.5 text-[#111827]" />
-            2단계 듀얼 실드 리포트 전체 잠금 해제
+            이 집 최종 안심 리포트 · 계약 방어 키트 잠금 해제
           </div>
           <h2 className="text-base sm:text-lg font-extrabold text-[#111827] leading-snug">
-            집의 17대 함정부터, 등기부에 안 나오는 집주인의 숨은 집까지 한 번에 막으세요
+            등기부 상세 증거부터 집주인 숨은 집 방어 특약까지 한 번에 열어보세요
           </h2>
           {flaggedCount > 0 && (
             <p className="text-xs font-semibold text-[#B45309]">
-              이미 확인된 점검 필요 항목 {flaggedCount}건의 상세 근거와 계약 현장 방어 무기가 준비되었습니다.
+              지금 확인이 필요한 {flaggedCount}개 항목의 상세 근거와 계약 현장 대응 도구가 준비되었습니다.
             </p>
           )}
 
-          {/* 2단 가치 스태킹 요약 박스 */}
+          {/* 결제 시 즉시 열리는 핵심 2가지 */}
           <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2 text-[11px] leading-snug">
             <div className="flex items-start gap-2">
               <span className="inline-flex rounded-full bg-[#0F172A] px-2 py-0.5 text-[10px] font-bold text-white shrink-0">
-                1단계
+                증거
               </span>
               <p className="text-[#334155]">
-                <strong className="text-[#111827]">집(물건) 자동 X-ray 완료분 즉시 열람:</strong> 17대 상세 점검표 · 공부 근거 대조 · 타임라인 분석
+                <strong className="text-[#111827]">17대 상세 판독 증빙:</strong> 등기부 보존등기일·취소선·대지지분 추출값 및 기준일 타임라인 전체 공개
               </p>
             </div>
             <div className="flex items-start gap-2">
               <span className="inline-flex rounded-full border border-[#CBD5E1] bg-white px-2 py-0.5 text-[10px] font-bold text-[#111827] shrink-0">
-                2단계
+                방어
               </span>
               <p className="text-[#334155]">
-                <strong className="text-[#111827]">집주인 숨은 집 차단 현장 무기 4종 포함:</strong> 중개사 카톡 3톤 · 거짓말 탐지기 · 안전 특약·A4 확인서 · 구청 30초 대본
+                <strong className="text-[#111827]">집주인 사각지대 방어 키트 4종:</strong> 중개사 카톡 3톤 · 구청 30초 대본 · 계약금 환불 특약 · A4 확인서
               </p>
             </div>
           </div>
         </div>
 
-        {/* 라디오 선택형 2단 가격 카드 (항상 100% 선명한 활성 상태) */}
+        {/* 라디오 선택형 2단 가격 카드 (단건 29,000원 1순위 기본 선택) */}
         <div className="space-y-2.5" role="radiogroup" aria-label="리포트 이용권 선택">
           {SELECTABLE_PLANS.map((plan) => {
             const isSelected = selectedPlan === plan.planType;
@@ -237,6 +299,7 @@ export default function PaywallGateCard({
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                data-testid={`plan-option-${plan.planType}`}
                 onClick={() => setSelectedPlan(plan.planType)}
                 className={`w-full text-left rounded-[12px] p-3.5 transition-all cursor-pointer ${
                   isSelected
@@ -312,7 +375,7 @@ export default function PaywallGateCard({
               className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-[#DC2626] pl-6"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              결제 전 위 면책 항목에 동의해 주세요
+              위 면책 항목에 체크한 뒤 결제 버튼을 눌러 바로 열어보세요
             </p>
           )}
         </div>
@@ -329,7 +392,7 @@ export default function PaywallGateCard({
           </p>
         )}
 
-        {/* 단일 고대비 CTA 버튼 (절대 회색 disabled 처리하지 않음) */}
+        {/* 단일 고대비 CTA 버튼 */}
         <button
           type="button"
           onClick={() => void handleCheckoutClick()}
@@ -349,7 +412,7 @@ export default function PaywallGateCard({
         </button>
 
         <p className="text-center text-[11px] text-[#64748B] leading-snug">
-          결제 완료 후 운영자 확인을 거쳐 10분 내 리포트 열람이 활성화됩니다 (리딤 코드 입력 시 즉시 열람)
+          결제 완료 후 즉시(또는 10분 내) 리포트 열람이 활성화됩니다 (리딤 코드 입력 시 즉시 열람)
         </p>
 
         {/* 리스크 리버설 3종 */}

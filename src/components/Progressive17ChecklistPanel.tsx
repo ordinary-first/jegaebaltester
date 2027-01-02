@@ -7,22 +7,16 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   FileText,
   FileUp,
   Loader2,
   ShieldCheck,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import LocalPdfMaskUploader, {
   type GeneralBuildingMaskedBundle,
   type ManualLedgerUploadState,
 } from '@/components/LocalPdfMaskUploader';
-import BlindSpotQuestions, {
-  type BlindSpotAnswers,
-} from '@/components/BlindSpotQuestions';
 import LockedReportMosaicView from '@/components/report/LockedReportMosaicView';
 import type { LookupSuccessData } from '@/components/FreeLookupResultCard';
 import type { BuildingHubSpec } from '@/lib/external/buildingHub';
@@ -32,7 +26,6 @@ import {
   buildPreliminary17Checklist,
   type PreliminaryRuleItem,
 } from '@/lib/reports/preliminary17Checklist';
-import { resolveTransferRestrictionPolicy } from '@/lib/rules/policies';
 import { trackFunnelEvent } from '@/lib/analytics/funnelClient';
 
 interface SanityModalState {
@@ -49,6 +42,7 @@ interface Progressive17ChecklistPanelProps {
   isLedgerUnavailable: boolean;
   isUnitLocked: boolean;
   externalAttachRequest?: { nonce: number; focusLabel?: string } | null;
+  onInspectionCompleted?: (dto: LockedReportDTO) => void;
 }
 
 export default function Progressive17ChecklistPanel({
@@ -58,6 +52,7 @@ export default function Progressive17ChecklistPanel({
   isLedgerUnavailable,
   isUnitLocked,
   externalAttachRequest,
+  onInspectionCompleted,
 }: Progressive17ChecklistPanelProps) {
   const router = useRouter();
   const panelTopRef = useRef<HTMLDivElement | null>(null);
@@ -66,7 +61,6 @@ export default function Progressive17ChecklistPanel({
   const [modalOpen, setModalOpen] = useState(false);
   const [modalFocusLabel, setModalFocusLabel] = useState<string | null>(null);
   const [modalSessionKey, setModalSessionKey] = useState(0);
-  const [questionsOpen, setQuestionsOpen] = useState(false);
 
   // 업로더 상태
   const [maskedPdf, setMaskedPdf] = useState<LocalPdfMaskResult | null>(null);
@@ -78,15 +72,6 @@ export default function Progressive17ChecklistPanel({
   const [manualLedger, setManualLedger] = useState<ManualLedgerUploadState | null>(null);
   const [cancellationBlocked, setCancellationBlocked] = useState(false);
   const [useSampleDemo, setUseSampleDemo] = useState(false);
-
-  const [answers, setAnswers] = useState<BlindSpotAnswers>({
-    sellerMultiPropertyConfirmed: 'UNKNOWN',
-    buyerReWinningWithin5Yr: false,
-    isResidentialPurchase: true,
-    sellerHoldYears: null,
-    sellerResideYears: null,
-    priorOwnerAppliedForUnit: 'UNKNOWN',
-  });
 
   const [submitting, setSubmitting] = useState(false);
   const [progressStep, setProgressStep] = useState<1 | 2 | 3>(1);
@@ -129,21 +114,6 @@ export default function Progressive17ChecklistPanel({
     activeBuilding &&
       activeBuilding.source !== 'UNAVAILABLE' &&
       activeBuilding.isCollectiveBuilding === false
-  );
-
-  const showQ4 = Boolean(
-    lookupData.zone &&
-      resolveTransferRestrictionPolicy({
-        projectLaw: lookupData.zone.projectLaw,
-        currentStage: lookupData.zone.currentStage,
-        isSpeculativeZone: lookupData.zone.isSpeculativeZone,
-      }).isRestrictedNow
-  );
-
-  const showQ5 = Boolean(
-    lookupData.zone &&
-      lookupData.zone.projectLaw !== 'NON_REDEV' &&
-      ['PROJECT_APPROVED', 'MGMT_DISPOSAL'].includes(lookupData.zone.currentStage)
   );
 
   const isRegistryReady = isGeneralBuilding
@@ -243,12 +213,13 @@ export default function Progressive17ChecklistPanel({
           buildingLedgerSource: manualLedger ? 'MANUAL_PDF' : 'API_ONLY',
           manualLedgerExtract: manualLedger?.result.manualLedgerExtract ?? null,
           useSampleDemoRegistry: useSampleDemo,
-          sellerMultiPropertyConfirmed: answers.sellerMultiPropertyConfirmed,
-          buyerReWinningWithin5Yr: answers.buyerReWinningWithin5Yr,
-          isResidentialPurchase: answers.isResidentialPurchase,
-          sellerHoldYears: answers.sellerHoldYears,
-          sellerResideYears: answers.sellerResideYears,
-          priorOwnerAppliedForUnit: answers.priorOwnerAppliedForUnit,
+          // 인물 사각지대(집주인 다물권·재당첨·분양신청)는 무료 모달에서 묻지 않고 기본 미확인으로 진단 후 유료 방어 키트로 유도
+          sellerMultiPropertyConfirmed: 'UNKNOWN',
+          buyerReWinningWithin5Yr: false,
+          isResidentialPurchase: true,
+          sellerHoldYears: null,
+          sellerResideYears: null,
+          priorOwnerAppliedForUnit: 'UNKNOWN',
           confirmedOverrides,
         }),
       });
@@ -289,6 +260,7 @@ export default function Progressive17ChecklistPanel({
         }
         setModalOpen(false);
         setLockedReportDto(reportDto);
+        onInspectionCompleted?.(reportDto);
         setTimeout(() => {
           panelTopRef.current?.scrollIntoView({
             behavior: 'smooth',
@@ -569,36 +541,6 @@ export default function Progressive17ChecklistPanel({
                 onConfirmStartInspection={() => void submitInspection()}
                 submitting={submitting}
               />
-
-              {/* 선택 입력: 이미 알고 있는 집주인·매수 조건 (기본 접힘) */}
-              <div className="rounded-[12px] border border-[#E2E8F0] bg-white overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setQuestionsOpen((v) => !v)}
-                  className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-[#F8FAFC] transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 text-xs font-bold text-[#334155]">
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#64748B]" />
-                    <span>[선택] 이미 알고 있는 집주인·매수 조건 함께 입력하기</span>
-                  </span>
-                  {questionsOpen ? (
-                    <ChevronUp className="h-4 w-4 text-[#475569] shrink-0" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-[#475569] shrink-0" />
-                  )}
-                </button>
-                {questionsOpen && (
-                  <div className="border-t border-[#E2E8F0] p-3 bg-[#F8FAFC]">
-                    <BlindSpotQuestions
-                      value={answers}
-                      onChange={setAnswers}
-                      showTransferExceptionQ4={showQ4}
-                      showPriorOwnerApplicationQ5={showQ5}
-                      projectLaw={lookupData.zone?.projectLaw ?? null}
-                    />
-                  </div>
-                )}
-              </div>
 
               {errorMsg && (
                 <div

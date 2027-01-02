@@ -73,6 +73,7 @@ export interface LockedReportDTO {
     dongName: string;
     zoneName: string;
     rightsCutoffDate: string | null;
+    buildingApprovalDate: string | null;
     isToheoje: boolean;
     toheojeScope: string;
     hasViolationFlag: boolean;
@@ -99,6 +100,7 @@ export interface UnlockedReportDTO {
     dongName: string;
     zoneName: string;
     rightsCutoffDate: string | null;
+    buildingApprovalDate: string | null;
     isToheoje: boolean;
     toheojeScope: string;
     hasViolationFlag: boolean;
@@ -193,6 +195,10 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
     typeof report.zone_snapshot_json?.rightsCutoffDate === 'string'
       ? report.zone_snapshot_json.rightsCutoffDate
       : report.normalized_input?.rightsCutoffDate ?? null;
+  const buildingApprovalDate =
+    typeof report.normalized_input?.approvalDate === 'string' && report.normalized_input.approvalDate
+      ? report.normalized_input.approvalDate
+      : null;
   const isToheoje =
     typeof report.zone_snapshot_json?.isToheoje === 'boolean'
       ? report.zone_snapshot_json.isToheoje
@@ -250,6 +256,7 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
         dongName,
         zoneName,
         rightsCutoffDate,
+        buildingApprovalDate,
         isToheoje,
         toheojeScope,
         hasViolationFlag,
@@ -277,6 +284,7 @@ export function buildReportResponseDTO(report: StoredAuditReport): ReportRespons
       dongName,
       zoneName,
       rightsCutoffDate,
+      buildingApprovalDate,
       isToheoje,
       toheojeScope,
       hasViolationFlag,
